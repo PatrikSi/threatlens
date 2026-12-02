@@ -239,7 +239,7 @@ permission requires the built-in administrator base role.
 - MCP credentials require explicit `read:mcp` in that CSV plus the feature
   scopes for their tools. For article search/evidence, use
   `read:mcp,read:items`. Blank/default scopes and wildcard-only credentials do
-  not enable MCP. See [Read-only MCP access](./mcp.md) for setup and disclosure
+  not enable MCP. See [MCP research access](./mcp.md) for setup and disclosure
   limits.
 - One-time display of created token secret
 - Admin optional filter by `user_id`
@@ -480,3 +480,16 @@ API calls:
   plus `read:ai`, and remains available at `/ai` through a backward-compatible
   redirect. Identity likewise requires the administrator base role plus
   `read:users`; mutations require the corresponding write permission.
+
+
+## Research MCP connections
+
+Administrators with integration permissions configure approved external research
+read tools under **Integrations → Research tools**. Choose an exact public HTTPS
+endpoint and protocol, an explicit handling label for returned evidence, and an
+outbound label allowlist. Secrets are write-only and bound to the endpoint.
+Discovery is explicit and grants no tool access. Review the full discovered
+definition and approve each permitted read operation against its exact connection,
+schema and approval revisions. Stale approvals conflict with newer revocation.
+See the [MCP guide](./mcp.md#approved-external-mcp-sources-for-native-research) for
+source/result ceilings and the separate remote-credential trust boundary.

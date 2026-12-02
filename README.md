@@ -38,8 +38,10 @@ It stores feeds, extracts article text, and gives a single pane of glass to revi
 - Durable integration outbox, bounded retries, dead-letter replay, circuit breaking, and delivery metrics
 - Signed automation webhooks, [external execution tracking](docs/pages/automation-execution.md),
   and an [OpenSearch hunt connector](docs/pages/opensearch-connector.md)
-- [Read-only MCP access](docs/pages/mcp.md) through scoped credentials and
-  registered OAuth clients
+- [MCP research access and reviewed report drafts](docs/pages/mcp.md) through
+  scoped credentials and registered OAuth clients
+- [A bounded research assistant](docs/pages/research.md) with cited evidence,
+  durable execution and explicitly approved outbound MCP read tools
 - Optional AI summaries, relevance scoring, provider routing, shared quotas,
   task history, and daily briefs
 - Prompted, sourced intelligence reports with templates, schedules, context-safe chunking, and Markdown/HTML/PDF artifacts
@@ -233,7 +235,7 @@ ThreatLens works without AI.
 
 ## Useful Commands
 
-For the 2.1.1 source candidate, read the [release notes and upgrade steps](docs/releases/2.1.1.md).
+For the 2.2.0 source candidate, read the [release notes and upgrade steps](docs/releases/2.2.0.md).
 Published images remain at their existing version until the release is qualified and published.
 
 For the 2.0 upgrade, read the [release notes and compatibility changes](docs/releases/2.0.0.md)

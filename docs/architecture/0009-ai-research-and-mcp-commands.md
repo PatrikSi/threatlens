@@ -28,14 +28,19 @@ research and the MCP integration complete against the supported stored sources.
 
 ## State and authority
 
-The session owns its initiating user and conversation. Each run owns accepted
+The session groups its initiating user’s explicitly submitted questions and
+retained results. Runs are independent: prior answers are not implicitly sent as
+a transcript. A user can reuse source settings or select a baseline report. Each run owns accepted
 intent, credential scope ceiling, provider/config selection, evidence selection,
 tool authorization and cumulative budgets. Steps retain validated arguments,
 source revisions, results, errors and accounting. Store sensitive question,
 answer and tool payloads encrypted; logs/audit contain bounded metadata.
 
-Current actor authority, original credential validity and source access are
-rechecked at read, tool, provider and publication boundaries. A delegated grant
+Current actor authority and source access are rechecked at read, tool, provider
+and publication boundaries. New tool/provider I/O and publication also revalidate
+the original accepting credential and its scope ceiling. Native historical reads
+use the current requesting owner and current source/result clearance; they do not
+require the original accepting credential to remain valid. A delegated grant
 expires/revokes its queued authority; MCP consent is never promoted into the
 owner's unrestricted permissions. Native browser/API runs retain their own
 accepting credential. Handling controls preserve the configured policy mode;
@@ -80,6 +85,29 @@ MCP tokens. Use pinned safe transport, operation deadlines, response limits and
 no redirects; do not follow returned resource links or service server-initiated
 sampling/elicitation. Remote tool hints alone never authorize execution. Changes
 to endpoint, credentials, schemas or approval invalidate prior run selections.
+
+Returned external evidence has a separate required handling label; a database
+fallback is quarantine. Capture declared result provenance before planning, and
+apply every selected result floor to the model and all selected destinations.
+This deliberately prevents a private tool result being passed as a public-only
+tool argument, including in repeated calls to the same tool. Original and current
+result classifications constrain retained native history, provider exchanges and
+derived usage artifacts. External lineage retains a connector identity; shared
+artifact predicates check its current active result label as well as captured
+labels. Classification changes advance the global policy revision under the
+exclusive IAM-ordered policy fence, invalidating stale artifact responses.
+Remote credentials are
+shared configured authority; local labels do not federate remote per-user access.
+
+Fresh Celery workers install the same validated canonical route attestation as
+the API before accepting work. Both mount actual routers from the shared route
+registry; workers build a canonical-only application for static validation without
+importing the API application's middleware, lifespan or startup composition.
+In-process API tests alone cannot qualify this
+bootstrap: an isolated actual worker exposed the missing installation. Failure
+to validate must abort startup, including through Celery's exception-swallowing
+signal dispatcher. Known paid completions settle durably under execution ownership
+even if authority expires during I/O; every subsequent I/O still rechecks access.
 
 ## Lifecycle, alternatives and verification
 

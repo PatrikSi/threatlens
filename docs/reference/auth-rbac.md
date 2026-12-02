@@ -220,6 +220,8 @@ Resource scopes:
 - `read:feeds`, `write:feeds`
 - `read:items`, `write:items`
 - `read:mcp` (explicit credential opt-in for MCP; feature permissions still apply)
+- `write:mcp` (explicit consent for gated MCP report commands)
+- `read:research`, `write:research`
 - `read:tags`, `write:tags`
 - `read:views`, `write:views`
 - `read:alerts`, `write:alerts`
@@ -271,7 +273,14 @@ It accepts personal API tokens and service-account credentials, with current
 principal permissions and record policy checked on each request. Browser
 sessions/JWTs are not MCP credentials. The service-account permission allowlist
 limits machine credentials to MCP article search and evidence; it does not grant
-report, investigation, or team-assessment reads. See [Read-only MCP access](../pages/mcp.md)
+report, investigation, or team-assessment reads. Human report commands separately require literal `write:mcp` and ordinary report
+permissions, with explicit OAuth write consent. Submitting native research requires
+personal `read:research`, `write:research` and `read:items`; reading saved evidence
+requires `read:research` and `read:items`, plus `read:reports` for a baseline.
+Minimal owner status requires only `read:research`; cancellation additionally
+requires `write:research` and remains available after evidence access is withdrawn.
+These research/command grants do not extend the service-account
+permission allowlist. See [MCP research access](../pages/mcp.md)
 for the local bearer-token mode, supported tools, and OAuth limitations.
 
 ## Endpoint Auth Summary

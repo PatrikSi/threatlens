@@ -752,3 +752,25 @@ The frontend mirrors backend contracts for all major payloads:
 - Reporting: `ReportCapabilities`, `ReportPreview`, `ReportTemplate`, `ReportListItem`, `ReportDetail`, `ReportSchedule`, `ReportQueueResponse`
 - Governance: IAM roles/groups, data-policy state and preflight evidence,
   service-account/access-review/elevation summaries, and action-approval queues
+
+
+## Bounded research state
+
+Migration `0126_ai_research` adds personal research and administrator-controlled
+connector stores:
+
+| Model | State and lifecycle |
+| --- | --- |
+| `ResearchSession` | Personal owner/title, structural revision and hashed idempotency intent. Owner deletion cascades; history is paged and terminal sessions can be deleted. |
+| `ResearchRun` | Composite session/owner boundary, unique retained AI task, accepted request hash, status/revision, encrypted authority/payload/source snapshots, cumulative reservations/calls and absolute deadline. Referenced AI tasks resist history pruning until research history is removed. |
+| `ResearchStep` | Unique run/round, request fingerprint, encrypted planner completion/tool result, state/error and elapsed time. Known completions commit with their provider receipts; stopped runs do not replay uncertain operations. |
+| `ResearchConnector` | Exact endpoint/protocol, encrypted origin-bound credential, outbound label allowlist, separate returned-evidence label, enablement and configuration revision. The storage fallback result label is quarantine; the admin API requires an explicit active label. |
+| `ResearchConnectorTool` | Bounded normalized definition/input schema and digest, discovery configuration revision, explicit approval/approver/time and monotonic approval revision. Grants bind all these revisions and the result label. |
+
+Native run/step question, answer and tool bodies are encrypted. Operational model
+exchange history is retained separately under AI access policy; see the research
+guide for administrator visibility. Ordinary AI operations redact sealed
+report-command credentials. Label floors include selected external results
+before planning. Post-restore quarantine stops native runs/steps, disables
+connections, removes their credentials and revokes approvals. See
+[Research](../pages/research.md) and [ADR 0009](../architecture/0009-ai-research-and-mcp-commands.md).

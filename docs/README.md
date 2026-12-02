@@ -22,6 +22,8 @@ This documentation covers:
 
 ## Index
 
+- [Version 2.2.0 — Research assistant and MCP expansion](./releases/2.2.0.md)
+
 - [Configuration and Deployment](./reference/configuration.md)
 - [Development Image Builds](../docker/README.md)
 - [Browser Workflow Tests](./development/browser-testing.md)
@@ -75,6 +77,7 @@ This documentation covers:
 - [Policy-Driven Data Lifecycle Management ADR](./architecture/0005-data-lifecycle-management.md)
 - [AI Provider Profiles and Read-only MCP Boundary ADR](./architecture/0006-ai-provider-profiles-and-mcp-boundary.md)
 - [Delegated MCP Authorization ADR](./architecture/0007-delegated-mcp-authorization.md)
+- [Bounded Research and Explicit MCP Report Commands ADR](./architecture/0009-ai-research-and-mcp-commands.md)
 - [Bundled OFL Text](./licenses/OFL-1.1.txt)
 - [Bundled MIT Text](./licenses/MIT.txt)
 - [Bundled BSD-2-Clause Text](./licenses/BSD-2-Clause.txt)
@@ -98,7 +101,8 @@ This documentation covers:
 - [Settings](./pages/settings.md) including access governance, integrations,
   tagging, tokens, users, and audit logs
 - [AI](./pages/ai.md)
-- [Read-only MCP access](./pages/mcp.md)
+- [Research assistant](./pages/research.md)
+- [MCP research access and report drafts](./pages/mcp.md)
 - [AI workflow and provider recovery](./pages/ai-workflow-recovery.md)
 - [Database privileges and upgrades](./pages/database-privileges.md)
 - [Runtime resource and database budgets](./pages/runtime-budgets.md)

@@ -46,6 +46,8 @@ Route tree:
   - `/export` -> `ExportPage`
   - `/reporting` -> `ReportingPage`
   - `/reporting/:reportId` -> `ReportingPage` report detail
+  - `/research` -> `ResearchPage` under `read:research`
+  - `/research/:sessionId` -> `ResearchPage` session history; `?run=<id>` selects a run
   - `/ai` -> redirect to `/settings/ai`
   - `/settings` -> `SettingsLayout`
     - index -> first visible trusted Settings child, falling back to `/settings/account`
@@ -55,6 +57,7 @@ Route tree:
     - `/settings/integrations` -> first visible trusted integration child
     - `/settings/integrations/webhooks` -> `NotificationWebhooksSettings`
     - `/settings/integrations/smtp` -> `read:integrations`-gated `SMTPIntegrationSettingsPage` with no sealed base-role requirement
+    - `/settings/integrations/mcp` -> administrator-base-role and `read:integrations`-gated `ResearchConnectionsPage`
     - `/settings/ai` -> administrator-base-role and `read:ai`-gated `AiSettingsPage` (shown only when `features.ai_enabled`)
     - `/settings/identity` -> administrator-base-role and `read:users`-gated `IdentitySettingsPage`
     - `/settings/tagging` -> `read:tagging`-gated `TaggingSettingsPage`
@@ -812,6 +815,53 @@ API calls:
 - `GET /audit-logs?page=<n>&page_size=50&action=<...>&actor_user_id=<...>`
 - `GET /audit-logs/export?action=<...>&actor_user_id=<...>&limit=10000`
 
+### `ResearchPage`
+
+`useResearchController` owns the explicit session/run mutations and current-access
+checks. Opening a session, changing filters, polling status or copying a previous
+question does not call a model. Each submitted follow-up starts an independent
+bounded run; prior answers are not implicitly forwarded. The composer exposes
+question, query/date/feed scope, optional exact article IDs, a baseline report,
+budgets and separate per-run external-tool consent. It discloses retained AI
+administrator history before submission.
+
+Source-bearing views require `read:items` as well as `read:research`; submission
+also requires `write:research`. The route remains visible when new execution is
+disabled. Session/run lists are paged, and older run pages retain summaries while
+the selected run supplies full evidence. Source denial retires protected query
+data. A minimal owner-status read allows cancellation without exposing denied
+findings. Citation links focus retained evidence; quoted content uses the safe
+report Markdown renderer and bounded plain-text evidence fields.
+
+Ready runs with accepted local articles can explicitly preview and queue an
+article report under ordinary report permissions. Confirmation explains the
+question's report-title/objective use and shared report-library visibility; the
+research answer and external results are not copied into that report. Terminal
+session deletion confirms removal of all history, including unloaded pages.
+
+Unconfirmed session/run/report submissions retain the exact body and idempotency
+key for explicit retry in the current session cache. Keys are not persisted
+across a full browser reload. The UI directs users to preserve the tab and review
+saved state before retrying an uncertain result. See the
+[research guide](../pages/research.md) for limits and recovery boundaries.
+
+### `ResearchConnectionsPage`
+
+The **Research tools** settings entry requires an administrator base role and
+`read:integrations`; mutations require `write:integrations`. Active label choices
+come from `/iam/data-policies` under `read:iam`. Configuration and discovery are
+separate actions. The editor supports an exact public HTTPS endpoint, explicit
+protocol, encrypted write-only bearer credential retain/replace/clear, an
+outbound label allowlist and a distinct required returned-evidence label.
+
+The approval dialog shows the complete bounded discovered definition and digest.
+Approval requires an explicit reviewed read-only confirmation; the request binds
+connector, schema and approval revisions. Editing or rediscovering invalidates
+approvals, and every run separately opts in to available tools. Failed or
+unconfirmed writes preserve the draft and require saved-state review; the client
+does not automatically retry configuration or external discovery. See the
+[MCP guide](../pages/mcp.md#approved-external-mcp-sources-for-native-research).
+
 ## Hook and Guard Components
 
 ### `useCurrentUser`
@@ -875,6 +925,16 @@ API calls:
 | `pages/useReportingController.ts` | `GET`, `POST` | `/reports/schedules` |
 | `pages/useReportingController.ts` | `PUT`, `DELETE` | `/reports/schedules/{schedule_id}` |
 | `pages/useReportingController.ts` | `POST` | `/reports/schedules/{schedule_id}/run` |
+| `pages/useResearchController.ts` | `GET` | `/research/capabilities`, `/research/sessions`, `/research/sessions/{session_id}`, `/research/runs/{run_id}` |
+| `pages/useResearchController.ts` | `POST` | `/research/sessions`, `/research/sessions/{session_id}/runs`, `/research/runs/{run_id}/cancel` |
+| `pages/useResearchController.ts` | `POST` | `/research/runs/{run_id}/report-preview`, `/research/runs/{run_id}/report-draft` |
+| `pages/useResearchController.ts` | `DELETE` | `/research/sessions/{session_id}` with expected revision |
+| `pages/useResearchRunHistory.ts` | `GET` | `/research/sessions/{session_id}?run_cursor=<cursor>&run_limit=10` |
+| `pages/useResearchStopStatus.ts` | `GET` | `/research/runs/{run_id}/status` |
+| `pages/ResearchBaselinePicker.tsx` | `GET` | `/reports/library` with bounded search and cursor |
+| `pages/useResearchConnections.ts` | `GET` | `/research/connectors?limit=25&offset=<offset>`, `/iam/data-policies` |
+| `pages/useResearchConnections.ts` | `POST` | `/research/connectors`, `/research/connectors/{id}/discover`, `/research/connectors/{id}/tools/{tool_id}/approval` |
+| `pages/useResearchConnections.ts` | `PUT` | `/research/connectors/{id}` |
 | `pages/NotificationsPage.tsx` | `GET` | `/feeds` |
 | `pages/NotificationsPage.tsx` | `GET` | `/notifications/template-variables` |
 | `pages/NotificationsPage.tsx` | `GET` | `/notifications/webhooks` |

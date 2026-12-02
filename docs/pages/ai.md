@@ -601,11 +601,15 @@ request is pending remain available for the next operation.
 See [Access Governance and Data Policy](../reference/access-governance.md) for
 the activation preflight and approval target contract.
 
-The [provider and MCP architecture decision](../architecture/0006-ai-provider-profiles-and-mcp-boundary.md)
-describes routing invariants and the separate optional read-only MCP endpoint.
-[MCP access](./mcp.md) uses explicitly scoped ThreatLens bearer credentials and
-reads saved evidence without calling an AI provider. ThreatLens does not consume
-external MCP tools.
+The [original provider-routing decision](../architecture/0006-ai-provider-profiles-and-mcp-boundary.md)
+remains the foundation for model configuration. The
+[research and MCP decision](../architecture/0009-ai-research-and-mcp-commands.md)
+extends it with a personal [bounded research workspace](./research.md), approved
+external MCP read tools and explicitly consented report-draft commands.
+Ordinary [MCP reads](./mcp.md) still return saved evidence without a model call.
+Native research and report generation use the configured provider and durable
+workers; their execution flags default to disabled. Outbound retrieval additionally
+requires administrator approval, result handling labels and per-run tool consent.
 
 ## API Calls
 

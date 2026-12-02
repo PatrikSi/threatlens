@@ -4,8 +4,8 @@ This file is generated from the live FastAPI OpenAPI schema. Do not edit it by h
 
 ## Published Contract
 
-- Schema version: `2.1.1`
-- OpenAPI contract anchor: `openapi-sha256:d124cb25ffeadb4073e7aa826abae7ec1c6d0fe16dac52ddd8eaccc45fc01490`
+- Schema version: `2.2.0`
+- OpenAPI contract anchor: `openapi-sha256:e3b15770fc7100a26553dbd69661723e6958282f681fc82db59bdf1ad4f7d45a`
 - API service base path: `/v1`
 - Web proxy base path: `/api/v1`
 - Bundled web proxy publishes only `/api/v1/*` plus `/api/openapi.json`.
@@ -25,7 +25,7 @@ Error responses retain FastAPI's top-level `detail` field for compatibility and 
 ## Mcp
 
 ### `POST /v1/mcp`
-- Summary: Read-only MCP endpoint using explicitly scoped bearer tokens
+- Summary: MCP endpoint using explicit read and optional report-command consent
 - Auth: ApiTokenBearer
 - Token scopes: `read:mcp`
 - Request body: `application/json` -> object
@@ -2220,6 +2220,133 @@ Error responses retain FastAPI's top-level `detail` field for compatibility and 
   - `limit` (query, optional): integer
   - `source_revision` (query, optional): Source Revision
 - Responses: `200` `application/json` -> ReportSourceEvidenceResponse, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+
+## Research
+
+### `GET /v1/research/capabilities`
+- Summary: Research Capabilities
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:research`
+- Responses: `200` `application/json` -> ResearchCapabilities, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `GET /v1/research/runs/{run_id}`
+- Summary: Get Research Run
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:research`, `read:items`
+- Parameters:
+  - `run_id` (path, required): string
+- Responses: `200` `application/json` -> ResearchRunView, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `POST /v1/research/runs/{run_id}/cancel`
+- Summary: Cancel Research Run
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:research`, `write:research`
+- Parameters:
+  - `run_id` (path, required): string
+- Request body: `application/json` -> ResearchRevision
+- Responses: `200` `application/json` -> ResearchCancelView, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `POST /v1/research/runs/{run_id}/report-draft`
+- Summary: Draft Research Report
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:research`, `write:research`, `read:items`, `read:reports`, `write:reports`
+- Parameters:
+  - `run_id` (path, required): string
+  - `Idempotency-Key` (header, optional): Idempotency-Key
+- Request body: `application/json` -> ResearchRevision
+- Responses: `202` `application/json` -> ReportQueueResponse, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `POST /v1/research/runs/{run_id}/report-preview`
+- Summary: Preview Research Report
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:research`, `write:research`, `read:items`, `read:reports`, `write:reports`
+- Parameters:
+  - `run_id` (path, required): string
+- Responses: `200` `application/json` -> ReportPreviewResponse, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `GET /v1/research/runs/{run_id}/status`
+- Summary: Research Run Status
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:research`
+- Parameters:
+  - `run_id` (path, required): string
+- Responses: `200` `application/json` -> ResearchCancelView, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `GET /v1/research/sessions`
+- Summary: List Research Sessions
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:research`, `read:items`
+- Parameters:
+  - `cursor` (query, optional): Cursor
+  - `limit` (query, optional): integer
+- Responses: `200` `application/json` -> ResearchSessionList, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `POST /v1/research/sessions`
+- Summary: Create Research Session
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:research`, `write:research`, `read:items`
+- Parameters:
+  - `Idempotency-Key` (header, optional): Idempotency-Key
+- Request body: `application/json` -> ResearchSessionCreate
+- Responses: `201` `application/json` -> ResearchSessionView, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `DELETE /v1/research/sessions/{session_id}`
+- Summary: Delete Research Session
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:research`, `write:research`, `read:items`
+- Parameters:
+  - `session_id` (path, required): string
+- Request body: `application/json` -> ResearchRevision
+- Responses: `204`, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `GET /v1/research/sessions/{session_id}`
+- Summary: Get Research Session
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:research`, `read:items`
+- Parameters:
+  - `session_id` (path, required): string
+  - `run_cursor` (query, optional): Run Cursor
+  - `run_limit` (query, optional): integer
+- Responses: `200` `application/json` -> ResearchSessionView, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `POST /v1/research/sessions/{session_id}/runs`
+- Summary: Create Research Run
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:research`, `write:research`, `read:items`
+- Parameters:
+  - `session_id` (path, required): string
+  - `Idempotency-Key` (header, optional): Idempotency-Key
+- Request body: `application/json` -> ResearchRunCreate
+- Responses: `202` `application/json` -> ResearchRunView, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+
+## Research Connectors
+
+### `GET /v1/research/connectors`
+- Summary: List Research Connectors
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:integrations`
+- Parameters:
+  - `limit` (query, optional): integer
+  - `offset` (query, optional): integer
+- Responses: `200` `application/json` -> ResearchConnectorList, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `POST /v1/research/connectors`
+- Summary: Create Research Connector
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `write:integrations`
+- Request body: `application/json` -> ResearchConnectorCreate
+- Responses: `201` `application/json` -> ResearchConnectorView, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `PUT /v1/research/connectors/{identifier}`
+- Summary: Update Research Connector
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Parameters:
+  - `identifier` (path, required): string
+- Request body: `application/json` -> ResearchConnectorUpdate
+- Responses: `200` `application/json` -> ResearchConnectorView, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `POST /v1/research/connectors/{identifier}/discover`
+- Summary: Discover Research Connector
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Parameters:
+  - `identifier` (path, required): string
+- Request body: `application/json` -> ResearchConnectorDiscovery
+- Responses: `200` `application/json` -> ResearchConnectorView, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `POST /v1/research/connectors/{identifier}/tools/{tool_id}/approval`
+- Summary: Approve Research Connector Tool
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Parameters:
+  - `identifier` (path, required): string
+  - `tool_id` (path, required): string
+- Request body: `application/json` -> ResearchToolApproval
+- Responses: `200` `application/json` -> ResearchConnectorView, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
 
 ## Reviewed Intelligence
 

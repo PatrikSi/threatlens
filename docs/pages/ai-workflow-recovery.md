@@ -60,3 +60,20 @@ outcomes. Maintenance considers at most 500 stale leaf executions and 50 due
 reprocessing parents per pass; parent checks are spaced by 60 seconds using their
 running dispatch's next-attempt timestamp, without changing the worker heartbeat.
 This keeps progress repair bounded while later parents remain eligible for a turn.
+
+
+## Native research
+
+Native research shares this outbox and AI queue with explicit `research` task,
+provider and telemetry bindings. Research planner completions are encrypted in
+`research_steps` and settle atomically with successful provider receipts. A known
+paid response can settle after credential expiry or cancellation; its execution
+identity must still match, and every next operation rechecks current authority.
+Reserved/ambiguous receipts without matching artifacts and interrupted external
+tool calls block automatic replay. Missing owner/run state terminalizes queued
+or stale work without issuing another provider request.
+
+Fresh Celery workers validate/install canonical API route governance at
+`worker_init`, before prefork or solo task consumption. A failed validation aborts
+startup. This closes the enforced-mode gap that in-process API tests could mask.
+See the [research guide](research.md) and [qualification evidence](../engineering/work-log.md).

@@ -465,3 +465,131 @@ remain checked during execution. Acceptance and response use separate authority
 transactions; a denied or interrupted response can follow durable acceptance.
 Retry the same key to recover its handle. Disabling the command gate prevents
 new MCP commands without deleting accepted reports or task history.
+
+## Approved external MCP sources for native research
+
+Outbound research connectors are a separate trust boundary from inbound MCP
+tokens and model-provider credentials. Set `RESEARCH_EXTERNAL_MCP_ENABLED=true`
+only when approved external retrieval is wanted. The default is disabled. Native
+research itself also requires `RESEARCH_ENABLED=true`.
+
+An administrator with `write:integrations` creates an exact public HTTPS endpoint
+under **Settings → Integrations → Research tools**. Configure an optional raw bearer
+token and an explicit handling-label allowlist. Credentials are encrypted,
+write-only, and bound to that exact endpoint. Changing the endpoint requires
+replacement or removal of its credential. An empty label allowlist blocks every
+runtime tool call; it does not mean unrestricted disclosure.
+
+Each connector also requires a separate active **result handling label**. This
+classifies every result reachable through its shared remote credential/tool set;
+choose the highest sensitivity that credential can read. The database fallback
+is Quarantine, and administrative API writes require an explicit choice. This
+label is distinct from the allowlist governing arguments sent out. Declared
+result labels enter the run's governed AI lineage before planning, and current
+actor clearance is checked at selection, execution and later history reads.
+Reclassification cannot remove a captured result restriction. Current result
+classification also restricts retained AI provider exchanges and derived usage
+artifacts; missing or archived sources fail closed in enforced mode. Classification
+changes invalidate in-flight responses under the shared policy revision fence.
+The native tool
+chooser displays this application-owned classification separately from remote
+descriptions.
+
+Every selected connector's declared result label must be allowed by every
+selected destination, including itself. The planner can reuse earlier results
+as later tool arguments, so incompatible connector combinations are rejected
+before planning. Execution checks both captured and current result labels
+again. A tool whose own result label is absent from its outbound allowlist is
+hidden from the user chooser until its local configuration permits this use.
+
+Remote calls authenticate with the configured shared credential. They do not
+impersonate each local user or establish remote row-level authorization. Limit
+the remote credential and approve only the exact intended read operations;
+read-only annotations cannot establish either of those boundaries.
+
+Creation makes no network request. Explicit discovery connects using the selected
+protocol and lists at most 50 tools across five bounded pages. Tools start
+unapproved. Review each exact schema and confirm that the operation performs
+only permitted reads before approving it. A server's `readOnlyHint` declaration
+is required and is never sufficient authorization by itself. Unsupported schemas
+and declared destructive tools cannot be approved. Configuration edits and
+rediscovery invalidate previous approvals; approval and revocation also advance
+an independent approval revision. Revoking and reapproving cannot reactivate a
+previous run's captured grant.
+
+The administrative API is:
+
+| Endpoint | Permission and operation |
+| --- | --- |
+| `GET /research/connectors` | Administrator plus `read:integrations`; bounded configuration/tool list, no credential values. |
+| `POST /research/connectors` | Administrator plus `write:integrations`; create local configuration. |
+| `PUT /research/connectors/{id}` | Same write access; exact expected `revision`, credential retain/replace/clear and handling labels. |
+| `POST /research/connectors/{id}/discover` | Same write access; expected `revision`, explicit bounded discovery. |
+| `POST /research/connectors/{id}/tools/{tool_id}/approval` | Same write access; exact `connector_revision`, `expected_approval_revision`, `schema_digest`, `approved`, and explicit `read_only_confirmed` for approval. Stale approval or revocation returns 409. |
+
+Users separately select external tools for each research run. Accepted grants
+pin the connector revision, schema digest, approval revision and frozen source
+scope. Before every remote operation, execution rechecks the initiating local
+credential, current source access, source revisions, current/captured article and
+baseline-report labels, and current connector approval. Destination allowlists
+apply even when local handling enforcement is disabled. The same selected tool
+is rediscovered immediately before calling it; a changed remote definition
+requires fresh discovery, approval and run selection. A connector can receive
+the selected run's question/evidence through approved arguments, so approve its
+operator and retention policy before making it available.
+
+External-only research can start with no local article or baseline. Its user
+question has explicit Unrestricted system provenance; it does not invent an
+article. Both the current caller's handling access and the connector's explicit
+allowlist must permit Unrestricted before that question can be disclosed.
+
+Each connector explicitly chooses MCP **2026-07-28** (default) or legacy
+**2025-11-25**; there is no automatic version fallback. Modern requests carry
+per-request protocol/client metadata and matching HTTP headers without an
+initialization handshake or protocol session. Legacy mode initializes only when
+the administrator selects it. These behaviors follow the pinned
+[versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)
+and [HTTP transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)
+contracts.
+
+The client uses verified TLS and the shared DNS-pinned public-network transport.
+It accepts bounded JSON or request-scoped SSE, ignores bounded progress/log
+notifications, and requires complete modern results. It rejects input-required
+results and independent server requests. It never follows
+redirects, resource links, attachments, server sampling or elicitation requests.
+No remote text can change its endpoint, credentials, tool set or local authority.
+Each operation is synchronous and bounded by the earlier of 15 seconds or the
+run's accepted deadline. Catalogue responses are capped at 65,536 bytes per page;
+tool responses and retained results at 16,384 bytes, with at most 32 stream events.
+Compression is disabled and compressed responses are rejected before decoding.
+Legacy session IDs remain local to one bounded connection sequence. Modern
+session headers, long-lived streams and other protocol revisions are unsupported.
+
+Tool arguments use a deliberately restricted schema subset: typed objects,
+arrays, strings, finite numbers, booleans, null, primitive enums/constants and
+bounded type unions. Only declared object properties are accepted. Schemas are
+limited to eight nested levels and 8,192 bytes, with at most 32 object properties,
+50 array entries and 4,096 string characters. References, remote schemas, regular
+expressions, arbitrary additional properties and combinatorial schemas are
+rejected. Optional structured output is checked against the approved supported
+output schema. These are client restrictions rather than support for arbitrary
+JSON Schema.
+
+Disable a connector or revoke its tool approvals to stop later calls. Accepted
+steps that may already have reached a remote server require reconciliation;
+workers do not automatically replay an interrupted external call. Changes
+cannot recall material already disclosed. Operator credentials and approval
+history remain separate from native question/answer artifacts and inbound MCP
+consent.
+
+For routine native research qualification with a locally built release image,
+run `python3 scripts/verify_research_workflow.py --backend-image YOUR_LOCAL_TAG
+--image-source --expected-version 2.2.0 --evidence-dir YOUR_PRIVATE_DIRECTORY`.
+The selected image and the default PostgreSQL/Redis images must already exist
+locally. Image mode verifies the OCI/application version and a source fingerprint
+against the current checkout, pins image IDs, and rejects application source
+overlays. Without `--image-source`, the harness mounts checkout source read-only
+for development. Both modes use disposable synthetic data, an HTTPS model stub,
+an empty deployment environment file and owned-resource cleanup; no paid vendor
+is contacted. The scenarios cover a stored-source cited answer, idempotent
+acceptance, duplicate delivery, inflight cancellation and source withdrawal.
