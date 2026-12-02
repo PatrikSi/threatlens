@@ -203,3 +203,61 @@ def test_wire_pressure_omits_extraction_as_a_unit_preserving_primary_evidence():
     assert bounded["data"]["primary_source_fallback"] is True
     assert bounded["data"]["article_text"] == "Primary evidence remains available."
     assert bounded["truncation"]["fields"] == ["data.structured_extraction"]
+
+
+def test_additive_article_filters_accept_a_pre_expansion_v1_cursor():
+    import base64
+    import hashlib
+    import hmac
+
+    context = _context()
+    now = datetime.now(timezone.utc)
+    item_id = uuid.uuid4()
+    args = SearchArticlesArguments(q="saved query", limit=7)
+    # This is the exact original filter contract, before additive fields existed.
+    original_filters = {
+        "q": "saved query",
+        "feed_id": None,
+        "indicator_type": None,
+        "indicator_value": None,
+        "since": None,
+        "until": None,
+        "limit": 7,
+    }
+    binding = hashlib.sha256(
+        json_bytes(
+            {
+                "principal_type": context.authorization.principal_type,
+                "principal_id": str(context.principal.id),
+                "credential_id": str(context.credential_snapshot.credential_id),
+                "authorization_revision": context.authorization.policy_revision,
+                "data_revision": context.data_access.policy_revision,
+                "filters": original_filters,
+            }
+        )
+    ).hexdigest()
+    payload = json_bytes(
+        {
+            "v": 1,
+            "binding": binding,
+            "last_seen": now.isoformat(),
+            "last_id": str(item_id),
+            "snapshot_at": now.isoformat(),
+        }
+    )
+    cursor = (
+        base64.urlsafe_b64encode(
+            payload + hmac.digest(context.cursor_secret, payload, "sha256")
+        )
+        .rstrip(b"=")
+        .decode()
+    )
+    assert decode_cursor(context, args.model_copy(update={"cursor": cursor})) == (
+        now,
+        item_id,
+        now,
+    )
+    with pytest.raises(MCPReadError):
+        decode_cursor(
+            context, args.model_copy(update={"cursor": cursor, "has_iocs": True})
+        )

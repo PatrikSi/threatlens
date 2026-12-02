@@ -21,6 +21,7 @@ def test_official_sdk_reads_article_through_real_mcp_route(
     mcp_http_environment, mode, protocol_version
 ):
     environment = mcp_http_environment
+    read_token = environment.issue_token(["read:mcp", "read:items", "read:reports", "read:investigations", "read:teams"])
     responses = []
 
     async def observe(response):
@@ -32,7 +33,7 @@ def test_official_sdk_reads_article_through_real_mcp_route(
         )
         async with httpx2.AsyncClient(
             transport=transport,
-            headers={"Authorization": "Bearer " + environment.token},
+            headers={"Authorization": "Bearer " + read_token.value},
             event_hooks={"response": [observe]},
         ) as http:
             stream = streamable_http_client(
@@ -42,6 +43,8 @@ def test_official_sdk_reads_article_through_real_mcp_route(
                 assert client.protocol_version == protocol_version
                 tools = await client.list_tools()
                 assert "get_article_evidence" in {tool.name for tool in tools.tools}
+                assert len(tools.tools) == 12
+                assert {"search_reports", "get_report_source_evidence", "get_report_section"} <= {tool.name for tool in tools.tools}
                 result = await client.call_tool(
                     "get_article_evidence", {"item_id": str(environment.item_id)}
                 )

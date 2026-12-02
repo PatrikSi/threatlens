@@ -53,3 +53,60 @@ final review remains required; internal report-library cursor coupling and
 remote database maximum-page latency remain explicit limitations. Next: finish
 HTTP/SDK catalogue regressions and docs, then validate credential-bound report
 commands and the native research runtime. Other stages remain incomplete.
+
+### Stage 2 — credential-bound report commands and transport qualification
+
+Added the explicit `write:mcp` consent/scope and default-off command gate,
+shared report acceptance and sealed originating credential authority, forced
+review/no-delivery policy, idempotent draft acceptance and credential-scoped
+job status. OAuth write consent is explicit; existing read consent stays read
+only. MCP command acceptance commits separately from its freshly authorized
+response transaction. Shared article filters and the trusted native read adapter
+are additive. Changed MCP routes, schemas, dispatch/read/access/OAuth services,
+configuration, Compose forwarding, MCP documentation and focused tests; added
+`mcp_commands.py`, `report_commands.py`, `report_command_authority.py` and tests.
+
+Focused SDK environment (MCP SDK 2.3.0): **201 passed, no skips**, exit 0.
+A real disposable nginx/Uvicorn proxy passed both protocol versions, OAuth
+consent/PKCE/replay/audience, official SDK auto/legacy, revocation and cleanup.
+The initial proxy attempt failed before provisioning because its default local
+image was unavailable; retry used explicitly existing reviewed backend/web
+images with current source mounted read only. Evidence: private
+`research-20261202-845f37b2/mcp-stage2-*`. Shared report-command tests separately
+passed **62 tests**. Reporting configuration is synthetic in command tests;
+these checks do not claim paid provider execution or hosted-client generation.
+
+### Stages 3–4 — implementation and integrated qualification in progress
+
+Native models/migration, owner API, encrypted bounded source/authority/artifact
+stores, explicit research provider lineage, durable planner receipts/outbox,
+worker/cancellation/recovery integration and UI are implemented but not yet
+fully qualified. Approved outbound MCP administration/client/tool-schema grants
+are also being integrated. Session history is paged; terminal owner history can
+be deleted. AI history pruning retains referenced research task rows. Restore
+quarantine blocks active research, completes workflow dispatches and removes
+outbound connector credentials/approvals. Key inventory includes research and
+sealed report-command credentials; ordinary AI projections redact the latter.
+
+First integrated backend run: **55 passed, 3 failed**, no skips. Two failures
+were test-owned committed AI rows surviving fixture cleanup; teardown is fixed.
+The third test injected revocation at a hardcoded commit count; it now waits
+for an actual durable reservation. No result has been relabeled a pass before
+rerunning. A prior collection attempt failed route attestation; explicit raw
+UUID route paths are now recorded. Root API acceptance checks passed in that
+integrated run. Native provider behavior uses controlled fixtures, not a paid
+service. Source review additionally bounded acceptance metadata/storage, made
+report source selection occur in SQL before limits, and made cancellation
+return only owner status after evidence withdrawal.
+
+Remaining gates: focused reruns including migration parity, connector tests,
+full affected backend/frontend suites, browser/API/worker integration,
+independent review of the final combined revision, verified operator/API docs
+and coherent commits. No push, version release or deployment occurred.
+
+The next coherent commit contains the shared bounded article filters, compatible
+v1 cursor binding, trusted native read adapter and reserved research/MCP command
+permission catalogue. Its seven MCP source/test files are covered by the 201-test
+SDK run above and the native helper's positive/revoked-credential regressions.
+This commit does not expose the unfinished native workspace or command routes;
+their implementation remains in the working tree for integrated validation.

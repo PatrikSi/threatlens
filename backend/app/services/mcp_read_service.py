@@ -29,6 +29,7 @@ from app.models.investigation import (
     InvestigationNote,
 )
 from app.models.item import Item
+from app.models.item_classification import ItemClassification
 from app.models.ioc import IOC, ItemIOC
 from app.models.item_ai_enrichment import ItemAIEnrichment
 from app.models.report import Report
@@ -36,6 +37,7 @@ from app.models.report_section import ReportSection
 from app.models.report_source_item import ReportSourceItem
 from app.models.team_item_assessment import TeamItemAssessment
 from app.models.user import User
+from app.core.token_scopes import SCOPE_READ_RESEARCH
 from app.schemas.mcp_reads import (
     ArticleEvidenceArguments,
     IndicatorArguments,
@@ -61,6 +63,7 @@ from app.services.data_access_policy import handling_label_access_predicate
 from app.services.ai_extraction import item_extraction_response
 from app.services.export_job_access import (
     ExportJobAccessDenied,
+    fence_export_authorization,
 )
 from app.services.mcp_access import authorize_mcp_read_context
 from app.services.investigation_read_access import (
@@ -148,6 +151,16 @@ def available_read_tools(context: MCPReadContext) -> tuple[str, ...]:
     )
 
 
+def available_research_read_tools(context: MCPReadContext) -> tuple[str, ...]:
+    """Trusted native callers retain their own credential and research permission."""
+    return tuple(
+        name for name, permissions in _PERMISSIONS.items()
+        if context.authorization.has(SCOPE_READ_RESEARCH)
+        and all(context.authorization.has(permission) for permission in permissions if permission != "read:mcp")
+        and (name not in _HUMAN_TOOLS or isinstance(context.principal, User))
+    )
+
+
 def call_read_tool(
     db: Session,
     *,
@@ -157,10 +170,36 @@ def call_read_tool(
     max_response_bytes: int = MAX_RESPONSE_BYTES,
     canonical_base_url: str = "",
 ) -> dict:
+    return _call_read_tool(
+        db, context=context, tool_name=tool_name, arguments=arguments,
+        max_response_bytes=max_response_bytes, canonical_base_url=canonical_base_url,
+    )
+
+
+def call_research_read_tool(
+    db: Session,
+    *,
+    context: MCPReadContext,
+    tool_name: str,
+    arguments: dict,
+    max_response_bytes: int = MAX_RESPONSE_BYTES,
+    canonical_base_url: str = "",
+) -> dict:
+    return _call_read_tool(
+        db, context=context, tool_name=tool_name, arguments=arguments,
+        max_response_bytes=max_response_bytes, canonical_base_url=canonical_base_url,
+        research=True,
+    )
+
+
+def _call_read_tool(
+    db, *, context, tool_name, arguments, max_response_bytes, canonical_base_url,
+    research=False,
+) -> dict:
     if tool_name not in _ARGUMENTS:
         raise MCPReadError("unknown_tool", "Unknown read tool.")
     payload = _ARGUMENTS[tool_name].model_validate(arguments)
-    _authorize(db, context, tool_name)
+    _authorize(db, context, tool_name, research=research)
     from app.services.mcp_team_reads import (
         read_hunt_queue,
         read_indicator_assessments,
@@ -269,7 +308,7 @@ def call_read_tool(
     return bounded
 
 
-def _authorize(db, context, name):
+def _authorize(db, context, name, *, research=False):
     principal_type = (
         "user" if isinstance(context.principal, User) else "service_account"
     )
@@ -278,12 +317,21 @@ def _authorize(db, context, name):
         or context.principal.id != context.data_access.principal_id
         or context.authorization.principal_type != principal_type
         or context.data_access.principal_type != principal_type
-        or name not in available_read_tools(context)
+        or name not in (available_research_read_tools(context) if research else available_read_tools(context))
     ):
         raise MCPReadError(
             "access_denied", "The current credential does not permit this tool."
         )
     try:
+        if research:
+            fence_export_authorization(
+                db,
+                SimpleNamespace(principal_type=principal_type, principal_id=context.principal.id, authorization_encrypted=None, source_encrypted=None),
+                context.authorization, context.data_access,
+                snapshot=context.credential_snapshot,
+                required_permissions=(SCOPE_READ_RESEARCH, *(_permission for _permission in _PERMISSIONS[name] if _permission != "read:mcp")),
+            )
+            return
         authorize_mcp_read_context(
             db,
             context,
@@ -381,6 +429,25 @@ def _search_articles(db, context, args, base):
     cursor = decode_cursor(context, args)
     snapshot = cursor[2] if cursor else datetime.now(timezone.utc)
     statement = _article_query(context).where(Item.first_seen_at <= snapshot)
+    from app.schemas.exports import ArticleExportFilters
+    from app.services.export_query import build_export_query_context
+
+    shared = build_export_query_context(
+        user_id=None,
+        data_access=context.data_access,
+        filters=ArticleExportFilters(
+            **args.model_dump(include={"feed_ids", "tag_ids", "tags_mode", "classifications", "ai_relevance_labels", "ai_score_min", "ai_score_max", "has_article_text"}),
+            date_basis="first_seen_at",
+        ),
+    )
+    statement = (
+        statement.outerjoin(ItemClassification, ItemClassification.item_id == Item.id)
+        .outerjoin(ItemAIEnrichment, ItemAIEnrichment.item_id == Item.id)
+        .where(*shared.clauses)
+    )
+    if args.has_iocs is not None:
+        indicators = select(ItemIOC.item_id).where(ItemIOC.item_id == Item.id).exists()
+        statement = statement.where(indicators if args.has_iocs else ~indicators)
     if args.q:
         q = args.q.lower().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         statement = statement.where(

@@ -22,6 +22,48 @@ class SearchArticlesArguments(ReadArguments):
     until: datetime | None = None
     limit: int = Field(default=20, ge=1, le=50, strict=True)
     cursor: str | None = Field(default=None, max_length=2048, strict=True)
+    feed_ids: list[uuid.UUID] = Field(default_factory=list, max_length=25)
+    tag_ids: list[uuid.UUID] = Field(default_factory=list, max_length=25)
+    tags_mode: Literal["any", "all"] = "any"
+    classifications: list[str] = Field(default_factory=list, max_length=20)
+    ai_relevance_labels: list[Literal["low", "medium", "high"]] = Field(
+        default_factory=list, max_length=3
+    )
+    ai_score_min: float | None = Field(default=None, ge=0, le=1, strict=True)
+    ai_score_max: float | None = Field(default=None, ge=0, le=1, strict=True)
+    has_article_text: bool | None = Field(default=None, strict=True)
+    has_iocs: bool | None = Field(default=None, strict=True)
+
+    @field_validator("classifications", mode="before")
+    @classmethod
+    def bounded_classifications(cls, value):
+        if not isinstance(value, list) or any(
+            not isinstance(entry, str) or not 1 <= len(entry.strip()) <= 64
+            for entry in value
+        ):
+            raise ValueError(
+                "Classifications must be nonempty strings of at most 64 characters."
+            )
+        return list(dict.fromkeys(entry.strip().lower() for entry in value))
+
+    def cursor_filters(self):
+        values = self.model_dump(mode="json", exclude={"cursor"})
+        # Default additive filters do not invalidate existing v1 article cursors.
+        for key in (
+            "feed_ids",
+            "tag_ids",
+            "classifications",
+            "ai_relevance_labels",
+            "ai_score_min",
+            "ai_score_max",
+            "has_article_text",
+            "has_iocs",
+        ):
+            if values[key] is None or values[key] == []:
+                values.pop(key)
+        if values["tags_mode"] == "any":
+            values.pop("tags_mode")
+        return values
 
     @field_validator("since", "until", mode="before")
     @classmethod
@@ -57,6 +99,12 @@ class SearchArticlesArguments(ReadArguments):
             )
         if self.since and self.until and self.since > self.until:
             raise ValueError("since must not be later than until")
+        if (
+            self.ai_score_min is not None
+            and self.ai_score_max is not None
+            and self.ai_score_min > self.ai_score_max
+        ):
+            raise ValueError("ai_score_min must not exceed ai_score_max")
         return self
 
 

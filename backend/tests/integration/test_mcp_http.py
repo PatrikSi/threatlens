@@ -124,6 +124,18 @@ def test_real_http_search_and_evidence_return_only_stored_records(mcp_http_envir
     assert json.loads(result["content"][0]["text"]) == result["structuredContent"]
 
 
+@pytest.mark.parametrize("version", [LATEST_PROTOCOL_VERSION, LEGACY_PROTOCOL_VERSION])
+def test_full_human_read_catalogue_exposes_twelve_tools(mcp_http_environment, version):
+    env = mcp_http_environment
+    token = env.issue_token(["read:mcp", "read:items", "read:reports", "read:investigations", "read:teams"])
+    response = _request(env, token=token.value, version=version)
+    assert response.status_code == 200, response.text
+    tools = response.json()["result"]["tools"]
+    assert len(tools) == 12
+    assert {"search_reports", "get_report_source_evidence", "get_report_section"} <= {tool["name"] for tool in tools}
+    assert all(tool["annotations"]["readOnlyHint"] for tool in tools)
+
+
 def test_invalid_arguments_are_tool_errors_without_input_echo(mcp_http_environment):
     sentinel = "SENSITIVE_INPUT_MUST_NOT_BE_ECHOED"
     response = _request(mcp_http_environment, "tools/call", name="search_articles", arguments={"limit": sentinel})

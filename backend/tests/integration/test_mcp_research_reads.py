@@ -497,3 +497,107 @@ def test_report_passage_sql_projects_a_slice_before_materialization(
         "substr(" in statement and "report_sections.body_markdown" in statement
         for statement in statements
     )
+
+
+def test_native_research_reads_use_the_actual_credential_without_mcp_consent(
+    db_session, seed_users
+):
+    from app.models.api_token import ApiToken
+    from app.services.mcp_read_service import (
+        available_research_read_tools,
+        call_research_read_tool,
+    )
+
+    item = _item(db_session)
+    context = _context(
+        db_session, seed_users["analyst"], scopes=["read:research", "read:items"]
+    )
+    assert "search_articles" in available_research_read_tools(context)
+    assert available_read_tools(context) == ()
+    result = call_research_read_tool(
+        db_session,
+        context=context,
+        tool_name="get_article_evidence",
+        arguments={"item_id": str(item.id)},
+    )
+    assert result["data"]["item_id"] == str(item.id)
+    with pytest.raises(MCPReadError):
+        _call(db_session, context, "get_article_evidence", {"item_id": str(item.id)})
+    token = db_session.get(ApiToken, context.credential_snapshot.credential_id)
+    token.revoked_at = datetime.now(timezone.utc)
+    db_session.flush()
+    with pytest.raises(MCPReadError) as failure:
+        call_research_read_tool(
+            db_session,
+            context=context,
+            tool_name="get_article_evidence",
+            arguments={"item_id": str(item.id)},
+        )
+    assert failure.value.code == "access_denied"
+
+
+def test_article_filters_share_export_semantics_and_bind_continuations(
+    db_session, seed_users
+):
+    from app.models.item_classification import ItemClassification
+    from app.models.item_ai_enrichment import ItemAIEnrichment
+    from app.models.ioc import IOC, ItemIOC
+    from app.models.tag import Tag, ItemTag
+
+    wanted, other = _item(db_session), _item(db_session, text="")
+    tag1, tag2 = Tag(name="a-" + uuid.uuid4().hex), Tag(name="b-" + uuid.uuid4().hex)
+    indicator = IOC(
+        type="domain", value_raw="filter.example", value_norm="filter.example"
+    )
+    db_session.add_all([tag1, tag2, indicator])
+    db_session.flush()
+    db_session.add_all(
+        [
+            ItemClassification(
+                item_id=wanted.id, primary_category="malware", source_hash="a" * 64
+            ),
+            ItemAIEnrichment(
+                item_id=wanted.id,
+                status="ready",
+                relevance_score=0.85,
+                relevance_label="high",
+            ),
+            ItemTag(item_id=wanted.id, tag_id=tag1.id),
+            ItemTag(item_id=wanted.id, tag_id=tag2.id),
+            ItemTag(item_id=other.id, tag_id=tag1.id),
+            ItemIOC(item_id=wanted.id, ioc_id=indicator.id),
+        ]
+    )
+    db_session.flush()
+    context = _context(db_session, seed_users["analyst"])
+    args = {
+        "feed_ids": [str(wanted.feed_id), str(other.feed_id)],
+        "tag_ids": [str(tag1.id), str(tag2.id)],
+        "tags_mode": "all",
+        "classifications": [" Malware "],
+        "ai_relevance_labels": ["high"],
+        "ai_score_min": 0.8,
+        "ai_score_max": 0.9,
+        "has_article_text": True,
+        "has_iocs": True,
+    }
+    result = _call(db_session, context, "search_articles", args)
+    assert [row["item_id"] for row in result["data"]["articles"]] == [str(wanted.id)]
+    empty = _call(
+        db_session,
+        context,
+        "search_articles",
+        {"has_article_text": False, "has_iocs": False},
+    )
+    assert [row["item_id"] for row in empty["data"]["articles"]] == [str(other.id)]
+    page = _call(
+        db_session, context, "search_articles", {"tag_ids": [str(tag1.id)], "limit": 1}
+    )
+    with pytest.raises(MCPReadError) as failure:
+        _call(
+            db_session,
+            context,
+            "search_articles",
+            {"tag_ids": [str(tag2.id)], "limit": 1, "cursor": page["next_cursor"]},
+        )
+    assert failure.value.code == "invalid_cursor"

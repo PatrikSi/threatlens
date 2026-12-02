@@ -96,7 +96,9 @@ def decode_cursor(context, arguments) -> tuple[datetime, uuid.UUID, datetime] | 
         ) from exc
 
 
-def _cursor_binding(context: MCPReadContext, arguments, *, scope: str | None = None) -> str:
+def _cursor_binding(
+    context: MCPReadContext, arguments, *, scope: str | None = None
+) -> str:
     # Keep the original payload byte-for-byte compatible for existing clients.
     scoped = {"tool_scope": scope} if scope is not None else {}
     return hashlib.sha256(
@@ -107,7 +109,9 @@ def _cursor_binding(context: MCPReadContext, arguments, *, scope: str | None = N
                 "credential_id": str(context.credential_snapshot.credential_id),
                 "authorization_revision": context.authorization.policy_revision,
                 "data_revision": context.data_access.policy_revision,
-                "filters": arguments.model_dump(mode="json", exclude={"cursor"}),
+                "filters": arguments.cursor_filters()
+                if hasattr(arguments, "cursor_filters")
+                else arguments.model_dump(mode="json", exclude={"cursor"}),
                 **scoped,
             }
         )

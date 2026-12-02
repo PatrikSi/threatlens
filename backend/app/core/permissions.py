@@ -43,6 +43,13 @@ def _permission(
 
 PERMISSION_DEFINITIONS: tuple[PermissionDefinition, ...] = (
     _permission(
+        "write:mcp", "Integrations", "Create report drafts through MCP",
+        "Allow a human credential explicitly scoped for MCP commands to queue reviewed report drafts; ordinary report permissions still apply.",
+        risk="elevated",
+    ),
+    _permission("read:research", "Intelligence", "View own research", "Read own research sessions and currently authorized evidence."),
+    _permission("write:research", "Intelligence", "Run research", "Authorize bounded AI research and approved read tools for own sessions.", risk="elevated"),
+    _permission(
         "read:mcp",
         "Integrations",
         "Read through MCP",

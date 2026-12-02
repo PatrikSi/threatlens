@@ -7,6 +7,9 @@ SCOPE_WRITE_FEEDS = "write:feeds"
 SCOPE_ADMIN_FEEDS = "admin:feeds"
 SCOPE_READ_ITEMS = "read:items"
 SCOPE_READ_MCP = "read:mcp"
+SCOPE_WRITE_MCP = "write:mcp"
+SCOPE_READ_RESEARCH = "read:research"
+SCOPE_WRITE_RESEARCH = "write:research"
 SCOPE_WRITE_ITEMS = "write:items"
 SCOPE_READ_TAGS = "read:tags"
 SCOPE_WRITE_TAGS = "write:tags"
@@ -61,6 +64,8 @@ SCOPE_ADMIN_ALL = "admin:*"
 SCOPE_ANY_ALL = "*:*"
 
 ALLOWED_API_TOKEN_SCOPES = {
+    SCOPE_READ_RESEARCH,
+    SCOPE_WRITE_RESEARCH,
     SCOPE_READ_TEAMS,
     SCOPE_WRITE_TEAMS,
     SCOPE_READ_FEEDS,
@@ -68,6 +73,7 @@ ALLOWED_API_TOKEN_SCOPES = {
     SCOPE_ADMIN_FEEDS,
     SCOPE_READ_ITEMS,
     SCOPE_READ_MCP,
+    SCOPE_WRITE_MCP,
     SCOPE_WRITE_ITEMS,
     SCOPE_READ_TAGS,
     SCOPE_WRITE_TAGS,
@@ -130,10 +136,13 @@ ROLE_API_TOKEN_SCOPE_GRANTS = {
     ROLE_ADMIN: frozenset({SCOPE_ANY_ALL}),
     ROLE_ANALYST: frozenset(
         {
+            SCOPE_READ_RESEARCH,
+            SCOPE_WRITE_RESEARCH,
             SCOPE_WRITE_TEAMS,
             SCOPE_READ_FEEDS,
             SCOPE_READ_ITEMS,
             SCOPE_READ_MCP,
+            SCOPE_WRITE_MCP,
             SCOPE_READ_TAGS,
             SCOPE_READ_NOTIFICATIONS,
             SCOPE_READ_STATS,
@@ -154,6 +163,7 @@ ROLE_API_TOKEN_SCOPE_GRANTS = {
     ),
     ROLE_VIEWER: frozenset(
         {
+            SCOPE_READ_RESEARCH,
             SCOPE_READ_TEAMS,
             SCOPE_READ_FEEDS,
             SCOPE_READ_ITEMS,
