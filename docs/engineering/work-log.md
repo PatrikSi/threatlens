@@ -268,3 +268,22 @@ usage regressions. These two new cases were added after full pass2 collection;
 they are separate final migration evidence, not invented full-suite coverage.
 The normal app/runtime source remains frozen. New image qualification and checked-in
 OS/legal artifacts must incorporate this final migration and security refresh.
+
+### Exact-image gate and final source review
+
+The new operator/CI harness requires an explicit expected version in image mode,
+pins actual image IDs, verifies OCI/application/API versions and a deterministic
+runtime-source fingerprint, and rejects application source overlays. Functional
+checks use real local API, PostgreSQL, Redis and Celery with a controlled HTTPS
+provider. Cleanup targets only the unique run label and verifies absence. Review
+found that a sole cleanup failure could leave a misleading overall pass summary;
+the harness now records failure and preserves original errors when both fail.
+Operations gate: **160 cases, 159 passed and one explicit opt-in reconstruction
+skip**, zero failures. This includes the negative artifact/cleanup regressions.
+The root independently reviewed this harness and the final correction.
+
+Final independent native intake/lifecycle review matched the actual final sources,
+including the retained-AI-history downgrade guard, with no unresolved finding:
+18-file manifest `f96b31af315dd0176fa64d643ffa9f673ba5a26ed3a66b887f10266d075f39c1`.
+The final full backend runtime suite and replacement image qualification remain
+in progress. The two added migration regressions already passed separately.

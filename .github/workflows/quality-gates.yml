@@ -732,6 +732,24 @@ jobs:
       - name: Verify bounded editorial uploads through the proxy
         run: timeout 1m python3 scripts/verify_report_upload_proxy.py --base-url http://localhost:3000
 
+      - name: Verify research through real API and Celery delivery
+        if: matrix.arch == 'amd64'
+        run: >-
+          timeout 10m python3 scripts/verify_research_workflow.py
+          --backend-image threatlens-backend:dev
+          --image-source --expected-version "$(cat VERSION)"
+          --postgres-image postgres:16 --redis-image redis:7-alpine
+          --evidence-dir research-workflow-evidence
+
+      - name: Retain research workflow qualification evidence
+        if: always() && matrix.arch == 'amd64'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: research-workflow-evidence
+          path: research-workflow-evidence
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Scan backend image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
