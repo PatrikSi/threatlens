@@ -235,6 +235,16 @@ describe('native research workflow', () => {
     await flush(6)
     expect(router.state.location.pathname).toBe(`/research/${sessionId}`)
     expect(document.querySelector('[role="alertdialog"]')).toBeNull()
+    const disclosure = document.getElementById('research-history-help')!
+    expect(disclosure.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Authorized AI administrators can inspect retained model requests and responses. ' +
+        'Deleting a research session does not remove that operational history. Handling labels apply.',
+    )
+    const question = field<HTMLTextAreaElement>('Research question')
+    expect(question.getAttribute('aria-describedby')?.split(/\s+/)).toContain(disclosure.id)
+    expect(disclosure.compareDocumentPosition(question) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
     expect(mutations()).toHaveLength(1)
     expect(mutations()[0][0]).toBe('/research/sessions')
   })

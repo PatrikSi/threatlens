@@ -66,6 +66,10 @@ export function ResearchComposer({ controller }: { controller: ResearchControlle
         run; earlier answers are not included automatically. Select a baseline report when report
         context is needed. Each run saves its evidence and tool history within the limits below.
       </p>
+      <p id="research-history-help" className="mt-2 text-sm text-slate dark:text-slate-300">
+        Authorized AI administrators can inspect retained model requests and responses. Deleting
+        a research session does not remove that operational history. Handling labels apply.
+      </p>
       {!capabilities.ai_configured && (
         <p role="status" className="mt-2 text-sm text-amber-900 dark:text-amber-200">
           Configure an AI provider before starting research.
@@ -105,7 +109,7 @@ export function ResearchComposer({ controller }: { controller: ResearchControlle
               maxLength={6000}
               value={draft.question}
               className={INPUT}
-              aria-describedby="research-start-help"
+              aria-describedby="research-start-help research-history-help"
               onChange={(event) => change('question', event.target.value)}
               placeholder="What does the collected evidence show about this campaign, and where are the gaps?"
             />

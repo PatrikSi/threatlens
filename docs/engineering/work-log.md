@@ -223,3 +223,16 @@ previous incorrect-path and undersized-memory attempts remain recorded as failur
 Next: complete full backend/frontend gates, qualify the exact newly built backend
 image with real API/outbox/Redis/Celery execution, verify generated/operator docs,
 review the final committed revision and record remaining environment limitations.
+
+### Prepare the 2.2.0 candidate
+
+The new capabilities are additive, gated features, so the candidate advances from
+2.1.1 to **2.2.0**. All application/package/build defaults agree. No release tag,
+remote push, image promotion or deployment is performed by this preparation.
+After the cross-spawn 7.1.2 update and administrator-history disclosure, the full
+frontend suite again passed **1,806 tests in 216 files**. Strict CI lint,
+application/browser TypeScript, a fresh private production build and compiled
+login smoke all passed; the existing shared bundle size warning remains.
+The final three-engine research browser rerun is in progress. Full backend pass2
+is also in progress on frozen backend source. The next step is exact-image
+qualification and final review, not publication.
