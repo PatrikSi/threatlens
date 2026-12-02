@@ -6,6 +6,8 @@ import uuid
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.reports import ReportPublicationStatus, ReportStatus
+
 
 class ReadArguments(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -77,6 +79,53 @@ class InvestigationArguments(ReadArguments):
 class ReportArguments(ReadArguments):
     report_id: uuid.UUID
     limit: int = Field(default=20, ge=1, le=50, strict=True)
+
+
+class SearchReportsArguments(ReadArguments):
+    q: str | None = Field(default=None, max_length=200, strict=True)
+    status: ReportStatus | None = None
+    publication_status: ReportPublicationStatus | None = None
+    report_type: str | None = Field(
+        default=None, min_length=1, max_length=64, strict=True
+    )
+    trigger_source: Literal["manual", "scheduled", "retry"] | None = None
+    created_from: datetime | None = None
+    created_before: datetime | None = None
+    limit: int = Field(default=20, ge=1, le=50, strict=True)
+    cursor: str | None = Field(default=None, max_length=4096, strict=True)
+
+    _reject_numeric_dates = field_validator(
+        "created_from", "created_before", mode="before"
+    )(SearchArticlesArguments.reject_numeric_dates.__func__)
+    _require_timezone = field_validator("created_from", "created_before")(
+        SearchArticlesArguments.require_timezone.__func__
+    )
+
+    @model_validator(mode="after")
+    def ordered_dates(self):
+        if (
+            self.created_from
+            and self.created_before
+            and self.created_from >= self.created_before
+        ):
+            raise ValueError("created_from must be earlier than created_before")
+        return self
+
+
+class ReportSourceEvidenceArguments(ReadArguments):
+    report_id: uuid.UUID
+    citation_key: str = Field(min_length=1, max_length=16, strict=True)
+    editorial_version: int = Field(ge=1, strict=True)
+    text_limit: int = Field(default=12000, ge=1, le=16000, strict=True)
+    cursor: str | None = Field(default=None, max_length=4096, strict=True)
+
+
+class ReportSectionArguments(ReadArguments):
+    report_id: uuid.UUID
+    section_key: str = Field(min_length=1, max_length=64, strict=True)
+    editorial_version: int = Field(ge=1, strict=True)
+    text_limit: int = Field(default=12000, ge=1, le=16000, strict=True)
+    cursor: str | None = Field(default=None, max_length=4096, strict=True)
 
 
 class ReadTruncation(BaseModel):

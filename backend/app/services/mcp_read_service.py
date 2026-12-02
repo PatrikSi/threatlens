@@ -46,7 +46,10 @@ from app.schemas.mcp_reads import (
     MCPReadResult,
     ReadTruncation,
     ReportArguments,
+    ReportSectionArguments,
+    ReportSourceEvidenceArguments,
     SearchArticlesArguments,
+    SearchReportsArguments,
     TeamAssessmentArguments,
 )
 from app.services.data_access_envelopes import (
@@ -95,6 +98,9 @@ _ARGUMENTS = {
     "get_hunt_queue": HuntQueueArguments,
     "get_reviewed_publications": PublicationArguments,
     "lookup_attack_technique": TechniqueArguments,
+    "search_reports": SearchReportsArguments,
+    "get_report_source_evidence": ReportSourceEvidenceArguments,
+    "get_report_section": ReportSectionArguments,
 }
 _PERMISSIONS = {
     "search_articles": ("read:mcp", "read:items"),
@@ -106,6 +112,9 @@ _PERMISSIONS = {
     "get_hunt_queue": ("read:mcp", "read:items", "read:teams"),
     "get_reviewed_publications": ("read:mcp", "read:items", "read:teams"),
     "lookup_attack_technique": ("read:mcp", "read:items"),
+    "search_reports": ("read:mcp", "read:reports"),
+    "get_report_source_evidence": ("read:mcp", "read:reports"),
+    "get_report_section": ("read:mcp", "read:reports"),
 }
 _HUMAN_TOOLS = frozenset(
     {
@@ -158,6 +167,12 @@ def call_read_tool(
         read_publications,
         read_technique,
     )
+    from app.services.mcp_report_reads import (
+        finalize_report_read,
+        read_report_section,
+        read_report_source_evidence,
+        search_reports,
+    )
 
     handlers = {
         "search_articles": _search_articles,
@@ -169,6 +184,9 @@ def call_read_tool(
         "get_hunt_queue": read_hunt_queue,
         "get_reviewed_publications": read_publications,
         "lookup_attack_technique": read_technique,
+        "search_reports": search_reports,
+        "get_report_source_evidence": read_report_source_evidence,
+        "get_report_section": read_report_section,
     }
     try:
         with db.no_autoflush:
@@ -191,6 +209,10 @@ def call_read_tool(
             else "The requested data is unavailable; check access and retry."
         )
         raise MCPReadError(code, message) from exc
+    if tool_name in {"search_reports", "get_report_source_evidence", "get_report_section"}:
+        return finalize_report_read(
+            context, payload, tool_name, result, max_bytes=max_response_bytes
+        )
     bounded = bounded_result(result, max_bytes=max_response_bytes)
     previous_count = len(result.data.get("articles", ()))
     while (

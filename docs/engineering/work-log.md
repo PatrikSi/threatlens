@@ -29,3 +29,27 @@ been performed for this feature branch.
 
 Next: land and verify the additive read catalogue, implement the durable native
 research contract and draft authority, then qualify all four stages together.
+
+### Stage 1 — additive report research reads
+
+Implemented report search, retained source-evidence pagination and complete
+section pagination in the MCP schema/dispatch/read adapters. Existing nine
+tools and v1 cursors remain compatible; new report cursors bind tool scope,
+credential, policy, filters and editorial/content revisions. Source, publication
+state, freshness and truncation remain explicit. Changed paths are the four
+existing MCP schema/read/dispatch modules, new `mcp_report_reads.py`, and
+`tests/integration/test_mcp_research_reads.py`.
+
+The private Python environment ran `pytest` on the new integration file plus
+`test_mcp_read_service.py`, `test_mcp_read_contracts.py` and
+`test_mcp_evidence_cursor_contracts.py`: **83 passed, zero failed/errors/skips**,
+11.47 seconds, exit 0. Ruff, compilation and diff checks pass. Logs/JUnit are in
+private evidence directory `research-20261202-845f37b2`. Ordinary fixture
+teardown completed; Docker state was not independently inspected. This is
+focused service/contract validation, not a hosted-client qualification.
+
+Main-agent source review found no blocking issue in this increment. A separate
+final review remains required; internal report-library cursor coupling and
+remote database maximum-page latency remain explicit limitations. Next: finish
+HTTP/SDK catalogue regressions and docs, then validate credential-bound report
+commands and the native research runtime. Other stages remain incomplete.

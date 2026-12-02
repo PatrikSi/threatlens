@@ -12,7 +12,7 @@ import uuid
 
 from app.models.service_account import ServiceAccount
 from app.models.user import User
-from app.schemas.mcp_reads import MCPReadResult, SearchArticlesArguments
+from app.schemas.mcp_reads import MCPReadResult
 from app.services.authorization import AuthorizationContext
 from app.services.data_access_policy import DataAccessContext
 from app.services.export_job_contracts import ExportAuthorizationSnapshot
@@ -96,7 +96,9 @@ def decode_cursor(context, arguments) -> tuple[datetime, uuid.UUID, datetime] | 
         ) from exc
 
 
-def _cursor_binding(context: MCPReadContext, arguments: SearchArticlesArguments) -> str:
+def _cursor_binding(context: MCPReadContext, arguments, *, scope: str | None = None) -> str:
+    # Keep the original payload byte-for-byte compatible for existing clients.
+    scoped = {"tool_scope": scope} if scope is not None else {}
     return hashlib.sha256(
         json_bytes(
             {
@@ -106,6 +108,7 @@ def _cursor_binding(context: MCPReadContext, arguments: SearchArticlesArguments)
                 "authorization_revision": context.authorization.policy_revision,
                 "data_revision": context.data_access.policy_revision,
                 "filters": arguments.model_dump(mode="json", exclude={"cursor"}),
+                **scoped,
             }
         )
     ).hexdigest()
@@ -177,14 +180,16 @@ def _shrinkable(value, path):
             yield from _shrinkable(child, child_path)
 
 
-def encode_bound_cursor(context: MCPReadContext, arguments, position: dict) -> str:
+def encode_bound_cursor(
+    context: MCPReadContext, arguments, position: dict, *, scope: str | None = None
+) -> str:
     """Sign opaque evidence positions with the same credential/policy binding."""
     if len(context.cursor_secret) < 32:
         raise MCPReadError("mcp_unavailable", "Cursor signing is unavailable.")
     payload = json_bytes(
         {
-            "v": 1,
-            "binding": _cursor_binding(context, arguments),
+            "v": 2 if scope is not None else 1,
+            "binding": _cursor_binding(context, arguments, scope=scope),
             "issued": datetime.now(timezone.utc).isoformat(),
             "position": position,
         }
@@ -198,7 +203,9 @@ def encode_bound_cursor(context: MCPReadContext, arguments, position: dict) -> s
     )
 
 
-def decode_bound_cursor(context: MCPReadContext, arguments) -> dict | None:
+def decode_bound_cursor(
+    context: MCPReadContext, arguments, *, scope: str | None = None
+) -> dict | None:
     if arguments.cursor is None:
         return None
     try:
@@ -215,8 +222,8 @@ def decode_bound_cursor(context: MCPReadContext, arguments) -> dict | None:
         value = json.loads(payload)
         age = datetime.now(timezone.utc) - datetime.fromisoformat(value["issued"])
         if (
-            value["v"] != 1
-            or value["binding"] != _cursor_binding(context, arguments)
+            value["v"] != (2 if scope is not None else 1)
+            or value["binding"] != _cursor_binding(context, arguments, scope=scope)
             or not timedelta(seconds=-30) <= age <= timedelta(minutes=30)
         ):
             raise ValueError("binding or expiry")
