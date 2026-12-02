@@ -1062,6 +1062,9 @@ def _request_json_with_usage(
                     "Your permissions changed before the connection test. Refresh your session and retry.",
                     retryable=False,
                 ) from exc
+        if feature_type == "research":
+            from app.services.research_provider import authorize_research_provider_io
+            return authorize_research_provider_io(db, task_run_id=task_run_id, **kwargs)
         return _enforce_ai_egress_data_policy(db, **kwargs)
 
     return run_ai_json_request(

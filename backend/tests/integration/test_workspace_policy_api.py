@@ -676,6 +676,7 @@ def test_workspace_registry_matches_frontend_routes_and_panel_ids():
         "primary.stats": "/stats",
         "primary.export": "/export",
         "primary.reporting": "/reporting",
+        "primary.research": "/research",
         "primary.settings": "/settings",
         "settings.account": "/settings/account",
         "settings.tokens": "/settings/tokens",
@@ -690,6 +691,7 @@ def test_workspace_registry_matches_frontend_routes_and_panel_ids():
         "settings.integrations": "/settings/integrations",
         "settings.integrations.webhooks": "/settings/integrations/webhooks",
         "settings.integrations.smtp": "/settings/integrations/smtp",
+        "settings.integrations.mcp": "/settings/integrations/mcp",
     }
     modules = {module.id: module for module in registry.modules}
     assert len(modules) == len(registry.modules)
@@ -727,6 +729,11 @@ def test_workspace_registry_matches_frontend_routes_and_panel_ids():
         "read:alerts",
         "read:items",
     ]
+    assert modules["primary.research"].required_permissions == ["read:research"]
+    assert modules["settings.integrations.mcp"].required_permissions == [
+        "read:integrations"
+    ]
+    assert modules["settings.integrations.mcp"].parent_id == "settings.integrations"
     daily_brief = next(
         panel for panel in registry.dashboard_panels if panel.id == "daily_brief"
     )

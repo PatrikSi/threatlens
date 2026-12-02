@@ -31,6 +31,7 @@ _FEATURE_FIELDS = {
     "team_assessment": "team_assessment_provider_id",
     "daily_brief": "daily_brief_provider_id",
     "report": "report_provider_id",
+    "research": "report_provider_id",
 }
 
 

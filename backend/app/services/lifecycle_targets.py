@@ -34,6 +34,7 @@ from app.models.item_state import ItemState
 from app.models.notification_webhook_delivery import NotificationWebhookDelivery
 from app.models.report_source_item import ReportSourceItem
 from app.models.report import Report
+from app.models.research import ResearchRun
 from app.models.team_item_assessment import TeamItemAssessment
 from app.models.system_health_sample import SystemHealthSample
 from app.models.tag import TagFeedbackEvent
@@ -310,6 +311,7 @@ def _candidate_query(
             )
             .exists(),
             ~select(TeamItemAssessment.id).where(TeamItemAssessment.task_run_id == AITaskRun.id).exists(),
+            ~select(ResearchRun.id).where(ResearchRun.ai_task_run_id == AITaskRun.id).exists(),
             ~_retained_action_approval_run_reference(AITaskRun.id),
         )
         return _CandidateQuery(AITaskRun, AITaskRun.finished_at, predicate)
@@ -963,6 +965,7 @@ def _delete_ai_task_history(
         )
         .exists(),
         ~select(TeamItemAssessment.id).where(TeamItemAssessment.task_run_id == AITaskRun.id).exists(),
+        ~select(ResearchRun.id).where(ResearchRun.ai_task_run_id == AITaskRun.id).exists(),
         ~_retained_action_approval_run_reference(AITaskRun.id),
     )
     task_count = _delete_ai_history_with_envelopes(

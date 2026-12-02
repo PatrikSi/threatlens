@@ -941,6 +941,12 @@ def _task_run_shape_is_provable(run: AITaskRun) -> bool:
             and run.daily_brief_id is None
             and run.report_id is not None
         )
+    if run.task_type == "research":
+        from app.services.ai_ops_common import _extract_uuid
+        return bool(
+            run.item_id is None and run.daily_brief_id is None and run.report_id is None
+            and _extract_uuid((run.metadata_json or {}).get("research_run_id")) is not None
+        )
     if run.task_type == "reprocess":
         return bool(
             run.item_id is None and run.daily_brief_id is None and run.report_id is None
@@ -949,6 +955,11 @@ def _task_run_shape_is_provable(run: AITaskRun) -> bool:
 
 
 def _usage_event_shape_is_provable(event: AIUsageEvent) -> bool:
+    if event.feature_type == "research":
+        return bool(
+            event.item_id is None and event.daily_brief_id is None
+            and event.report_id is None and event.task_run_id_snapshot is not None
+        )
     if event.feature_type in (_DIRECT_TASK_TYPE_ITEM, "team_assessment"):
         return bool(
             event.item_id is not None

@@ -53,7 +53,15 @@ def _invalid_feature_fields(
     active: ActiveAISettings, feature_type: str, payload: dict[str, object], messages: list[dict[str, str]] | None,
 ) -> list[str]:
     invalid_fields: list[str] = []
-    if feature_type == "item_enrichment":
+    if feature_type == "research":
+        from pydantic import ValidationError
+        from app.schemas.research import ResearchPlan
+        try:
+            ResearchPlan.model_validate(payload)
+            validate_output_storage(payload.get("arguments", {}), max_bytes=16_384)
+        except ValidationError:
+            invalid_fields.append("research plan (validated tool action or cited answer)")
+    elif feature_type == "item_enrichment":
         import json
         if messages:
             try:

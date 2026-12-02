@@ -3,7 +3,7 @@ import time
 
 from celery import Celery
 from celery.schedules import crontab
-from celery.signals import setup_logging, task_postrun, task_prerun, worker_process_init
+from celery.signals import setup_logging, task_postrun, task_prerun, worker_init, worker_process_init
 from kombu import Queue
 
 from app.core.config import get_settings
@@ -31,6 +31,24 @@ settings = get_settings()
 logger = logging.getLogger("threatlens.worker")
 _TASK_CONTEXT_TOKEN_ATTRIBUTE = "_threatlens_log_context_token"
 _TASK_STARTED_AT_ATTRIBUTE = "_threatlens_task_started_at"
+
+
+@worker_init.connect
+def attest_worker_data_policy_routes(**_kwargs) -> None:
+    # Validate the installed API code before preforking, so every child and the
+    # solo pool have the same immutable governance evidence as the API process.
+    # The shared registry builds no middleware, application lifespan or DB session.
+    try:
+        from app.core.data_policy_route_attestation import (
+            install_canonical_route_governance_attestation,
+        )
+
+        install_canonical_route_governance_attestation()
+    except Exception as exc:
+        logger.critical("worker_data_policy_attestation_failed error_type=%s", type(exc).__name__)
+        # Celery signals swallow ordinary Exceptions. Abort rather than start a
+        # worker that cannot safely rebuild credential-bound handling authority.
+        raise SystemExit("Worker startup requires valid data-policy route governance.") from exc
 
 
 @worker_process_init.connect
@@ -132,6 +150,7 @@ TASK_ROUTES = {
     "app.tasks.indicator_publication_tasks.reconcile_publications": {"queue": QUEUE_MAINTENANCE},
     "app.tasks.automation_tasks.reconcile_automation_executions": {"queue": QUEUE_MAINTENANCE},
     "app.tasks.team_assessment_tasks.generate_team_assessment": {"queue": QUEUE_AI},
+    "app.tasks.research_tasks.generate_research": {"queue": QUEUE_AI},
     "app.tasks.processing_tasks.execute_processing_work": {"queue": QUEUE_PROCESSING},
     "app.tasks.processing_tasks.dispatch_processing_work": {"queue": QUEUE_MAINTENANCE},
     "app.tasks.export_tasks.generate_export_job": {"queue": QUEUE_EXPORTS},
@@ -245,6 +264,7 @@ celery_app = Celery(
         "app.tasks.feed_tasks",
         "app.tasks.ai_workflow_tasks",
         "app.tasks.team_assessment_tasks",
+        "app.tasks.research_tasks",
         "app.tasks.history_maintenance_tasks",
         "app.tasks.automation_tasks",
         "app.tasks.indicator_publication_tasks",

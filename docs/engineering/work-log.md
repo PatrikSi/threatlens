@@ -177,3 +177,49 @@ exit 0. No skipped container recovery scenario is claimed as executed.
 The next commit isolates the fully tested frontend interface. Native runtime,
 connector services, migration, final version metadata and operator qualification
 remain in progress. No push or deployment has occurred.
+
+### Native execution and external-source boundary checkpoint
+
+The full-suite failures were traced to committed fixture state (two orphaned AI
+runs, handling labels and policy revisions), changed route/workspace/RBAC
+catalogues, cached test settings and the worker composition dependency boundary.
+The original assertions were preserved wherever failure came from fixture state.
+Ordered fixture-to-legacy regression: **153 passed**. Shared canonical router
+bootstrap/Beat/dependency tests: **64 passed**. Final route/workspace/RBAC and
+real HTTP connector lock-order group: **41 passed**, zero skips/failures.
+The first concurrent reclassification assertion encountered a safe post-commit
+response withdrawal; the final regression checks classification revision advance
+separately and barrier-aligns independent updates to expose lock upgrades.
+
+External task lineage now records the connector identity as `research_mcp_result`.
+Shared envelope predicates and egress evaluation apply captured and current active
+result labels, including inherited usage artifacts and retained provider exchanges.
+Malformed source identifiers fail closed via a guarded UUID conversion; connector
+primary keys remain usable for indexed lookup. Classification writes acquire IAM
+then an exclusive policy fence before the ordinary HTTP context's shared fence,
+and advance the policy revision to invalidate stale responses. Focused artifact
+and existing data-policy/telemetry regression: **41 passed**. The first independent
+review found a dependency-time lock upgrade; the final wrapper fixes it, verified
+by actual HTTP concurrency. Final independent source manifest:
+`f35b7a4529c4ace22ce57ce76daa1b07e8d46ff1b6c4986d0b85b48689b27617`.
+
+Fixture cleanup, canonical registry bootstrap and the new UI operational-history
+disclosure received separate independent source reviews with no unresolved material
+finding. A final full backend coverage run is underway on frozen source. Native
+feature code is committed as a tested increment; that commit is not a release claim.
+
+Additional actual checks: **121 official MCP SDK/protocol/authenticated HTTP tests
+passed, zero skips** in the isolated SDK environment. Runtime lock regeneration
+matched exactly. Runtime and installed backend/SDK package audits found no known
+vulnerabilities. The frontend audit exposed GHSA-ghv9-86vm-4v8m; the development-only
+cross-spawn lock entry is updated to **7.1.2**, with a clean repeat audit. Its exact
+MIT license was inspected (SHA-256 `aaa78451b6fecd1b9c4594c796c133c0e90cad100372ff8bc6de615e9ef9adf1`).
+The runtime inventory's 114 package/version entries remain unchanged (generator
+headers and ordering differ). No Windows execution or broad legal clearance is
+claimed. Final frontend regression/build/browser checks are rerunning after this
+update. Private tool-only ShellCheck 0.9.0 passed all recovery scripts and bootstrap;
+previous incorrect-path and undersized-memory attempts remain recorded as failures.
+
+Next: complete full backend/frontend gates, qualify the exact newly built backend
+image with real API/outbox/Redis/Celery execution, verify generated/operator docs,
+review the final committed revision and record remaining environment limitations.

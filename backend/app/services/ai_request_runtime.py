@@ -117,7 +117,7 @@ def run_ai_json_request(
         messages=messages, item_id=item_id, daily_brief_id=daily_brief_id, report_id=report_id,
         requested_max_tokens=request_max_tokens)
     report_stage = feature_type == "report" and report_stage_input(messages) is not None
-    cached = _replay_report_stage(db, active=active, report_stage=report_stage, task_run_id=task_run_id,
+    cached = _replay_saved_stage(db, active=active, feature_type=feature_type, report_stage=report_stage, task_run_id=task_run_id,
         report_id=report_id, operation_scope=provider_operation_scope, fingerprint=operation_fingerprint,
         checkpoint=execution_checkpoint, commit=execution_commit, enforce=enforce_egress_data_policy)
     if cached is not None:
@@ -460,7 +460,7 @@ def run_ai_json_request(
                 total_tokens=completion.total_tokens,
                 latency_ms=completion.latency_ms,
             )
-            _store_report_stage(db, report_stage=report_stage, task_run_id=task_run_id,
+            _store_provider_stage(db, feature_type=feature_type, report_stage=report_stage, task_run_id=task_run_id,
                 report_id=report_id, operation_scope=provider_operation_scope, fingerprint=operation_fingerprint,
                 completion=replace(completion, attempt_count=provider_attempts))
             _commit_ai_progress(db, execution_commit)
@@ -1147,6 +1147,36 @@ def _replay_report_stage(db, *, active, report_stage, task_run_id, report_id, op
     mark_ai_egress_provider_io_state(db, authorization=authorization, state="not_sent", attempt_count=0)
     _commit_ai_progress(db, commit)
     return cached
+
+
+def _replay_saved_stage(db, *, feature_type, active, report_stage, task_run_id,
+                         report_id, operation_scope, fingerprint, checkpoint, commit, enforce):
+    if feature_type == "research":
+        from app.services.research_provider import replay_research_stage
+        return replay_research_stage(
+            db, active=active, task_run_id=task_run_id, operation_scope=operation_scope,
+            fingerprint=fingerprint, checkpoint=checkpoint, enforce=enforce,
+            commit_progress=lambda: _commit_ai_progress(db, commit),
+        )
+    return _replay_report_stage(
+        db, active=active, report_stage=report_stage, task_run_id=task_run_id,
+        report_id=report_id, operation_scope=operation_scope, fingerprint=fingerprint,
+        checkpoint=checkpoint, commit=commit, enforce=enforce,
+    )
+
+
+def _store_provider_stage(db, *, feature_type, report_stage, task_run_id, report_id,
+                          operation_scope, fingerprint, completion):
+    _store_report_stage(
+        db, report_stage=report_stage, task_run_id=task_run_id, report_id=report_id,
+        operation_scope=operation_scope, fingerprint=fingerprint, completion=completion,
+    )
+    if feature_type == "research" and task_run_id is not None:
+        from app.services.research_provider import store_research_stage_completion
+        store_research_stage_completion(
+            db, task_run_id=task_run_id, operation_scope=operation_scope,
+            request_fingerprint=fingerprint, completion=completion,
+        )
 
 
 def _store_report_stage(db, *, report_stage, task_run_id, report_id, operation_scope,

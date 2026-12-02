@@ -13,7 +13,11 @@ from sqlalchemy.orm import Session, aliased
 
 from app.models.ai_task_event import AITaskEvent
 from app.models.ai_task_run import AITaskRun
-from app.models.ai_workflow import AIReprocessMember, AIReportStageArtifact, AIWorkflowDispatch
+from app.models.ai_workflow import (
+    AIReprocessMember,
+    AIReportStageArtifact,
+    AIWorkflowDispatch,
+)
 from app.models.action_approval import ActionExecutionReceipt
 from app.models.ai_provider_attempt_receipt import AIProviderAttemptReceipt
 from app.models.alert_evaluation_match import AlertEvaluationMatch
@@ -22,6 +26,7 @@ from app.models.governance_operation_receipt import GovernanceOperationReceipt
 from app.models.integration import IntegrationAttempt, IntegrationDelivery
 from app.models.notification_webhook_delivery import NotificationWebhookDelivery
 from app.models.report import Report
+from app.models.research import ResearchRun
 from app.models.team_item_assessment import TeamItemAssessment
 from app.models.lifecycle_pruning import LifecyclePruningRecord
 
@@ -60,6 +65,7 @@ _RETAINED_REFERENCES = {
         AITaskRun.superseded_by_task_run_id,
         Report.request_task_run_id,
         TeamItemAssessment.task_run_id,
+        ResearchRun.ai_task_run_id,
     ),
     "integration_deliveries": (
         IntegrationDelivery.source_delivery_id,
@@ -106,7 +112,9 @@ def incremental_pruning_candidates(
             predicate = predicate & (
                 GovernanceOperationReceipt.resource_type == "action_approval"
             )
-        has_children.append(select(literal(1)).select_from(child).where(predicate).exists())
+        has_children.append(
+            select(literal(1)).select_from(child).where(predicate).exists()
+        )
     rows = db.execute(
         select(model.id, *counts).where(model.id.in_(parent_ids), or_(*has_children))
     )
@@ -239,16 +247,15 @@ def lock_history_dependants(
             filters.append(child.resource_type == "action_approval")
         anchor = None
         while True:
-            query = (
-                select(*keys, column).where(*filters).order_by(*keys).limit(1_000)
-            )
+            query = select(*keys, column).where(*filters).order_by(*keys).limit(1_000)
             if anchor is not None:
                 query = query.where(tuple_(*keys) > anchor)
             rows = list(db.execute(query))
             if not rows:
                 break
             locked = {
-                tuple(row) for row in db.execute(
+                tuple(row)
+                for row in db.execute(
                     select(*keys)
                     .where(
                         tuple_(*keys).in_([tuple(row[:-1]) for row in rows]),

@@ -322,6 +322,19 @@ BEGIN
     ('ai_task_runs', 'dispatch_next_attempt_at'),
     ('ai_task_runs', 'dispatch_claim_token'),
     ('ai_task_runs', 'dispatch_claim_expires_at'),
+    ('research_steps', 'status'),
+    ('research_steps', 'error_code'),
+    ('research_runs', 'status'),
+    ('research_runs', 'cancel_requested'),
+    ('research_runs', 'error_code'),
+    ('research_runs', 'revision'),
+    ('research_runs', 'updated_at'),
+    ('research_connectors', 'enabled'),
+    ('research_connectors', 'credential_encrypted'),
+    ('research_connectors', 'revision'),
+    ('research_connector_tools', 'approved'),
+    ('research_connector_tools', 'approval_revision'),
+    ('ai_workflow_dispatches', 'state'),
     ('ai_daily_briefs', 'status'),
     ('ai_daily_briefs', 'error'),
     ('item_ai_enrichments', 'status'),
@@ -855,6 +868,29 @@ BEGIN
     GET DIAGNOSTICS interrupted_ai_tasks = ROW_COUNT;
   END IF;
 
+  IF to_regclass('public.research_runs') IS NOT NULL THEN
+    EXECUTE $sql$UPDATE research_runs SET status = 'blocked', cancel_requested = true,
+      error_code = 'restore_quarantine', revision = revision + 1, updated_at = clock_timestamp()
+      WHERE status IN ('queued', 'running')$sql$;
+  END IF;
+  IF to_regclass('public.research_steps') IS NOT NULL THEN
+    EXECUTE $sql$UPDATE research_steps AS step SET status = 'blocked', error_code = 'restore_quarantine'
+      FROM research_runs AS run WHERE step.run_id = run.id AND run.error_code = 'restore_quarantine'
+      AND step.status IN ('reserved', 'planned', 'running')$sql$;
+  END IF;
+  IF to_regclass('public.research_connectors') IS NOT NULL THEN
+    EXECUTE $sql$UPDATE research_connectors SET enabled = false,
+      credential_encrypted = NULL, revision = revision + 1$sql$;
+  END IF;
+  IF to_regclass('public.research_connector_tools') IS NOT NULL THEN
+    EXECUTE $sql$UPDATE research_connector_tools SET approved = false,
+      approval_revision = approval_revision + 1$sql$;
+  END IF;
+  IF to_regclass('public.ai_workflow_dispatches') IS NOT NULL THEN
+    EXECUTE $sql$UPDATE ai_workflow_dispatches SET state = 'complete'
+      WHERE state <> 'complete'$sql$;
+  END IF;
+
   IF to_regclass('public.ai_daily_briefs') IS NOT NULL THEN
     EXECUTE $sql$UPDATE ai_daily_briefs
       SET status = 'error', error = 'Interrupted by disaster recovery restore.'
@@ -1111,6 +1147,32 @@ BEGIN
         END IF;
       END IF;
     END LOOP;
+  END IF;
+  IF to_regclass('public.research_runs') IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM research_runs WHERE status IN ('queued', 'running')) THEN
+      RAISE EXCEPTION 'active research runs remain after restore quarantine';
+    END IF;
+  END IF;
+  IF to_regclass('public.research_steps') IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM research_steps AS step JOIN research_runs AS run ON run.id = step.run_id
+      WHERE run.error_code = 'restore_quarantine' AND step.status IN ('reserved', 'planned', 'running')) THEN
+      RAISE EXCEPTION 'active research steps remain after restore quarantine';
+    END IF;
+  END IF;
+  IF to_regclass('public.research_connectors') IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM research_connectors WHERE enabled OR credential_encrypted IS NOT NULL) THEN
+      RAISE EXCEPTION 'enabled research connections or credentials remain after restore quarantine';
+    END IF;
+  END IF;
+  IF to_regclass('public.research_connector_tools') IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM research_connector_tools WHERE approved) THEN
+      RAISE EXCEPTION 'approved external research tools remain after restore quarantine';
+    END IF;
+  END IF;
+  IF to_regclass('public.ai_workflow_dispatches') IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM ai_workflow_dispatches WHERE state <> 'complete') THEN
+      RAISE EXCEPTION 'active AI workflow dispatches remain after restore quarantine';
+    END IF;
   END IF;
   IF to_regclass('public.ai_task_runs') IS NOT NULL THEN
     IF EXISTS (SELECT 1 FROM ai_task_runs WHERE status IN ('queued', 'running')) THEN

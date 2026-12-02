@@ -274,6 +274,22 @@ _PUBLIC_OPERATIONS: tuple[OperationLiteral, ...] = (
 )
 
 _REQUEST_CONTEXT_OPERATIONS: tuple[OperationLiteral, ...] = (
+    ('GET', '/v1/research/connectors', 'list_research_connectors'),
+    ('POST', '/v1/research/connectors', 'create_research_connector'),
+    ('PUT', '/v1/research/connectors/{identifier}', 'update_research_connector', '/v1/research/connectors/{identifier:uuid}'),
+    ('POST', '/v1/research/connectors/{identifier}/discover', 'discover_research_connector', '/v1/research/connectors/{identifier:uuid}/discover'),
+    ('POST', '/v1/research/connectors/{identifier}/tools/{tool_id}/approval', 'approve_research_connector_tool', '/v1/research/connectors/{identifier:uuid}/tools/{tool_id:uuid}/approval'),
+    ('POST', '/v1/research/sessions/{session_id}/runs', 'create_research_run'),
+    ('POST', '/v1/research/runs/{run_id}/report-draft', 'draft_research_report'),
+    ('GET', '/v1/research/capabilities', 'research_capabilities'),
+    ('GET', '/v1/research/runs/{run_id}/status', 'research_run_status'),
+    ('GET', '/v1/research/sessions', 'list_research_sessions'),
+    ('POST', '/v1/research/sessions', 'create_research_session'),
+    ('GET', '/v1/research/sessions/{session_id}', 'get_research_session'),
+    ('DELETE', '/v1/research/sessions/{session_id}', 'delete_research_session'),
+    ('GET', '/v1/research/runs/{run_id}', 'get_research_run'),
+    ('POST', '/v1/research/runs/{run_id}/cancel', 'cancel_research_run'),
+    ('POST', '/v1/research/runs/{run_id}/report-preview', 'preview_research_report'),
     ("POST", "/v1/teams/{team_id}/publication-consumers/{consumer_id}/retire", "retire_publication_consumer"),
     ("POST", "/v1/teams/{team_id}/publication-consumers/{consumer_id}/archive", "archive_publication_consumer"),
     ("POST", "/v1/mcp/oauth/authorize", "authorize_mcp_client"),
@@ -807,6 +823,15 @@ _ENDPOINT_NAMES_BY_MODULE: Final[dict[str, tuple[str, ...]]] = {
     "app.api.routes.report_documents": ("get_report", "get_report_source_evidence"),
     "app.api.routes.report_editorial": ("edit_report_draft", "change_report_editorial_state"),
     "app.api.routes.report_library": ("list_report_library",),
+    "app.api.routes.research": (
+        "research_capabilities", "research_run_status", "list_research_sessions", "create_research_session",
+        "get_research_session", "delete_research_session", "get_research_run",
+        "create_research_run", "cancel_research_run", "preview_research_report", "draft_research_report",
+    ),
+    "app.api.routes.research_connectors": (
+        "list_research_connectors", "create_research_connector", "update_research_connector",
+        "discover_research_connector", "approve_research_connector_tool",
+    ),
     "app.api.routes.reports": (
         "clone_template",
         "create_report",

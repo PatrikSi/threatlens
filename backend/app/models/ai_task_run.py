@@ -24,6 +24,8 @@ from app.db.base import Base
 class AITaskRun(Base):
     __tablename__ = "ai_task_runs"
     __table_args__ = (
+        Index("ix_ai_task_runs_report_authority_inventory", "created_at", "id",
+              postgresql_where=text("CAST(metadata_json ->> 'report_command_authority_required' AS BOOLEAN) IS TRUE")),
         Index("ix_ai_task_runs_failure_created", "created_at",
               postgresql_where=text("status = 'error' OR error IS NOT NULL")),
         Index(

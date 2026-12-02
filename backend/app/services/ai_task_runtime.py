@@ -360,6 +360,7 @@ def _extract_positional_task_run_id(task_name: str, args: list[Any]) -> Any:
     if task_name in {
         "app.tasks.ai_qualification_tasks.generate_ai_qualification",
         "app.tasks.team_assessment_tasks.generate_team_assessment",
+        "app.tasks.research_tasks.generate_research",
     } and args:
         return args[0]
     if (

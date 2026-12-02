@@ -19,10 +19,10 @@ from app.services.url_utils import is_fetchable_url, normalize_url
 AIProviderType = Literal["openai_compatible"]
 AIRelevanceLabel = Literal["low", "medium", "high"]
 AIUsageFeatureType = Literal[
-    "item_enrichment", "team_assessment", "daily_brief", "report", "connection_test"
+    "item_enrichment", "team_assessment", "daily_brief", "report", "research", "connection_test"
 ]
 AITaskType = Literal[
-    "item_enrichment", "team_assessment", "daily_brief", "report", "connection_test", "reprocess"
+    "item_enrichment", "team_assessment", "daily_brief", "report", "research", "connection_test", "reprocess"
 ]
 AITriggerSource = Literal["auto", "manual", "scheduled"]
 AITaskStatus = Literal["queued", "running", "ready", "error", "skipped"]

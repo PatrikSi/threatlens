@@ -573,13 +573,19 @@ def evaluate_data_access_envelope(
             label_ids=frozenset(),
             policy_revision=None,
         )
-    inaccessible = not envelope.label_ids.issubset(context.allowed_label_ids)
+    from app.services.research_result_access import research_result_label_state
+
+    current_labels, invalid_source = research_result_label_state(
+        db, envelope_id=envelope.envelope_id
+    )
+    label_ids = envelope.label_ids | current_labels
+    inaccessible = invalid_source or not label_ids.issubset(context.allowed_label_ids)
     return DataAccessDecision(
         allowed=context.principal_eligible
         and (not context.enforced or not inaccessible),
         would_deny=context.auditing and inaccessible,
         envelope_missing=False,
-        label_ids=envelope.label_ids,
+        label_ids=label_ids,
         policy_revision=envelope.policy_revision,
     )
 
@@ -629,6 +635,9 @@ def data_access_envelope_predicate(
         return true()
 
     envelope = aliased(DataAccessEnvelope)
+    from app.services.research_result_access import research_result_access_predicate
+
+    current_research_sources = research_result_access_predicate(envelope.id, context)
     if context.coverage_version > 0:
         source = aliased(DataAccessEnvelopeSource)
         active_label = aliased(HandlingLabel)
@@ -664,6 +673,7 @@ def data_access_envelope_predicate(
                 source_count == envelope.source_count,
                 envelope.policy_revision >= max_source_revision,
                 ~invalid_source,
+                current_research_sources,
             )
         )
 
@@ -683,6 +693,7 @@ def data_access_envelope_predicate(
             envelope.resource_id == resource_id_column,
             any_label,
             ~unauthorized_label,
+            current_research_sources,
         )
     )
 

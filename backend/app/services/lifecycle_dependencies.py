@@ -9,7 +9,11 @@ from sqlalchemy.orm import Session, aliased
 from app.models.action_approval import ActionExecutionReceipt
 from app.models.ai_task_event import AITaskEvent
 from app.models.ai_task_run import AITaskRun
-from app.models.ai_workflow import AIReprocessMember, AIReportStageArtifact, AIWorkflowDispatch
+from app.models.ai_workflow import (
+    AIReprocessMember,
+    AIReportStageArtifact,
+    AIWorkflowDispatch,
+)
 from app.models.alert_evaluation_match import AlertEvaluationMatch
 from app.models.alert_evaluation_request import AlertEvaluationRequestActivity
 from app.models.alert_occurrence import (
@@ -33,8 +37,12 @@ from app.models.integration import (
 from app.models.mfa import UserTOTPCredential
 from app.models.notification_webhook_delivery import NotificationWebhookDelivery
 from app.models.report import Report
+from app.models.research import ResearchRun
 from app.models.team_item_assessment import TeamItemAssessment
-from app.services.lifecycle_pruning import incremental_pruning_candidates, prune_oversized_parent
+from app.services.lifecycle_pruning import (
+    incremental_pruning_candidates,
+    prune_oversized_parent,
+)
 from app.services.lifecycle_pruning_contracts import PruningContext
 
 
@@ -93,11 +101,20 @@ def select_with_dependent_budget(
         parent_ids=candidate_ids,
         max_rows_per_parent=bounded_budget,
     )
-    pruning_ids = incremental_pruning_candidates(
-        db, model=model,
-        parent_ids=[parent_id for parent_id, count in counts.items() if count > bounded_budget],
-        max_dependent_rows=bounded_budget,
-    ) if pruning is not None else set()
+    pruning_ids = (
+        incremental_pruning_candidates(
+            db,
+            model=model,
+            parent_ids=[
+                parent_id
+                for parent_id, count in counts.items()
+                if count > bounded_budget
+            ],
+            max_dependent_rows=bounded_budget,
+        )
+        if pruning is not None
+        else set()
+    )
     selected: list[uuid.UUID] = []
     consumed = 0
     oversized = 0
@@ -109,9 +126,15 @@ def select_with_dependent_budget(
     for parent_id in candidate_ids:
         row_cost = int(counts.get(parent_id, 0))
         if row_cost > bounded_budget:
-            if parent_id in pruning_ids and pruning is not None and consumed < available_budget:
+            if (
+                parent_id in pruning_ids
+                and pruning is not None
+                and consumed < available_budget
+            ):
                 progress = prune_oversized_parent(
-                    db, model=model, parent_id=parent_id,
+                    db,
+                    model=model,
+                    parent_id=parent_id,
                     context=replace(pruning, parent_row_budget=bounded_budget),
                     limit=available_budget - consumed,
                 )
@@ -162,9 +185,7 @@ def partition_oversized_lifecycle_parents(
         max_rows_per_parent=bounded_budget,
     )
     oversized = {
-        parent_id
-        for parent_id, count in counts.items()
-        if count > bounded_budget
+        parent_id for parent_id, count in counts.items() if count > bounded_budget
     }
     return set(parent_ids) - oversized, oversized
 
@@ -208,7 +229,8 @@ def lifecycle_dependent_row_counts(
             db,
             counts,
             parent_model=model,
-            row_query=select(literal(1)).where(
+            row_query=select(literal(1))
+            .where(
                 GovernanceOperationReceipt.resource_type == "action_approval",
                 GovernanceOperationReceipt.resource_id == model.id,
             )
@@ -222,9 +244,14 @@ def lifecycle_dependent_row_counts(
             AIReprocessMember.parent_run_id,
             AIReportStageArtifact.task_run_id,
             TeamItemAssessment.task_run_id,
+            ResearchRun.ai_task_run_id,
         ):
             _add_capped_direct_counts(
-                db, counts, parent_model=model, parent_column=reference, cap=cap,
+                db,
+                counts,
+                parent_model=model,
+                parent_column=reference,
+                cap=cap,
             )
         child_run = aliased(AITaskRun)
         _add_capped_query_counts(
@@ -433,13 +460,9 @@ def _add_capped_query_counts(
     cap: int,
 ) -> None:
     limited_rows = row_query.limit(cap + 1).subquery()
-    capped_count = (
-        select(func.count()).select_from(limited_rows).scalar_subquery()
-    )
+    capped_count = select(func.count()).select_from(limited_rows).scalar_subquery()
     rows = db.execute(
-        select(parent_model.id, capped_count).where(
-            parent_model.id.in_(tuple(counts))
-        )
+        select(parent_model.id, capped_count).where(parent_model.id.in_(tuple(counts)))
     ).all()
     _merge_counts(counts, rows)
 

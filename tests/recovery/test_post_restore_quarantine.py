@@ -203,6 +203,11 @@ class PostRestoreQuarantineTests(unittest.TestCase):
         self.assertIn("UPDATE feeds", sql)
         self.assertIn("UPDATE ai_settings", sql)
         self.assertIn("UPDATE ai_task_runs", sql)
+        self.assertIn("UPDATE research_runs", sql)
+        self.assertIn("UPDATE research_connectors", sql)
+        self.assertIn("UPDATE research_connector_tools", sql)
+        self.assertIn("UPDATE ai_workflow_dispatches", sql)
+        self.assertIn("credential_encrypted = NULL", sql)
         self.assertIn("UPDATE ai_daily_briefs", sql)
         self.assertIn("UPDATE item_ai_enrichments", sql)
         self.assertIn("UPDATE report_schedules", sql)
@@ -245,6 +250,10 @@ class PostRestoreQuarantineTests(unittest.TestCase):
             "feeds",
             "ai_settings",
             "ai_task_runs",
+            "research_runs",
+            "research_connectors",
+            "research_connector_tools",
+            "ai_workflow_dispatches",
             "ai_daily_briefs",
             "item_ai_enrichments",
             "report_schedules",

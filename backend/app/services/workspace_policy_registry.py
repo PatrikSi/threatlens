@@ -152,14 +152,25 @@ WORKSPACE_MODULES: tuple[WorkspaceModuleDefinition, ...] = (
         permissions=(SCOPE_READ_FEEDS,),
         mobile_behavior="primary",
     ),
-    _module("primary.teams", "Teams", "/teams", order=25, permissions=(SCOPE_READ_TEAMS,), mobile_behavior="secondary"),
+    _module(
+        "primary.teams",
+        "Teams",
+        "/teams",
+        order=25,
+        permissions=(SCOPE_READ_TEAMS,),
+        mobile_behavior="secondary",
+    ),
     _module(
         "primary.stats",
         "Stats",
         "/stats",
         order=40,
         permissions=(SCOPE_READ_STATS,),
-        alternate_access=(WorkspaceModuleAccessAlternative((SCOPE_READ_AI,), _ADMIN_ONLY, "ai_enabled"),),
+        alternate_access=(
+            WorkspaceModuleAccessAlternative(
+                (SCOPE_READ_AI,), _ADMIN_ONLY, "ai_enabled"
+            ),
+        ),
     ),
     _module(
         "primary.export",
@@ -174,6 +185,13 @@ WORKSPACE_MODULES: tuple[WorkspaceModuleDefinition, ...] = (
         "/reporting",
         order=60,
         permissions=(SCOPE_READ_REPORTS,),
+    ),
+    _module(
+        "primary.research",
+        "Research",
+        "/research",
+        order=65,
+        permissions=("read:research",),
     ),
     _module(
         "primary.settings",
@@ -278,6 +296,15 @@ WORKSPACE_MODULES: tuple[WorkspaceModuleDefinition, ...] = (
         "/settings/integrations/webhooks",
         order=100,
         permissions=(SCOPE_READ_NOTIFICATIONS,),
+        parent_id="settings.integrations",
+    ),
+    _module(
+        "settings.integrations.mcp",
+        "MCP connections",
+        "/settings/integrations/mcp",
+        order=120,
+        permissions=(SCOPE_READ_INTEGRATIONS,),
+        roles=_ADMIN_ONLY,
         parent_id="settings.integrations",
     ),
     _module(

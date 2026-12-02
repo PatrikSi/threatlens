@@ -42,6 +42,8 @@ def register_ai_workflow(db: Session, run: AITaskRun) -> AIWorkflowDispatch | No
         task_name = "generate_ai_qualification"
     elif run.task_type == "team_assessment":
         task_name = "generate_team_assessment"
+    elif run.task_type == "research":
+        task_name = "generate_research"
     elif run.task_type == "daily_brief" and run.parent_run_id is None:
         task_name = "dispatch_daily_ai_brief_generation"
         payload["force"] = bool(metadata.get("force"))
@@ -64,6 +66,7 @@ def register_ai_workflow(db: Session, run: AITaskRun) -> AIWorkflowDispatch | No
     task_prefix = {
         "connection_test": "app.tasks.ai_qualification_tasks.",
         "team_assessment": "app.tasks.team_assessment_tasks.",
+        "research": "app.tasks.research_tasks.",
     }.get(run.task_type, TASK_PREFIX)
     dispatch = AIWorkflowDispatch(
         run_id=run.id, task_name=task_prefix + task_name, payload_json=payload,

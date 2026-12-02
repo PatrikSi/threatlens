@@ -1,3 +1,4 @@
+from app.models.research import ResearchSession, ResearchRun, ResearchStep, ResearchConnector, ResearchConnectorTool
 from app.models.ai_quota_group import AIQuotaGroup, AIQuotaGroupMember, AIQuotaTeamTurn
 from app.models.team_hunt_claim import TeamHuntClaim
 from app.models.indicator_publication import IndicatorPublication, IndicatorPublicationLabel, IndicatorPublicationSource
@@ -147,6 +148,7 @@ from app.models.team_hunt_view import TeamHuntView
 from app.models.mcp_oauth import MCPOAuthClient, MCPOAuthCode, MCPDelegation
 
 __all__ = [
+    "ResearchSession", "ResearchRun", "ResearchStep", "ResearchConnector", "ResearchConnectorTool",
     "AutomationReceiverCredential",
     "AIArticleContinuation",
     "TeamAIGovernance",

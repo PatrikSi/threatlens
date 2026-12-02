@@ -160,28 +160,33 @@ def test_live_manifest_is_the_exact_immutable_canonical_route_contract():
     attestation = validate_route_governance_manifest(app)
 
     assert ROUTE_GOVERNANCE_MANIFEST_VERSION == 1
-    assert len(ROUTE_GOVERNANCE_MANIFEST.entries) == 388
-    assert len({entry.operation for entry in ROUTE_GOVERNANCE_MANIFEST.entries}) == 388
+    assert len(ROUTE_GOVERNANCE_MANIFEST.entries) == 404
+    assert len({entry.operation for entry in ROUTE_GOVERNANCE_MANIFEST.entries}) == 404
     assert ROUTE_GOVERNANCE_MANIFEST_SHA256 == (
-        "b1099f88ce7962e6350b1951f3fafad58dee9aa71292f91dc83227c6f2aee1c5"
+        "444df19bf28c4f65a038742e5cc18d8c051c52398fda7c0f9ec0ae0d7f39d53c"
     )
     assert attestation.manifest_sha256 == ROUTE_GOVERNANCE_MANIFEST_SHA256
-    assert attestation.declared_operation_count == 388
-    assert attestation.validated_operation_count == 388
-    assert attestation.request_context_operation_count == 175
+    assert attestation.declared_operation_count == 404
+    assert attestation.validated_operation_count == 404
+    assert attestation.request_context_operation_count == 191
     assert attestation.governance_class_counts == (
         ("captured_async", 5),
         ("control_plane", 194),
         ("dynamic_target", 7),
         ("egress_fenced", 3),
         ("public", 11),
-        ("request_context", 168),
+        ("request_context", 184),
     )
     provider_usage = [entry for entry in ROUTE_GOVERNANCE_MANIFEST.entries
                       if entry.operation.path_format == "/v1/ai/ops/providers"]
     assert len(provider_usage) == 1
     assert provider_usage[0].operation.method == "GET"
     assert provider_usage[0].governance_class is RouteGovernanceClass.REQUEST_CONTEXT
+    research_operations = [entry for entry in ROUTE_GOVERNANCE_MANIFEST.entries
+                           if entry.operation.path_format.startswith("/v1/research/")]
+    assert len(research_operations) == 16
+    assert all(entry.governance_class is RouteGovernanceClass.REQUEST_CONTEXT
+               for entry in research_operations)
     with pytest.raises(FrozenInstanceError):
         attestation.manifest_version = 2  # type: ignore[misc]
 

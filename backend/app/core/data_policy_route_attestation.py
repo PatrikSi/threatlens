@@ -64,6 +64,21 @@ def installed_route_governance_attestation() -> RouteGovernanceAttestation | Non
     return _installed_attestation
 
 
+def install_canonical_route_governance_attestation() -> RouteGovernanceAttestation:
+    """Validate the shared router composition without the HTTP application runtime."""
+    from app.route_registry import mount_api_routes
+
+    application = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+    mount_api_routes(
+        application,
+        canonical_prefix=ROUTE_GOVERNANCE_MANIFEST.canonical_prefix,
+        include_legacy_aliases=False,
+    )
+    attestation = validate_route_governance_manifest(application)
+    install_route_governance_attestation(attestation)
+    return attestation
+
+
 def iter_effective_api_routes(application: FastAPI) -> Iterator[Any]:
     """Yield concrete routes from both eager and FastAPI lazy router mounts."""
 
@@ -361,6 +376,7 @@ def _display_operations(operations: Iterable[RouteOperation]) -> str:
 __all__ = [
     "RouteGovernanceAttestation",
     "RouteGovernanceManifestError",
+    "install_canonical_route_governance_attestation",
     "install_route_governance_attestation",
     "installed_route_governance_attestation",
     "iter_effective_api_routes",

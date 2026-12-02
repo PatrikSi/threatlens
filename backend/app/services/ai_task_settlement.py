@@ -46,6 +46,47 @@ def settle_pending_ai_resource(
         )
     elif run.task_type == AI_TASK_TYPE_REPORT:
         _settle_report(db, run=run, reason=reason, error=error, settled_at=settled_at)
+    elif run.task_type == "research":
+        _settle_research(db, run=run, reason=reason, error=error, settled_at=settled_at)
+
+
+def _settle_research(db, *, run, reason, error, settled_at):
+    from app.models.research import ResearchRun
+    from app.services.secret_storage import decrypt_json, encrypt_json
+    identifier = (run.metadata_json or {}).get("research_run_id")
+    try:
+        identifier = uuid.UUID(str(identifier))
+    except (ValueError, TypeError):
+        return
+    research = db.scalar(select(ResearchRun).where(
+        ResearchRun.id == identifier, ResearchRun.ai_task_run_id == run.id,
+        ResearchRun.owner_user_id == run.actor_user_id,
+    ).with_for_update().execution_options(populate_existing=True))
+    if research is None or research.status in {"ready", "error", "blocked", "canceled"}:
+        return
+    research.status = (
+        "canceled" if reason == "canceled" else "blocked"
+        if reason in {"research_external_outcome_unknown", "research_provider_recovery_blocked"}
+        else "error"
+    )
+    research.cancel_requested = reason == "canceled" or research.cancel_requested
+    research.error_code = "research_canceled" if reason == "canceled" else reason or "research_execution_failed"
+    research.updated_at = settled_at
+    research.revision += 1
+    from app.services.research_provider import settle_research_steps
+    settle_research_steps(
+        db, run_id=research.id, status=research.status, code=research.error_code,
+        message="Research was canceled." if reason == "canceled" else "Research stopped; inspect its request reference.",
+    )
+    try:
+        payload = decrypt_json(research.payload_encrypted)
+    except (ValueError, TypeError):
+        payload = None
+    if isinstance(payload, dict):
+        payload["answer_markdown"] = None
+        payload["error_message"] = "Research was canceled." if reason == "canceled" else "Research stopped; inspect its request reference before starting another run."
+        research.payload_encrypted = encrypt_json(payload)
+    db.add(research)
 
 
 def _settle_item_enrichment(

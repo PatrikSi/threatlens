@@ -215,7 +215,7 @@ from app.tasks.celery_app import celery_app as worker_app
 
 old = dict(worker_app.conf)
 new = dict(beat_app.conf)
-assert len(old.pop('include')) == 15
+assert len(old.pop('include')) == 16
 assert not old.pop('imports')
 assert not new.pop('include')
 assert not new.pop('imports')
@@ -270,7 +270,7 @@ from app.tasks.beat_watchdog import BEAT_COMMAND_PREFIX
 from app.tasks.celery_app import celery_app as worker_app
 
 implementation_modules = tuple(worker_app.conf.include)
-assert len(implementation_modules) == 15
+assert len(implementation_modules) == 16
 assert not any(name in sys.modules for name in implementation_modules)
 original_import = BaseLoader.import_task_module
 

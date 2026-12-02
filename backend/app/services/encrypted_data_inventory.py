@@ -5,11 +5,13 @@ from datetime import datetime, timezone
 from threading import Lock
 from time import monotonic
 
-from sqlalchemy import literal, select, union_all
+from sqlalchemy import literal, select, text, union_all
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.models.feed import Feed
+from app.models.research import ResearchRun, ResearchStep, ResearchConnector
+from app.models.ai_task_run import AITaskRun
 from app.models.ai_article_continuation import AIArticleContinuation
 from app.models.ai_qualification import AIQualification
 from app.models.publication_consumer import PublicationConsumer
@@ -166,11 +168,29 @@ def _scan_encrypted_data_inventory(
         bounds=bounds,
     )
     recovery_hashes = _scan_recovery_code_hashes(db, settings=settings, bounds=bounds)
-    team_assessment_authorizations = _scan_team_assessment_authorizations(db, bounds=bounds)
-    durable_ai_authorizations = _scan_durable_authorizations(db, models=(AIArticleContinuation, AIQualification),
-        category_name="durable_ai_authorizations", bounds=bounds)
-    publication_consumer_authorizations = _scan_durable_authorizations(db, models=(PublicationConsumer,),
-        category_name="publication_consumer_authorizations", bounds=bounds)
+    team_assessment_authorizations = _scan_team_assessment_authorizations(
+        db, bounds=bounds
+    )
+    durable_ai_authorizations = _scan_durable_authorizations(
+        db,
+        models=(AIArticleContinuation, AIQualification),
+        category_name="durable_ai_authorizations",
+        bounds=bounds,
+    )
+    research_secrets = _scan_research_secrets(db, bounds=bounds)
+    durable_ai_authorizations = EncryptedDataInventoryCategory(
+        **{
+            name: getattr(durable_ai_authorizations, name)
+            + getattr(research_secrets, name)
+            for name in EncryptedDataInventoryCategory.model_fields
+        }
+    )
+    publication_consumer_authorizations = _scan_durable_authorizations(
+        db,
+        models=(PublicationConsumer,),
+        category_name="publication_consumer_authorizations",
+        bounds=bounds,
+    )
     summary = _build_summary(
         feeds,
         integration_secrets,
@@ -182,7 +202,10 @@ def _scan_encrypted_data_inventory(
         ai_provider_secrets,
         team_assessment_authorizations,
         webhook_credential_secrets,
-        extra_categories=(durable_ai_authorizations, publication_consumer_authorizations),
+        extra_categories=(
+            durable_ai_authorizations,
+            publication_consumer_authorizations,
+        ),
     )
 
     warnings: list[str] = []
@@ -285,7 +308,9 @@ def _inventory_rows(
     bounds: _InventoryScanBounds | None,
 ):
     if bounds is None:
-        return db.execute(statement.execution_options(yield_per=OPERATIONS_INVENTORY_ROW_LIMIT))
+        return db.execute(
+            statement.execution_options(yield_per=OPERATIONS_INVENTORY_ROW_LIMIT)
+        )
     rows = db.execute(
         statement.order_by(*(column.desc() for column in order_columns)).limit(
             bounds.row_limit + 1
@@ -378,7 +403,9 @@ def _scan_integration_secrets(
 
 
 def _scan_team_assessment_authorizations(
-    db: Session, *, bounds: _InventoryScanBounds | None = None,
+    db: Session,
+    *,
+    bounds: _InventoryScanBounds | None = None,
 ) -> EncryptedDataInventoryCategory:
     category = EncryptedDataInventoryCategory()
     # One combined cap covers canonical jobs and archived result label snapshots.
@@ -395,14 +422,25 @@ def _scan_team_assessment_authorizations(
             literal(0).label("version"),
         ),
         select(
-            literal(None), literal(None), TeamAssessmentRevision.result_source_encrypted,
-            literal(True), literal(True), TeamAssessmentRevision.created_at,
-            TeamAssessmentRevision.assessment_id, TeamAssessmentRevision.version,
+            literal(None),
+            literal(None),
+            TeamAssessmentRevision.result_source_encrypted,
+            literal(True),
+            literal(True),
+            TeamAssessmentRevision.created_at,
+            TeamAssessmentRevision.assessment_id,
+            TeamAssessmentRevision.version,
         ),
     ).subquery()
     rows = _inventory_rows(
         db,
-        select(candidates.c.authorization, candidates.c.source, candidates.c.result_source, candidates.c.has_result, candidates.c.archived),
+        select(
+            candidates.c.authorization,
+            candidates.c.source,
+            candidates.c.result_source,
+            candidates.c.has_result,
+            candidates.c.archived,
+        ),
         category_name="team_assessment_authorizations",
         order_columns=(candidates.c.updated_at, candidates.c.id, candidates.c.version),
         bounds=bounds,
@@ -463,14 +501,22 @@ def _scan_notification_webhooks(
 
 
 def _scan_webhook_credential_secrets(
-    db: Session, *, bounds: _InventoryScanBounds | None = None,
+    db: Session,
+    *,
+    bounds: _InventoryScanBounds | None = None,
 ) -> EncryptedDataInventoryCategory:
     category = EncryptedDataInventoryCategory()
     rows = _inventory_rows(
-        db, select(WebhookCredentialProfile.auth_secret_encrypted,
-                   WebhookCredentialProfile.signing_secret_encrypted),
+        db,
+        select(
+            WebhookCredentialProfile.auth_secret_encrypted,
+            WebhookCredentialProfile.signing_secret_encrypted,
+        ),
         category_name="webhook_credential_secrets",
-        order_columns=(WebhookCredentialProfile.updated_at, WebhookCredentialProfile.id),
+        order_columns=(
+            WebhookCredentialProfile.updated_at,
+            WebhookCredentialProfile.id,
+        ),
         bounds=bounds,
     )
     for row in rows:
@@ -487,8 +533,11 @@ def _scan_webhook_credential_secrets(
                 decrypt_text(value)
             except ValueError:
                 unreadable_fields += 1
-        _apply_record_counts(category, encrypted_fields=encrypted_fields,
-                             unreadable_fields=unreadable_fields)
+        _apply_record_counts(
+            category,
+            encrypted_fields=encrypted_fields,
+            unreadable_fields=unreadable_fields,
+        )
     return category
 
 
@@ -655,17 +704,97 @@ def _resolve_inventory_status(
     return "healthy"
 
 
-def _scan_durable_authorizations(db: Session, *, models: tuple, category_name: str,
-                                 bounds: _InventoryScanBounds | None) -> EncryptedDataInventoryCategory:
+def _scan_durable_authorizations(
+    db: Session,
+    *,
+    models: tuple,
+    category_name: str,
+    bounds: _InventoryScanBounds | None,
+) -> EncryptedDataInventoryCategory:
     category = EncryptedDataInventoryCategory()
-    candidates = union_all(*(select(model.authorization_encrypted.label("authorization"),
-        model.created_at.label("created_at"), getattr(model, "run_id", None).label("id")
-        if hasattr(model, "run_id") else model.id.label("id"), literal(index).label("kind"))
-        for index, model in enumerate(models))).subquery()
-    rows = _inventory_rows(db, select(candidates.c.authorization), category_name=category_name,
-        order_columns=(candidates.c.created_at, candidates.c.id, candidates.c.kind), bounds=bounds)
+    candidates = union_all(
+        *(
+            select(
+                model.authorization_encrypted.label("authorization"),
+                model.created_at.label("created_at"),
+                getattr(model, "run_id", None).label("id")
+                if hasattr(model, "run_id")
+                else model.id.label("id"),
+                literal(index).label("kind"),
+            )
+            for index, model in enumerate(models)
+        )
+    ).subquery()
+    rows = _inventory_rows(
+        db,
+        select(candidates.c.authorization),
+        category_name=category_name,
+        order_columns=(candidates.c.created_at, candidates.c.id, candidates.c.kind),
+        bounds=bounds,
+    )
     for (value,) in rows:
         category.total_records += 1
-        _apply_record_counts(category, encrypted_fields=_count_json_field(value),
-            unreadable_fields=_count_unreadable_json_field(value) if is_encrypted_json(value) else 1)
+        _apply_record_counts(
+            category,
+            encrypted_fields=_count_json_field(value),
+            unreadable_fields=_count_unreadable_json_field(value)
+            if is_encrypted_json(value)
+            else 1,
+        )
+    return category
+
+
+def _scan_research_secrets(db: Session, *, bounds) -> EncryptedDataInventoryCategory:
+    category = EncryptedDataInventoryCategory()
+    # Keep sealed command credentials and research state in the existing durable
+    # AI inventory so key retirement cannot overlook these newer stores.
+    sources = (
+        (
+            ResearchRun,
+            (
+                ResearchRun.authorization_encrypted,
+                ResearchRun.payload_encrypted,
+                ResearchRun.source_encrypted,
+            ),
+        ),
+        (ResearchStep, (ResearchStep.payload_encrypted,)),
+        (ResearchConnector, (ResearchConnector.credential_encrypted,)),
+        (AITaskRun, (AITaskRun.metadata_json["report_command_authority"],)),
+    )
+    for model, columns in sources:
+        statement = select(*columns)
+        if model is AITaskRun:
+            statement = statement.where(
+                text(
+                    "CAST(metadata_json ->> 'report_command_authority_required' AS BOOLEAN) IS TRUE"
+                )
+            )
+        elif model is ResearchConnector:
+            statement = statement.where(
+                ResearchConnector.credential_encrypted.is_not(None)
+            )
+        rows = _inventory_rows(
+            db,
+            statement,
+            category_name="research_secrets",
+            order_columns=(model.created_at, model.id),
+            bounds=bounds,
+        )
+        for row in rows:
+            if model is ResearchConnector and all(value is None for value in row):
+                continue
+            category.total_records += 1
+            values = [value for value in row if value is not None]
+            missing = sum(value is None for value in row)
+            _apply_record_counts(
+                category,
+                encrypted_fields=sum(_count_json_field(value) for value in values),
+                unreadable_fields=missing
+                + sum(
+                    _count_unreadable_json_field(value)
+                    if is_encrypted_json(value)
+                    else 1
+                    for value in values
+                ),
+            )
     return category

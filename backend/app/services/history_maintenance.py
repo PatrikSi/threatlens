@@ -15,6 +15,7 @@ from app.models.audit_log import AuditLog
 from app.models.governance_operation_receipt import GovernanceOperationReceipt
 from app.models.integration import IntegrationRun
 from app.models.report import Report
+from app.models.research import ResearchRun
 from app.models.team_item_assessment import TeamItemAssessment
 from app.models.system_health_sample import SystemHealthSample
 from app.models.tag import TagFeedbackEvent
@@ -36,7 +37,10 @@ from app.services.local_mfa import (
     cleanup_mfa_challenges,
     cleanup_pending_totp_enrollments,
 )
-from app.services.lifecycle_pruning import lock_ai_history_receipts, lock_history_dependants
+from app.services.lifecycle_pruning import (
+    lock_ai_history_receipts,
+    lock_history_dependants,
+)
 from app.services.lifecycle_pruning_contracts import PruningContext
 from app.services.lifecycle_scanning import (
     LifecycleScanStats,
@@ -146,7 +150,12 @@ def prune_application_history(
                 _unresolved_ai_provider_receipt(AIProviderAttemptReceipt),
             )
             .exists(),
-            ~select(TeamItemAssessment.id).where(TeamItemAssessment.task_run_id == AITaskRun.id).exists(),
+            ~select(TeamItemAssessment.id)
+            .where(TeamItemAssessment.task_run_id == AITaskRun.id)
+            .exists(),
+            ~select(ResearchRun.id)
+            .where(ResearchRun.ai_task_run_id == AITaskRun.id)
+            .exists(),
             ~_retained_action_approval_run_reference(AITaskRun.id),
         ),
     )
@@ -556,11 +565,18 @@ def _delete_action_approval_history(
             candidate_ids=approval_ids,
             max_dependent_rows=max_dependent_rows,
             max_parent_records=batch_size,
-            pruning=PruningContext(cutoff, and_(
-                ActionApprovalRequest.created_at < cutoff,
-                or_(ActionApprovalRequest.status.in_(["denied", "cancelled", "invalidated", "executed"]),
-                    ActionApprovalRequest.expires_at <= now),
-            )),
+            pruning=PruningContext(
+                cutoff,
+                and_(
+                    ActionApprovalRequest.created_at < cutoff,
+                    or_(
+                        ActionApprovalRequest.status.in_(
+                            ["denied", "cancelled", "invalidated", "executed"]
+                        ),
+                        ActionApprovalRequest.expires_at <= now,
+                    ),
+                ),
+            ),
         )
         window.advance(dependency_selection)
         approval_ids = dependency_selection.ids
@@ -569,7 +585,9 @@ def _delete_action_approval_history(
         dependent_rows_budgeted = 0
     if not approval_ids:
         return 0, 0, 0
-    approval_ids = lock_history_dependants(db, model=ActionApprovalRequest, parent_ids=approval_ids)
+    approval_ids = lock_history_dependants(
+        db, model=ActionApprovalRequest, parent_ids=approval_ids
+    )
     if not approval_ids:
         return 0, 0, 0
     operation_receipt_result = db.execute(

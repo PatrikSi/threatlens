@@ -96,6 +96,11 @@ def reserve_ai_provider_attempt(
         daily_brief_id=daily_brief_id,
         report_id=report_id,
     )
+    if feature_type == "research":
+        from app.models.research import ResearchRun
+        research = db.get(ResearchRun, resource_id)
+        if research is None or research.ai_task_run_id != run.id or research.owner_user_id != run.actor_user_id:
+            raise AIProviderTaskBindingError("Research provider resource does not match the governed task.", retryable=False)
     operation_root_id = _operation_root_id(
         db,
         run=run,
@@ -480,6 +485,7 @@ def _validate_task_binding(
         ),
         "daily_brief": ("ai_daily_brief", daily_brief_id),
         "report": ("report", report_id),
+        "research": ("research_run", _uuid_or_none((run.metadata_json or {}).get("research_run_id"))),
         "connection_test": ("connection_test", None),
     }
     expected = expected_resources.get(feature_type)

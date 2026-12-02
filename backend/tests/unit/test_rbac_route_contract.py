@@ -55,6 +55,11 @@ PERMISSION_FREE_OPERATIONS = frozenset(
 
 ADMIN_ONLY_OPERATIONS = frozenset(
     {
+        ("GET", "/v1/research/connectors"),
+        ("POST", "/v1/research/connectors"),
+        ("PUT", "/v1/research/connectors/{identifier:uuid}"),
+        ("POST", "/v1/research/connectors/{identifier:uuid}/discover"),
+        ("POST", "/v1/research/connectors/{identifier:uuid}/tools/{tool_id:uuid}/approval"),
         ('GET', '/v1/ai/quota-groups/{group_id}/utilization'),
         ('GET', '/v1/ai/team-governance/{team_id}'),
         ('PUT', '/v1/ai/team-governance/{team_id}'),
@@ -178,6 +183,23 @@ def test_every_legacy_role_gate_is_paired_with_a_canonical_permission():
     assert observed == {
         **{operation: ("admin",) for operation in ADMIN_ONLY_OPERATIONS},
         **{operation: ("admin", "analyst") for operation in OPERATOR_ONLY_OPERATIONS},
+    }
+
+
+def test_research_connector_admin_routes_require_the_literal_integration_permission():
+    observed = {}
+    for route in _iter_effective_api_routes(app):
+        if route.path.startswith("/v1/research/connectors"):
+            for method in route.methods:
+                observed[(method, route.path)] = _collect_route_token_scopes(route)
+    connector_operations = {
+        operation for operation in ADMIN_ONLY_OPERATIONS
+        if operation[1].startswith("/v1/research/connectors")
+    }
+    assert len(connector_operations) == 5
+    assert observed == {
+        operation: ("read:integrations",) if operation[0] == "GET" else ("write:integrations",)
+        for operation in connector_operations
     }
 
 

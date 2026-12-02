@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import uuid
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -14,6 +14,7 @@ from app.models.report import Report
 from app.models.user import User
 from app.services import report_commands
 from app.services.ai_config import load_active_ai_settings
+from app.services.data_access_retention import prune_deleted_resource_envelopes
 from tests.integration.test_mcp_http import _request
 
 
@@ -52,10 +53,21 @@ def command_env(mcp_http_environment, monkeypatch):
     }
     yield env, token, payload
     with Session(env.engine) as db:
-        for report in db.scalars(
-            select(Report).where(Report.owner_user_id == env.user_id)
-        ):
-            db.delete(report)
+        reports = list(
+            db.scalars(select(Report.id).where(Report.owner_user_id == env.user_id))
+        )
+        tasks = list(
+            db.scalars(select(AITaskRun.id).where(AITaskRun.actor_user_id == env.user_id))
+        )
+        db.execute(delete(Report).where(Report.id.in_(reports)))
+        db.execute(delete(AITaskRun).where(AITaskRun.id.in_(tasks)))
+        prune_deleted_resource_envelopes(
+            db,
+            resources=[
+                *(("report", identifier) for identifier in reports),
+                *(("ai_task_run", identifier) for identifier in tasks),
+            ],
+        )
         db.commit()
 
 

@@ -84,6 +84,7 @@ def test_ai_settings_route_rejects_unsafe_base_url_with_shared_server_key(
 ):
     monkeypatch.setenv("AI_ENABLED", "true")
     monkeypatch.setenv("AI_API_KEY", "shared-provider-secret")
+    get_settings.cache_clear()
 
     response = client.put(
         "/ai/settings",
@@ -119,6 +120,7 @@ def test_item_and_ai_responses_sanitize_raw_url_query_secrets(
     monkeypatch: pytest.MonkeyPatch,
 ):
     monkeypatch.setenv("AI_ENABLED", "true")
+    get_settings.cache_clear()
 
     feed = Feed(
         id=uuid.uuid4(),

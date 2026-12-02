@@ -16,8 +16,9 @@ from app.services.ai_workflow_dispatch import register_ai_workflow
 def adopt_legacy_workflows(db, *, limit: int):
     from app.services.data_access_runtime import lock_data_policy_revision_for_derivation
     lock_data_policy_revision_for_derivation(db)
+    _settle_orphaned_research_tasks(db, limit=limit)
     workflow_type = AITaskRun.task_type.in_(
-        ["item_enrichment", "team_assessment", "daily_brief", "reprocess"]
+        ["item_enrichment", "team_assessment", "daily_brief", "reprocess", "research"]
     ) | (
         (AITaskRun.task_type == "connection_test")
         & AITaskRun.metadata_json["qualification"].as_boolean().is_(True)
@@ -42,6 +43,21 @@ def adopt_legacy_workflows(db, *, limit: int):
         db.add(job)
         adopted += 1
     return adopted
+
+
+def _settle_orphaned_research_tasks(db, *, limit):
+    from app.models.research import ResearchRun
+    from app.services.ai_ops import finish_ai_task_run
+    orphans = list(db.scalars(select(AITaskRun).outerjoin(
+        ResearchRun, ResearchRun.ai_task_run_id == AITaskRun.id,
+    ).where(
+        AITaskRun.task_type == "research", AITaskRun.status.in_(["queued", "running"]),
+        AITaskRun.finished_at.is_(None), ResearchRun.id.is_(None),
+    ).limit(limit).with_for_update(of=AITaskRun, skip_locked=True)))
+    for task in orphans:
+        finish_ai_task_run(db, run_id=task.id, status="error", reason="research_resource_unavailable",
+                           error="The research owner or resource is no longer available.")
+    return len(orphans)
 
 
 def recover_stale_workflow(db, run: AITaskRun) -> str | None:
@@ -93,6 +109,37 @@ def recover_stale_workflow(db, run: AITaskRun) -> str | None:
     from app.services.ai_extraction_sections import checkpointed_receipt_fingerprints
     checkpointed = (checkpointed_receipt_fingerprints(resource, run_id=run.id)
                     if run.task_type == "item_enrichment" else None)
+    if run.task_type == "research":
+        from app.services.research_provider import bound_research_run, research_checkpointed_fingerprints
+        from app.models.research import ResearchStep
+        from app.services.secret_storage import decrypt_json
+        from app.services.ai_provider_client import AIIntegrationError
+        try:
+            _, research = bound_research_run(db, task_run_id=run.id)
+            if research.status in {"ready", "error", "blocked", "canceled"}:
+                finish_ai_task_run(
+                    db, run_id=run.id,
+                    status="ready" if research.status == "ready" else "skipped" if research.status == "canceled" else "error",
+                    reason="canceled" if research.status == "canceled" else research.error_code or "research_completion_recovered",
+                )
+                return "finished"
+            checkpointed = research_checkpointed_fingerprints(db, research)
+            external_inflight = any(
+                step.tool.startswith("external:")
+                and step.status != "complete"
+                and decrypt_json(step.payload_encrypted).get("tool_started")
+                for step in db.scalars(select(ResearchStep).where(ResearchStep.run_id == research.id))
+            )
+        except (ValueError, TypeError, KeyError, AIIntegrationError):
+            finish_ai_task_run(db, run_id=run.id, status="error", reason="research_resource_unavailable",
+                               error="The research owner, resource or saved checkpoint is unavailable.")
+            return "finished"
+        if external_inflight:
+            finish_ai_task_run(
+                db, run_id=run.id, status="error", reason="research_external_outcome_unknown",
+                error="Interrupted approved MCP tool I/O requires a new explicit research run.",
+            )
+            return "finished"
     if (run.metadata_json or {}).get("qualification") is True:
         from app.services.ai_qualification import qualification_checkpointed_fingerprints
         checkpointed = qualification_checkpointed_fingerprints(db, run.id)
@@ -103,6 +150,12 @@ def recover_stale_workflow(db, run: AITaskRun) -> str | None:
         and receipt.request_fingerprint in checkpointed
     )]
     if any(receipt.state in {"reserved", "ambiguous", "succeeded"} for receipt in unresolved):
+        if run.task_type == "research":
+            finish_ai_task_run(
+                db, run_id=run.id, status="error", reason="research_provider_recovery_blocked",
+                error="Interrupted research requires provider receipt reconciliation before another model request.",
+            )
+            return "finished"
         return None  # Existing settlement reports interruption; never replay paid I/O.
     if any(receipt.state == "failed" and not receipt.retryable for receipt in unresolved):
         return None
@@ -118,6 +171,12 @@ def recover_stale_workflow(db, run: AITaskRun) -> str | None:
     job.claim_token = job.claim_expires_at = None
     job.next_attempt_at = datetime.now(timezone.utc)
     job.error = "worker_recovery_pending"
+    if run.task_type == "research":
+        from app.services.research_provider import bound_research_run
+        _, research = bound_research_run(db, task_run_id=run.id)
+        if research.status not in {"ready", "error", "blocked", "canceled"}:
+            research.status = "queued"
+            db.add(research)
     db.add(run)
     db.add(job)
     return "guarded"
