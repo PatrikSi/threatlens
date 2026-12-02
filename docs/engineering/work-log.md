@@ -236,3 +236,35 @@ login smoke all passed; the existing shared bundle size warning remains.
 The final three-engine research browser rerun is in progress. Full backend pass2
 is also in progress on frozen backend source. The next step is exact-image
 qualification and final review, not publication.
+
+### Final artifact findings and follow-up
+
+The final frontend run on `6c23a90e` passed all **12 research browser scenarios**
+across three engines after correcting only the private harness process allowance.
+The earlier WebKit failures are retained. The corrected run reached **284 tasks**
+(above the prior 256 limit), with zero process-limit/OOM events and normal browser
+exits under the 512 limit. Product source and assertions were unchanged. Final
+frontend source manifest: `cf502dac2920c8c9bfd5319ed2ff117ef63a25f693fc6afdd5e3b49409f29802`.
+The final mobile screenshot was visually inspected again. Narrative/operator docs
+received an independent review, with local link/anchor checks.
+
+The first freshly built 2.2.0 backend image passed exact baked-source verification
+(**825 files**, source `1dee6d9c76c8f2bb46ecbc85a571e2dfa411c2b0c50380c2130c8eeee9bd0f2b`),
+API version and all five real API/outbox/Redis/Celery scenarios. Four synthetic
+HTTPS model requests, zero paid calls. Seven owned containers/two networks were
+removed and absence verified. This functional pass is **not final qualification**:
+a fresh Trivy 0.76.2 database scan failed on six fixable high OS-package findings:
+PAM (four packages), zstd and zlib. Debian's security tracker confirms the fixed
+Bookworm versions ([PAM](https://security-tracker.debian.org/tracker/CVE-2025-6020),
+[zstd](https://security-tracker.debian.org/tracker/CVE-2026-124851),
+[zlib](https://security-tracker.debian.org/tracker/CVE-2026-85091)). The Dockerfile now refreshes installed packages and checks
+minimum patched versions; the replacement image still needs build/smoke/scan.
+
+Independent final lifecycle review also identified a downgrade compatibility gap:
+deleted native sessions leave operational research task/usage history that the
+older app cannot parse. The migration now refuses downgrade while either kind
+remains. **Four migration tests passed**, including isolated retained task and
+usage regressions. These two new cases were added after full pass2 collection;
+they are separate final migration evidence, not invented full-suite coverage.
+The normal app/runtime source remains frozen. New image qualification and checked-in
+OS/legal artifacts must incorporate this final migration and security refresh.

@@ -153,6 +153,15 @@ def upgrade():
 
 
 def downgrade():
+    # Native session deletion intentionally retains operational AI history. Older
+    # applications cannot parse its research task/usage response discriminators.
+    if op.get_bind().scalar(sa.text("""
+        SELECT EXISTS (SELECT 1 FROM ai_task_runs WHERE task_type = 'research')
+            OR EXISTS (SELECT 1 FROM ai_usage_events WHERE feature_type = 'research')
+    """)):
+        raise RuntimeError(
+            "Archive retained research AI task and usage history before downgrade"
+        )
     for table in (
         "research_sessions",
         "research_runs",

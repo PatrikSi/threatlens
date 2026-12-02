@@ -8,6 +8,8 @@ from alembic.migration import MigrationContext
 from sqlalchemy import inspect
 
 from app.db.base import Base
+from app.models.ai_task_run import AITaskRun
+from app.models.ai_usage_event import AIUsageEvent
 from app.models.research import ResearchSession
 from tests.unit.test_migration_0107 import _migration
 
@@ -58,3 +60,22 @@ def test_research_downgrade_refuses_retained_owner_history(
     with pytest.raises(RuntimeError, match="research"):
         migration.downgrade()
     assert db_session.get(ResearchSession, session.id) is not None
+
+
+@pytest.mark.parametrize("history_kind", ["task", "usage"])
+def test_research_downgrade_refuses_operational_history_without_native_sessions(
+    db_session, monkeypatch, history_kind
+):
+    if history_kind == "task":
+        history = AITaskRun(
+            task_type="research", trigger_source="manual", status="ready"
+        )
+    else:
+        history = AIUsageEvent(feature_type="research", success=True)
+    db_session.add(history)
+    db_session.flush()
+    migration = _migration(db_session, monkeypatch, "0126_ai_research")
+    with pytest.raises(RuntimeError, match="research AI task and usage history"):
+        migration.downgrade()
+    assert TABLES.issubset(inspect(db_session.connection()).get_table_names())
+    assert db_session.get(type(history), history.id) is not None
