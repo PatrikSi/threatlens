@@ -33,6 +33,7 @@ describe('settings module presentation', () => {
     ['settings.integrations', 'Integrations', 'automation', 'Integrations'],
     ['settings.integrations.webhooks', 'Webhooks', 'automation', 'My webhooks'],
     ['settings.integrations.smtp', 'SMTP', 'automation', 'Email delivery'],
+    ['settings.integrations.mcp', 'Research tools', 'automation', 'Research tools'],
     ['settings.lifecycle', 'Data lifecycle', 'system', 'Data lifecycle'],
     ['settings.operations', 'System health', 'system', 'System health'],
   ] as const)(

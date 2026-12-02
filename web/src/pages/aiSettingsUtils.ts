@@ -32,6 +32,7 @@ export function formatTaskTypeLabel(value: string) {
   if (value === 'team_assessment') return 'Team Assessment'
   if (value === 'daily_brief') return 'Daily Brief'
   if (value === 'report') return 'Intelligence Report'
+  if (value === 'research') return 'Research'
   if (value === 'connection_test') return 'Connection Test'
   if (value === 'reprocess') return 'Reprocess'
   return value
@@ -116,7 +117,7 @@ export function cancelActionLabel(run: AITaskRunResponse) {
 }
 
 export function canInspectProviderExchange(run: AITaskRunResponse) {
-  return run.task_type === 'team_assessment' || run.task_type === 'item_enrichment' || run.task_type === 'daily_brief' || run.task_type === 'report' || run.task_type === 'connection_test'
+  return run.task_type === 'team_assessment' || run.task_type === 'item_enrichment' || run.task_type === 'daily_brief' || run.task_type === 'report' || run.task_type === 'research' || run.task_type === 'connection_test'
 }
 
 export function formatRunSelectionLabel(run: AITaskRunResponse) {
@@ -125,6 +126,7 @@ export function formatRunSelectionLabel(run: AITaskRunResponse) {
 }
 
 export function describeRunScope(run: AITaskRunResponse) {
+  if (run.task_type === 'research') return 'Bounded research session. Review retained evidence and tool history in the research workspace.'
   if (run.task_type === 'daily_brief') {
     return run.status === 'queued' || run.status === 'running'
       ? 'Manual daily brief run queued for generation.'

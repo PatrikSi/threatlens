@@ -86,6 +86,7 @@ describe('workspace model', () => {
       'primary.stats',
       'primary.export',
       'primary.reporting',
+      'primary.research',
     ])
     expect(
       TRUSTED_WORKSPACE_MODULES
@@ -170,6 +171,7 @@ describe('workspace model', () => {
       'Stats',
       'Export',
       'Reporting',
+      'Research',
       'Settings',
     ])
     expect(model.settingsNavigation.map((module) => module.id)).toContain('settings.workspace')

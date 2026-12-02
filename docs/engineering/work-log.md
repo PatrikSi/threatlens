@@ -141,3 +141,39 @@ The next commit isolates tested MCP draft consent/commands, shared report
 acceptance/authority, ordinary report compatibility, response fencing and consent
 copy. Native/outbound runtime and UI stay uncommitted until their complete final
 gates, including the actual-stack smoke, pass.
+
+### Research interface qualification
+
+The native research workspace and administrator MCP approval interface are now
+verified against the final frontend source manifest (43 files; manifest SHA-256
+`91852b397bb7dd748ee9f03c56a100c45b8e7bfda5fd57eecd4f3cf6038dedde`).
+Full Vitest: **1,806 passed in 216 files**. Application/browser TypeScript,
+full source lint, production build and compiled-bundle login smoke passed.
+**12 browser scenarios** passed across Chromium, Firefox and WebKit with
+synthetic API controls, zero scoped accessibility violations and no mobile
+horizontal overflow. Desktop/mobile evidence and explicit tool approval were
+also visually inspected. The existing shared bundle size warning remains.
+An independent boundary review matched current source and found no unresolved
+material issue (`research-ui-boundary-independent-review.md`, private evidence).
+
+The actual API/Redis/Celery source-mounted smoke subsequently passed article
+reads/cited answers, retry and consumed duplicate delivery, in-flight cancellation
+and source withdrawal with four controlled HTTPS model requests. The worker
+startup failure exposed by earlier attempts is fixed; a subsequent shared router
+registry extraction preserves the no-worker-to-HTTP-composition invariant and
+passed **64 focused tests**, independently reviewed. A freshly built image still
+requires its final smoke; source-mounted execution is not image qualification.
+
+The first complete backend coverage gate finished: **5,085 passed, 32 failed,
+5 skipped**, coverage **87.05%** against the 79% floor. Fixture isolation, changed
+contract expectations and startup boundaries are being corrected; this is not a
+release-ready checkpoint. A further review identified that current external
+result classifications must also constrain retained AI provider exchanges and
+usage artifacts; the shared access fix and regressions are under validation.
+Routine recovery unit gate: **127 tests, 4 explicit opt-in skips**, exit 0;
+operations unit gate: **159 tests, 1 opt-in source-loss reconstruction skip**,
+exit 0. No skipped container recovery scenario is claimed as executed.
+
+The next commit isolates the fully tested frontend interface. Native runtime,
+connector services, migration, final version metadata and operator qualification
+remain in progress. No push or deployment has occurred.

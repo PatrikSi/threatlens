@@ -177,7 +177,7 @@ export interface AITestConnectionResponse {
 }
 
 export interface AIUsageFeatureSummary {
-  feature_type: 'item_enrichment' | 'team_assessment' | 'daily_brief' | 'report' | 'connection_test'
+  feature_type: 'item_enrichment' | 'team_assessment' | 'daily_brief' | 'report' | 'research' | 'connection_test'
   total_requests: number
   successful_requests: number
   failed_requests: number
@@ -248,7 +248,7 @@ export interface AIDailyBriefBackfillResponse extends AIQueuedTaskResponse {
 
 export interface AITaskRunResponse {
   id: string
-  task_type: 'item_enrichment' | 'team_assessment' | 'daily_brief' | 'report' | 'connection_test' | 'reprocess'
+  task_type: 'item_enrichment' | 'team_assessment' | 'daily_brief' | 'report' | 'research' | 'connection_test' | 'reprocess'
   trigger_source: 'auto' | 'manual' | 'scheduled'
   status: 'queued' | 'running' | 'ready' | 'error' | 'skipped'
   reason: string | null
@@ -416,7 +416,7 @@ export interface AICoverageStatsResponse {
 }
 
 export interface AIFailureGroupResponse {
-  task_type: 'item_enrichment' | 'team_assessment' | 'daily_brief' | 'connection_test' | 'reprocess' | null
+  task_type: 'item_enrichment' | 'team_assessment' | 'daily_brief' | 'report' | 'research' | 'connection_test' | 'reprocess' | null
   feature_type: string | null
   model: string | null
   error: string

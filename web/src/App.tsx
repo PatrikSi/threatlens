@@ -49,6 +49,8 @@ const InvestigationsPage = lazy(() =>
   import('./pages/InvestigationsPage').then((module) => ({ default: module.InvestigationsPage })),
 )
 const ReportingPage = lazy(() => import('./pages/ReportingPage').then((module) => ({ default: module.ReportingPage })))
+const ResearchPage = lazy(() => import('./pages/ResearchPage').then((module) => ({ default: module.ResearchPage })))
+const ResearchConnectionsPage = lazy(() => import('./pages/ResearchConnectionsPage').then((module) => ({ default: module.ResearchConnectionsPage })))
 const IdentitySettingsPage = lazy(() =>
   import('./pages/IdentitySettingsPage').then((module) => ({ default: module.IdentitySettingsPage })),
 )
@@ -153,6 +155,8 @@ function createAppRouter() {
             element={<WorkspaceModuleRoute moduleId="primary.reporting">{suspenseRoute(<ReportingPage />, 'Loading intelligence report...')}</WorkspaceModuleRoute>}
           />
           <Route path="ai" element={<Navigate to="/settings/ai" replace />} />
+          <Route path="research" element={<WorkspaceModuleRoute moduleId="primary.research">{suspenseRoute(<ResearchPage />, 'Loading research sessions...')}</WorkspaceModuleRoute>} />
+          <Route path="research/:sessionId" element={<WorkspaceModuleRoute moduleId="primary.research">{suspenseRoute(<ResearchPage />, 'Loading research session...')}</WorkspaceModuleRoute>} />
           <Route path="settings" element={suspenseRoute(<SettingsLayout />, 'Loading settings...')}>
             <Route
               index
@@ -172,6 +176,10 @@ function createAppRouter() {
                     {suspenseRoute(<NotificationWebhooksSettingsPage />, 'Loading webhook integration settings...')}
                   </WorkspaceModuleRoute>
                 }
+              />
+              <Route
+                path="mcp"
+                element={<WorkspaceModuleRoute moduleId="settings.integrations.mcp">{suspenseRoute(<ResearchConnectionsPage />, 'Loading approved research tools...')}</WorkspaceModuleRoute>}
               />
               <Route
                 path="smtp"

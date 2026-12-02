@@ -117,6 +117,9 @@ vi.mock('./pages/AiSettingsPage', () => ({
   AiSettingsPage: () => <div>AI settings test page</div>,
 }))
 
+vi.mock('./pages/ResearchPage', () => ({ ResearchPage: () => <div>Research test page</div> }))
+vi.mock('./pages/ResearchConnectionsPage', () => ({ ResearchConnectionsPage: () => <div>Research connection settings test page</div> }))
+
 vi.mock('./pages/IdentitySettingsPage', () => ({
   IdentitySettingsPage: () => <div>Identity settings test page</div>,
 }))
@@ -234,6 +237,18 @@ afterEach(async () => {
 })
 
 describe('App router integration', () => {
+  it.each(['/research', '/research/session-1'])('opens %s with research read access for safe status/cancellation', async (path) => {
+    appWorkspaceMocks.permissions = ['read:research']
+    await renderApp(path)
+    expect(await waitForText('Research test page')).toBe(true)
+  })
+
+  it('requires research read permission for a direct research route', async () => {
+    appWorkspaceMocks.permissions = ['read:items']
+    await renderApp('/research/session-1')
+    expect(await waitForText('Permission required')).toBe(true)
+    expect(document.body.textContent).not.toContain('Research test page')
+  })
   it('keeps the authenticated root as the dashboard regardless of the configured landing', async () => {
     appWorkspaceMocks.landingPath = '/stats'
 
@@ -379,6 +394,7 @@ describe('App router integration', () => {
   it.each([
     ['/settings/identity', 'read:users', 'Identity settings test page'],
     ['/settings/ai', 'read:ai', 'AI settings test page'],
+    ['/settings/integrations/mcp', 'read:integrations', 'Research connection settings test page'],
   ])('keeps %s sealed to the Administrator base role', async (path, permission, pageText) => {
     appWorkspaceMocks.role = 'viewer'
     appWorkspaceMocks.permissions = [permission]
@@ -393,6 +409,7 @@ describe('App router integration', () => {
   it.each([
     ['/settings/identity', 'read:users', 'Identity settings test page'],
     ['/settings/ai', 'read:ai', 'AI settings test page'],
+    ['/settings/integrations/mcp', 'read:integrations', 'Research connection settings test page'],
   ])('allows an Administrator to open %s with its exact permission', async (path, permission, pageText) => {
     appWorkspaceMocks.role = 'admin'
     appWorkspaceMocks.permissions = [permission]

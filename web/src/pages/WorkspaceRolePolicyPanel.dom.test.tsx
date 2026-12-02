@@ -24,6 +24,7 @@ const ROLE_TOP_NAVIGATION_IDS = [
   'primary.stats',
   'primary.export',
   'primary.reporting',
+  'primary.research',
 ]
 
 const ROLE_SETTINGS_NAVIGATION_IDS = [
@@ -39,6 +40,7 @@ const ROLE_SETTINGS_NAVIGATION_IDS = [
   'settings.operations',
   'settings.integrations.webhooks',
   'settings.integrations.smtp',
+  'settings.integrations.mcp',
 ]
 
 afterEach(() => {
@@ -138,7 +140,7 @@ describe('WorkspaceRolePolicyPanel', () => {
   })
 
   it.each(['admin', 'analyst', 'viewer'] as const)(
-    'keeps the %s role editor scoped to the eight policy-managed top-navigation items',
+    'keeps the %s role editor scoped to the nine policy-managed top-navigation items',
     (role) => {
       const policy = rolePolicy(role)
       const controller = {
@@ -237,7 +239,7 @@ describe('WorkspaceRolePolicyPanel', () => {
     expect(
       container.querySelector<HTMLButtonElement>('[aria-label^="Drag Dashboard."]')
         ?.getAttribute('aria-label'),
-    ).toContain('of 8')
+    ).toContain('of 9')
     expect(earlierButton).not.toBeNull()
 
     const transfer = createDataTransfer()

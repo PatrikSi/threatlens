@@ -27,6 +27,7 @@ const DEFAULT_PERSONAL_TOP_NAVIGATION_IDS = [
   'primary.stats',
   'primary.export',
   'primary.reporting',
+  'primary.research',
 ]
 
 const DEFAULT_PERSONAL_SETTINGS_NAVIGATION_IDS = [
@@ -41,6 +42,7 @@ const DEFAULT_PERSONAL_SETTINGS_NAVIGATION_IDS = [
   'settings.operations',
   'settings.integrations.webhooks',
   'settings.integrations.smtp',
+  'settings.integrations.mcp',
 ]
 
 afterEach(() => {
@@ -390,7 +392,7 @@ describe('WorkspacePersonalizationPanel', () => {
 
     expect(alertsHandle?.disabled).toBe(true)
     expect(alertsHandle?.draggable).toBe(false)
-    expect(feedsHandle?.getAttribute('aria-label')).toContain('Position 3 of 6')
+    expect(feedsHandle?.getAttribute('aria-label')).toContain('Position 3 of 7')
 
     act(() => feedsEarlier?.click())
     const update = setPersonalDraft.mock.calls[0]?.[0] as
@@ -402,7 +404,7 @@ describe('WorkspacePersonalizationPanel', () => {
       updated.modules.get('primary.teams')?.order ?? Number.MAX_SAFE_INTEGER,
     )
     expect(container.querySelector('[role="status"]')?.textContent).toContain(
-      'position 2 of 6',
+      'position 2 of 7',
     )
   })
 })

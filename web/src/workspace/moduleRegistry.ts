@@ -7,6 +7,7 @@ import {
   Download,
   FileText,
   FolderSearch,
+  Search,
   KeyRound,
   LayoutDashboard,
   Mail,
@@ -39,6 +40,7 @@ export type TrustedWorkspaceModuleId =
   | 'primary.stats'
   | 'primary.export'
   | 'primary.reporting'
+  | 'primary.research'
   | 'primary.settings'
   | 'settings.account'
   | 'settings.tokens'
@@ -54,6 +56,7 @@ export type TrustedWorkspaceModuleId =
   | 'settings.integrations'
   | 'settings.integrations.webhooks'
   | 'settings.integrations.smtp'
+  | 'settings.integrations.mcp'
 
 export type TrustedDashboardPanelId = 'rss' | 'alerts' | 'notes' | 'daily_brief'
 
@@ -167,6 +170,12 @@ export const TRUSTED_WORKSPACE_MODULES: readonly TrustedWorkspaceModule[] = [
     defaultMobilePriority: 60, mobileBehavior: 'secondary',
   }),
   moduleDefinition({
+    id: 'primary.research', label: 'Research', route: '/research', icon: Search,
+    requiredPermissions: ['read:research'], featureDependency: null, serverFeatureFlag: null,
+    defaultVisibleRoles: ALL_ROLES, defaultOptional: true, defaultOrder: 65,
+    defaultMobilePriority: 65, mobileBehavior: 'secondary',
+  }),
+  moduleDefinition({
     id: 'primary.settings', label: 'Settings', route: '/settings', icon: Settings,
     requiredPermissions: [], featureDependency: null, serverFeatureFlag: null,
     defaultVisibleRoles: ALL_ROLES, defaultOptional: false, defaultOrder: 70,
@@ -251,6 +260,12 @@ export const TRUSTED_WORKSPACE_MODULES: readonly TrustedWorkspaceModule[] = [
     requiredPermissions: ['read:notifications'], featureDependency: null, serverFeatureFlag: null,
     defaultVisibleRoles: ALL_ROLES, defaultOptional: true, defaultOrder: 100,
     defaultMobilePriority: 100, mobileBehavior: 'secondary', parentId: 'settings.integrations',
+  }),
+  moduleDefinition({
+    id: 'settings.integrations.mcp', label: 'Research tools', route: '/settings/integrations/mcp', icon: PlugZap,
+    requiredPermissions: ['read:integrations'], featureDependency: null, serverFeatureFlag: null,
+    defaultVisibleRoles: ADMIN_ONLY, defaultOptional: true, defaultOrder: 120,
+    defaultMobilePriority: 120, mobileBehavior: 'secondary', parentId: 'settings.integrations', requiredBaseRoles: ADMIN_ONLY,
   }),
   moduleDefinition({
     id: 'settings.integrations.smtp', label: 'SMTP', route: '/settings/integrations/smtp', icon: Mail,

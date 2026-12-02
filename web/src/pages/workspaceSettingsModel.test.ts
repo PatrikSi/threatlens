@@ -195,6 +195,7 @@ describe('workspace settings model', () => {
     draft = updateRolePolicyModule(draft, 'settings.integrations.smtp', {
       visible: false,
     })
+    draft = updateRolePolicyModule(draft, 'settings.integrations.mcp', { visible: false })
     draft = updateRolePolicyModule(draft, 'settings.operations', { order: 0 })
     const preview = rolePolicyPreview(draft)
 
@@ -306,6 +307,7 @@ describe('workspace settings model', () => {
       'primary.stats',
       'primary.export',
       'primary.reporting',
+      'primary.research',
       'primary.settings',
     ])
     expect(preview.every((item) => item.module.section === 'primary')).toBe(true)

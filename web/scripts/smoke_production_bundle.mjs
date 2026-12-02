@@ -6,7 +6,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url))
-const distDirectory = resolve(scriptDirectory, '..', 'dist')
+const distDirectory = process.argv[2]
+  ? resolve(process.argv[2])
+  : resolve(scriptDirectory, '..', 'dist')
 const indexPath = resolve(distDirectory, 'index.html')
 
 let dom
