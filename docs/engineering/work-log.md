@@ -287,3 +287,24 @@ including the retained-AI-history downgrade guard, with no unresolved finding:
 18-file manifest `f96b31af315dd0176fa64d643ffa9f673ba5a26ed3a66b887f10266d075f39c1`.
 The final full backend runtime suite and replacement image qualification remain
 in progress. The two added migration regressions already passed separately.
+
+### Complete backend runtime gate and read-only web startup
+
+Full backend pass2 completed: **5,125 passed, five explicit skips**, zero failures
+or errors, 1,253.90 seconds pytest / 21m12.95s wall. Coverage **87.09%**, reporting
+**87.31%**, and every critical module floor passed. The five skips comprise three
+optional SDK cases (separately qualified in the 121-test SDK gate) and two harness-only
+capacity/recovery workload cases. The final four migration checks passed separately;
+two were added after collection. A small final metadata encryption correction is
+still being tested and will have separately named final-source evidence.
+
+Fresh web image build and high/critical fixable-vulnerability scan passed. Actual
+read-only startup then failed creating `/var/cache/nginx/client_temp`: server-only
+temp directives did not override nginx's HTTP-level initialization defaults.
+The supported Compose/CI filesystem only grants `/tmp` and generated config tmpfs.
+HTTP-level temp paths now use `/tmp`; existing server routing/directives remain.
+The actual nginx1.31.7 image with only this config mounted read-only passed `nginx -t`
+under that supported profile (128MiB container). The root independently reviewed
+the six-line config change. The replacement web image still needs its two-mode
+startup/restart and SPA/proxy/bundle checks; the first image's failed startup is
+preserved and is not qualified as production-ready.
