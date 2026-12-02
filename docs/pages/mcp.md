@@ -1,10 +1,16 @@
-# Read-only MCP access
+# MCP research access and report drafts
 
 ThreatLens can expose saved intelligence to an external Model Context Protocol
-(MCP) client. The optional endpoint supports nine bounded read tools. Reading
+(MCP) client. The optional endpoint supports twelve bounded read tools. Reading
 through MCP does not run a model, generate a report, refresh an assessment, or
 require an AI provider key. Existing processing determines which saved evidence
 is available.
+
+Separately enabled report commands can preview sources, queue a reviewed draft,
+and read its progress. Generation uses the configured report workers and may incur
+model usage. Commands require human credentials, explicit `write:mcp` consent,
+ordinary report permissions and `MCP_REPORT_COMMANDS_ENABLED=true`; the default
+is disabled. Existing read credentials and OAuth grants remain reads.
 
 Existing **personal API tokens and service-account bearer credentials** remain
 supported. Optional delegated OAuth access adds pre-registered public clients,
@@ -117,6 +123,9 @@ that every record is accessible.
 | `get_team_assessment` | `read:items`, `read:teams` | Required `item_id` and `team_id`. Reads an existing assessment for a current member of the team; no generation or refresh. Human users only. |
 | `get_investigation` | `read:investigations` | Required `investigation_id`; optional `limit`. Existing ownership, collaborator/team membership, and source-access checks apply. Human users only. |
 | `get_report` | `read:reports` | Required `report_id`; optional `limit`. Reads an accessible saved report and bounded source metadata under the shared report export checks. |
+| `search_reports` | `read:reports` | Optional title query or exact report UUID `q`, `status`, `publication_status`, `report_type`, `trigger_source`, timezone-qualified `created_from`/exclusive `created_before`, `limit` and signed `cursor`. Stable `created_at,id` descending pages. |
+| `get_report_source_evidence` | `read:reports` | Required `report_id`, `citation_key` and `editorial_version`; optional `text_limit` and `cursor`. Pages the exact frozen source passage retained with the report, independently of current article text. |
+| `get_report_section` | `read:reports` | Required `report_id`, `section_key` and `editorial_version`; optional `text_limit` and `cursor`. Pages the complete stored section while pinning both editorial and section revisions. |
 | `get_indicator_assessments` | `read:items`; `read:teams` when `team_id` is supplied | Human credentials only. Article `item_id`, optional `team_id`, bounded `page`/`limit`. Current verdict, expiry, suppression, evidence and stale-result flags use the same permissions as the UI. |
 | `get_hunt_queue` | `read:items`, `read:teams` | Human team membership; `team_id`, status/ownership, oldest/newest/due ordering, priority/overdue filters and bounded cursor pagination. No review or launch side effects. |
 | `get_reviewed_publications` | `read:items`, `read:teams` | Human team membership; current accessible publication revisions and withdrawal status. This does not grant approval or subscribe a consumer. |
@@ -134,9 +143,9 @@ Search results use stable descending `first_seen_at,item_id` order. Pass
 `next_cursor` back with the same search arguments, including `limit`. Cursors
 expire after 30 minutes and bind the search filters, principal, credential, and
 authorization/data-policy revisions. A changed policy or credential requires a
-new search. Investigation/report collections are bounded excerpts, without a
-continuation cursor; follow their canonical record links when more detail is
-needed.
+new search. `get_report` and investigation collections remain bounded excerpts.
+Use the section and retained-source tools for complete report passages, or open
+the canonical record for other omitted collections.
 
 Successful tool results include `data`, `provenance`, `freshness`,
 `canonical_link`, `truncation`, and `next_cursor`. MCP returns the same structured
@@ -166,12 +175,14 @@ and [version compatibility rules](https://modelcontextprotocol.io/specification/
 Each message is a separate POST. Responses use `application/json`; clients should
 advertise `Accept: application/json, text/event-stream` as required by MCP. The
 server does not offer SSE streams, subscriptions, prompts, resources, JSON-RPC
-batches, asynchronous tasks, or tool mutations. GET and DELETE return 405;
+batches, or MCP protocol-level asynchronous tasks. The optional report commands
+return application report/task handles. GET and DELETE return 405;
 OPTIONS supports explicit-origin browser preflight.
 
 | Environment variable | Default | Limit or purpose |
 | --- | ---: | --- |
 | `MCP_ENABLED` | `false` | Enable the endpoint explicitly. |
+| `MCP_REPORT_COMMANDS_ENABLED` | `false` | Enable separately consented human report draft commands. Existing read scopes do not authorize commands. |
 | `MCP_ALLOWED_ORIGINS` | empty | Comma-separated exact HTTP(S) browser origins; no wildcard. |
 | `MCP_REQUEST_MAX_BYTES` | `16384` | Maximum request body bytes; configurable from 1,024 to 65,536. |
 | `MCP_RESPONSE_MAX_BYTES` | `65536` | Maximum complete JSON response, including duplicate text/structured content; configurable from 16,384 to 65,536. |
@@ -240,7 +251,7 @@ model, but the external client may send the retrieved data to its own provider.
 | HTTP 413 or a truncation marker | Reduce request size, `limit`, or `text_limit`; open the canonical record for omitted detail. |
 | HTTP 429 | Respect `Retry-After` and reduce request rate/concurrency. |
 | HTTP 503 with `mcp_database_busy` | Database lock contention, a deadlock, or a serialization retry interrupted this read. Respect `Retry-After`; repeated failures warrant investigating database wait activity. |
-| HTTP 504 or a connection interrupted during transfer | Retry the read with a smaller result. No tool mutation needs reconciliation. |
+| HTTP 504 or a connection interrupted during transfer | Retry reads with a smaller result. For draft generation, retry the same exact intent and idempotency key; acceptance may already be durable. |
 
 PostgreSQL statement cancellations use the same `mcp_deadline` error as the
 application deadline. Errors remain JSON-RPC envelopes even when rollback or
@@ -348,8 +359,11 @@ The response includes `iss`; clients must verify issuer and state before exchang
 Authorization codes expire after five minutes and can be used once. The token
 endpoint accepts bounded form-encoded authorization-code exchanges with the
 original client, callback, resource and verifier. Access tokens expire after
-15 minutes. Only `read:mcp`, `read:items`, `read:teams`, `read:reports` and
-`read:investigations` can be delegated, capped by durable user permissions and
+15 minutes. `read:mcp`, `read:items`, `read:teams`, `read:reports` and
+`read:investigations` can be delegated. When report commands are explicitly
+enabled, new consent may additionally request `write:mcp` and `write:reports`.
+Report writes require the separately requested `write:mcp` scope. Scopes are
+capped by durable user permissions and
 captured handling access. Current membership, policy and token revocation remain
 checked on every read. Delegated `tlmcp_` tokens cannot authenticate ordinary APIs.
 Revoke individual grants in **Settings → API Tokens**.
@@ -378,6 +392,14 @@ client, ingress and identity-provider configuration before rollout.
 normalized matching. Defanged input is normalized; it does not turn substring
 matches into indicator matches. The normal title/summary query remains available.
 
+Article search additionally accepts bounded `feed_ids`, `tag_ids`, `tags_mode`
+(`any` or `all`), `classifications`, `ai_relevance_labels`, `ai_score_min`,
+`ai_score_max`, `has_article_text` and `has_iocs`. Tag, classification, AI-score
+and retained-text predicates share the export semantics. Date filtering and
+ordering retain the existing `first_seen_at` basis. The legacy singular
+`feed_id` still applies; when combined with `feed_ids`, both constraints apply.
+Changing a filter requires a new search.
+
 For `get_article_evidence`, send the returned `next_cursor` with the same `item_id`
 and `text_limit`. Cursors are signed, expire after 30 minutes and bind the caller's
 credential and policy revision. `data.text_offset`, `data.text_length` and
@@ -385,3 +407,61 @@ credential and policy revision. `data.text_offset`, `data.text_length` and
 over characters actually returned. `source_revision_changed` means discard the
 partial assembled text and start from the first page. Stored extracted evidence
 retains its original quote offsets; partial article pages never imply whole-source coverage.
+
+For report passages, first obtain `editorial_version` from `get_report` or
+`search_reports`. Send that version and the same report/source/section identifiers
+and `text_limit` on every continuation. `offset`, `total_characters` and
+`next_offset` count Unicode characters. Signed, credential/policy/tool-bound
+cursors expire after 30 minutes and advance only over delivered characters.
+`report_revision_changed`, `source_revision_changed` or
+`section_revision_changed` requires restarting from the current report revision.
+Report passages include their current publication state. Retained evidence is
+the report's frozen passage and may differ from the live article.
+
+## Explicit report draft commands
+
+Enable `MCP_REPORT_COMMANDS_ENABLED=true` and recreate the API. Issue a dedicated
+human token containing literal `read:mcp` and `write:mcp`, plus `read:items`,
+`read:reports` and `write:reports`. A wildcard does not replace explicit MCP
+command consent. Service-account credentials cannot use these tools. OAuth
+clients must request new consent with the write scopes; existing grants are
+never upgraded automatically.
+
+| Tool | Additional permissions beyond `read:mcp` | Behavior |
+| --- | --- | --- |
+| `preview_report_generation` | `write:mcp`, `read:items`, `read:reports`, `write:reports` | Accepts a `report` creation request and returns bounded source/context estimates. Makes no provider request or durable report. |
+| `generate_report_draft` | `write:mcp`, `read:items`, `read:reports`, `write:reports` | Accepts the same `report` request plus a mandatory UUID `idempotency_key`. Returns `report_id`, `task_run_id`, creation/replay state and dispatch status. |
+| `get_report_generation` | `write:mcp`, `read:reports` | Accepts those exact IDs and returns bounded job status only for the initiating user credential/client. Removing ordinary report-write scope does not remove a still-authorized status read. |
+
+The report request uses the existing report creation schema: timezone-qualified
+`period_start` and `period_end`, configured `sections`, optional title, filters,
+excluded items, prompt and visible template. `deliver_when_ready` must be false.
+For example:
+
+```json
+{
+  "report": {
+    "title": "Weekly research draft",
+    "period_start": "2026-11-23T00:00:00Z",
+    "period_end": "2026-11-30T00:00:00Z",
+    "sections": [{"key": "executive_summary", "title": "Executive summary"}]
+  },
+  "idempotency_key": "cc5dd576-d1a2-4111-b40a-7b60120e8ce2"
+}
+```
+
+Keep the key and exact request when retrying after timeout, disconnect or an
+uncertain response. Reusing the key with changed intent returns a conflict.
+Acceptance atomically stores frozen evidence, credential/consent authority,
+report, task and idempotency state. Existing durable dispatch recovers queued
+work, including broker outages; `dispatch_pending` can remain true until the
+dispatcher publishes it. API, report workers and the dispatch maintenance
+schedule must run together.
+
+All assistant-created reports require human editorial review. Commands cannot
+approve, publish, deliver, refresh sources or launch hunts. The initiating
+credential's expiry/revocation, permissions, source access and consent ceiling
+remain checked during execution. Acceptance and response use separate authority
+transactions; a denied or interrupted response can follow durable acceptance.
+Retry the same key to recover its handle. Disabling the command gate prevents
+new MCP commands without deleting accepted reports or task history.

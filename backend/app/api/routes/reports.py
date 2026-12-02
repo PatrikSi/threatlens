@@ -53,8 +53,6 @@ from app.api.routes.report_route_helpers import (
 )
 from app.api.routes.report_request_idempotency import (
     commit_operation_resource,
-    create_request_identity,
-    find_create_replay,
     find_operation_resource,
     find_retry_replay,
     find_schedule_run_replay,
@@ -114,12 +112,18 @@ from app.services.report_schedules import (
 from app.schemas.reports import ReportSectionSetError
 from app.services.report_sources import (
     build_report_source_plan,
-    filters_for_report_period,
     report_preview_from_plan,
 )
+from app.services.report_commands import queue_report_command
+from app.services.report_command_authority import (
+    REPORT_COMMAND_POLICY_KEY,
+    attach_report_command_authority,
+    authorize_report_command_authority,
+    capture_report_command_authority,
+)
+from app.services.export_job_access import ExportJobAccessDenied
 from app.services.report_storage import (
     ReportStorageError,
-    create_report_from_plan,
     delete_report,
     reset_report_for_retry,
 )
@@ -545,144 +549,18 @@ def create_report(
     user: User = Depends(require_report_write),
     data_access: DataAccessContext = Depends(get_data_access_context),
 ):
-    filters = filters_for_report_period(
-        payload.filters,
-        period_start=payload.period_start,
-        period_end=payload.period_end,
-    )
-    payload = payload.model_copy(update={"filters": filters})
-    identity = create_request_identity(idempotency_key, payload=payload)
-    authorization = _require_report_authorization_context(request)
-    _refence_report_context(
+    accepted = queue_report_command(
         db,
-        authorization=authorization,
+        principal=user,
+        authorization=_require_report_authorization_context(request),
         data_access=data_access,
+        payload=payload,
+        idempotency_key=idempotency_key,
     )
-    replay = find_create_replay(
-        db,
-        user_id=user.id,
-        identity=identity,
-        data_access=data_access,
-    )
-    if replay is not None:
-        return _queue_response(*replay)
-
-    active = _active_reporting_settings(db)
-    template = None
-    if payload.template_id:
-        template = get_visible_report_template(
-            db, template_id=payload.template_id, user_id=user.id
-        )
-        if template is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Report template not found",
-            )
-    try:
-        plan = build_report_source_plan(
-            db,
-            user_id=user.id,
-            filters=filters,
-            excluded_item_ids=payload.excluded_item_ids,
-            prompt=payload.prompt,
-            sections=payload.sections,
-            active=active,
-            data_access=data_access,
-        )
-        report = create_report_from_plan(
-            db,
-            user_id=user.id,
-            payload=payload,
-            plan=plan,
-            template=template,
-            active=active,
-            request_idempotency_key=(identity.legacy_key if identity else None),
-            request_idempotency_key_hash=(identity.key_hash if identity else None),
-            request_fingerprint=(identity.fingerprint if identity else None),
-        )
-        run = create_report_task_run(
-            db,
-            report=report,
-            actor_user_id=user.id,
-            trigger_source="manual",
-            originating_request=True,
-        )
-        record_audit(
-            db,
-            actor_user_id=user.id,
-            action="reports.generate.queue",
-            resource_type="report",
-            resource_id=str(report.id),
-            metadata={
-                "source_count": report.included_source_count,
-                "estimated_input_tokens": report.estimated_input_tokens,
-                "estimated_batches": report.generation_batches,
-            },
-        )
-        db.commit()
-        _refence_report_context(
-            db,
-            authorization=authorization,
-            data_access=data_access,
-        )
-        if identity is not None:
-            committed_replay = find_create_replay(
-                db,
-                user_id=user.id,
-                identity=identity,
-                data_access=data_access,
-            )
-            if committed_replay is not None:
-                report, run = committed_replay
-        else:
-            committed_replay = _get_accessible_report_task(
-                db,
-                report_id=report.id,
-                run_id=run.id,
-                data_access=data_access,
-            )
-        if committed_replay is None:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=(
-                    "The committed report request is no longer available. "
-                    "Reload reports before retrying."
-                ),
-            )
-        report, run = committed_replay
-    except ExportSnapshotChangedError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Matching articles changed while the report was being prepared. Try generating it again.",
-        ) from exc
-    except ExportAuthorizationChangedError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Your data access changed while the report was being prepared. Try generating it again.",
-        ) from exc
-    except (AIContextBudgetError, ReportStorageError) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
-        ) from exc
-    except IntegrityError:
-        db.rollback()
-        _refence_report_context(
-            db,
-            authorization=authorization,
-            data_access=data_access,
-        )
-        replay = find_create_replay(
-            db,
-            user_id=user.id,
-            identity=identity,
-            data_access=data_access,
-        )
-        if replay is not None:
-            return _queue_response(*replay)
-        raise
-    report_id = report.id
-    run_id = run.id
-    task_id = enqueue_report_task(report_id=report_id, task_run_id=run_id)
+    report, run = accepted.report, accepted.task_run
+    if not accepted.created:
+        return _queue_response(report, run)
+    task_id = enqueue_report_task(report_id=report.id, task_run_id=run.id)
     return _queue_response(report, run, celery_task_id=task_id)
 
 
@@ -734,6 +612,38 @@ def retry_report(
         authorization=authorization,
         data_access=data_access,
     )
+    # Bound draft retries are new explicitly authorized executions. Capture their
+    # current credential before acquiring Report, preserving policy/owner/credential
+    # lock order and the original forced review/delivery restrictions.
+    retry_authority = None
+    retry_policy = None
+    candidate = _get_accessible_report(db, report_id=report_id, data_access=data_access)
+    if candidate is not None:
+        retry_policy = (candidate.generation_context_json or {}).get(REPORT_COMMAND_POLICY_KEY)
+    if retry_policy is not None:
+        if (
+            not isinstance(retry_policy, dict)
+            or retry_policy.get("authority_required") is not True
+            or type(retry_policy.get("force_review")) is not bool
+            or type(retry_policy.get("no_delivery")) is not bool
+        ):
+            raise HTTPException(409, "The report's initiating command policy is unavailable.")
+        if candidate.owner_user_id != user.id:
+            raise HTTPException(403, "Only the report owner may retry this credential-bound draft.")
+        if idempotency_key is None:
+            raise HTTPException(400, "Credential-bound draft retries require an Idempotency-Key.")
+        kind = getattr(request.state, "auth_credential_kind", None)
+        credential_id = {
+            "session_cookie": getattr(request.state, "auth_session_id", None),
+            "api_token": getattr(request.state, "api_token_id", None),
+        }.get(kind)
+        try:
+            retry_authority = capture_report_command_authority(
+                db, authorization=authorization, data_access=data_access,
+                credential_kind=kind, credential_id=credential_id,
+            )
+        except ExportJobAccessDenied as exc:
+            raise HTTPException(403, "The initiating retry credential is unavailable.") from exc
     report = _get_accessible_report(
         db,
         report_id=report_id,
@@ -765,6 +675,16 @@ def retry_report(
             request_idempotency_key_hash=(identity.key_hash if identity else None),
             request_fingerprint=(identity.fingerprint if identity else None),
         )
+        if retry_authority is not None:
+            if retry_policy["force_review"]:
+                report.review_required = True
+            if retry_policy["no_delivery"]:
+                report.delivery_requested = False
+            attach_report_command_authority(
+                db, run=run, report=report, authority=retry_authority,
+                force_review=retry_policy["force_review"],
+                no_delivery=retry_policy["no_delivery"],
+            )
         record_audit(
             db,
             actor_user_id=user.id,
@@ -778,6 +698,8 @@ def retry_report(
             authorization=authorization,
             data_access=data_access,
         )
+        if retry_authority is not None:
+            authorize_report_command_authority(db, authority=retry_authority)
         accessible_task = _get_accessible_report_task(
             db,
             report_id=report.id,
@@ -797,6 +719,8 @@ def retry_report(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail=str(exc)
         ) from exc
+    except ExportJobAccessDenied as exc:
+        raise HTTPException(403, "The initiating retry authority is unavailable.") from exc
     except ReportTaskLineageError as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

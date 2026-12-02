@@ -32,6 +32,7 @@ function ConsentRequest({ request }: { request: Record<string, string> }) {
   const preview = useQuery({ queryKey: ['mcp-consent', request], retry: false,
     ...access.queryOptions(({ signal }) => apiFetch<ConsentPreview>('/mcp/oauth/consent-preview', { method: 'POST', signal, body: JSON.stringify(request) })) })
   const value = accessibleQueryData(preview)
+  const allowsReportCommands = value?.scopes.includes('write:mcp') === true
   const consent = useMutation({ mutationFn: (approve: boolean) => {
     const capture = access.captureResult()
     return apiFetch<{ redirect_uri: string }>('/mcp/oauth/authorize', {
@@ -64,11 +65,15 @@ function ConsentRequest({ request }: { request: Record<string, string> }) {
         <p className="break-all">Resource: {value.resource}</p>
         <p className="break-all">Callback: {value.redirect_uri}</p>
         <ul className="list-inside list-disc">{value.scopes.map((scope) => <li key={scope}>{scope}</li>)}</ul>
-        <p>Access expires after 15 minutes and remains limited by your current permissions. You can revoke it from API tokens. The client cannot change records or launch hunts.</p>
+        {allowsReportCommands ? <div role="note" aria-label="Report draft command access" className="space-y-2 rounded border border-amber-400 bg-amber-50 p-3 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+          <p className="font-semibold">This client can queue report draft generation using your configured AI provider. Generation consumes model usage and remains subject to your provider budgets and current permissions.</p>
+          <p>Generated reports require editorial review. The client cannot approve, publish, or deliver reports, or launch hunts.</p>
+          <p>Access expires after 15 minutes. You can revoke it from API tokens.</p>
+        </div> : <p>Access expires after 15 minutes and remains limited by your current permissions. You can revoke it from API tokens. The client cannot change records or launch hunts.</p>}
         <label className="block">Current password (local accounts)<input type="password" autoComplete="current-password" value={password} maxLength={256} onChange={(e) => setPassword(e.target.value)} className="block w-full rounded border p-2 text-black" /></label>
         <label className="block">MFA code (if enabled)<input autoComplete="one-time-code" value={mfa} maxLength={20} onChange={(e) => setMfa(e.target.value)} className="block w-full rounded border p-2 text-black" /></label>
         <p className="text-sm">SSO accounts require recent identity-provider authentication and any configured MFA assurance.</p>
-        <div className="flex gap-3"><button type="submit" className="rounded border px-4 py-2">{consent.isPending ? 'Submitting…' : 'Allow read access'}</button>
+        <div className="flex gap-3"><button type="submit" className="rounded border px-4 py-2">{consent.isPending ? 'Submitting…' : allowsReportCommands ? 'Allow report draft commands' : 'Allow read access'}</button>
           <button type="button" className="rounded border px-4 py-2" onClick={() => consent.mutate(false)}>Deny</button></div>
       </fieldset>
     </form>}

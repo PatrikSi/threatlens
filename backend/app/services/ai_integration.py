@@ -1049,6 +1049,9 @@ def _request_json_with_usage(
             retryable=False,
         )
     def enforce_provider_authorization(db: Session, **kwargs):
+        if feature_type == "report" and task_run_id is not None and report_id is not None:
+            from app.services.report_command_authority import authorize_report_command_run
+            authorize_report_command_run(db, run_id=task_run_id, report_id=report_id)
         if request_authorization_check is not None:
             request_authorization_check()
         if request_authorization is not None:

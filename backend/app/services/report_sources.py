@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 
 from sqlalchemy.orm import Session
+from app.models.item import Item
 
 from app.schemas.exports import ArticleExportFilters
 from app.schemas.reports import (
@@ -104,6 +105,7 @@ def build_report_source_plan(
     sections: list[ReportSectionConfig],
     active: ActiveAISettings,
     data_access: DataAccessContext,
+    selected_item_ids: list[uuid.UUID] | None = None,
 ) -> ReportSourcePlan:
     budget = provider_report_context_budget(active)
     prompt_payload = prompt.model_dump(mode="json")
@@ -125,7 +127,19 @@ def build_report_source_plan(
         filters=filters,
         data_access=data_access,
     )
+    if selected_item_ids is not None:
+        # Internal callers can bind a report to an accepted research manifest.
+        # Restrict the SQL context before counts and ranking, never after LIMIT.
+        context = replace(
+            context, clauses=(*context.clauses, Item.id.in_(selected_item_ids))
+        )
     counts = load_export_counts(db, context=context)
+    if selected_item_ids is not None and counts.total != len(set(selected_item_ids)):
+        from app.services.export_query import ExportSnapshotChangedError
+
+        raise ExportSnapshotChangedError(
+            "The accepted research sources are no longer available"
+        )
     excluded_ids = set(excluded_item_ids)
     load_limit = min(2000, active.report_max_sources + len(excluded_ids) + 250)
     item_ids = load_export_item_ids(db, context=context, limit=load_limit)
@@ -204,7 +218,10 @@ def build_report_source_plan(
 
     omitted = max(0, counts.total - selected_count)
     warnings: list[str] = []
-    if any(source.included and source.record.ai and not source.record.ai.source_current for source in planned):
+    if any(
+        source.included and source.record.ai and not source.record.ai.source_current
+        for source in planned
+    ):
         warnings.append(STALE_ENRICHMENT_WARNING)
     if batch_plan.context_compacted:
         warnings.append(CONTEXT_COMPACTION_WARNING)
@@ -331,7 +348,11 @@ def _build_evidence_text(record: ExportRecord, *, citation_key: str) -> str:
         if record.classification
         else "unclassified"
     )
-    ai_summary = record.ai.summary if record.ai and record.ai.source_current and record.ai.status == "ready" else None
+    ai_summary = (
+        record.ai.summary
+        if record.ai and record.ai.source_current and record.ai.status == "ready"
+        else None
+    )
     article_text = (
         record.article.text if record.article and record.article.text else None
     )
@@ -345,7 +366,9 @@ def _build_evidence_text(record: ExportRecord, *, citation_key: str) -> str:
         f"AI relevance: {record.ai.relevance_label if record.ai and record.ai.source_current else 'not scored'}"
         + (
             f" ({record.ai.relevance_score:.2f})"
-            if record.ai and record.ai.source_current and record.ai.relevance_score is not None
+            if record.ai
+            and record.ai.source_current
+            and record.ai.relevance_score is not None
             else ""
         ),
         f"Source URL: {record.url}",
@@ -355,7 +378,9 @@ def _build_evidence_text(record: ExportRecord, *, citation_key: str) -> str:
     if article_text:
         parts.append(f"Extracted article text: {article_text}")
     if ai_summary:
-        parts.append(f"Prior AI summary (source version checked; not independently verified): {ai_summary}")
+        parts.append(
+            f"Prior AI summary (source version checked; not independently verified): {ai_summary}"
+        )
     if iocs:
         parts.append(f"Extracted observables: {iocs}")
     return "\n".join(parts)

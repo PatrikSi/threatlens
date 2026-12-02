@@ -63,7 +63,7 @@ def mcp_authorization_metadata():
             "grant_types_supported": ["authorization_code"],
             "token_endpoint_auth_methods_supported": ["none"],
             "code_challenge_methods_supported": ["S256"],
-            "scopes_supported": sorted(service.OAUTH_SCOPES),
+            "scopes_supported": sorted(service.supported_oauth_scopes()),
             "authorization_response_iss_parameter_supported": True,
         }
     )

@@ -1,4 +1,4 @@
-"""Stateless read-only MCP with explicitly scoped local bearer credentials."""
+"""Stateless MCP reads and separately enabled, scoped report commands."""
 from __future__ import annotations
 
 import hashlib
@@ -27,11 +27,11 @@ from app.services.export_job_access import ExportJobAccessDenied
 from app.services.mcp_access import (
     fence_mcp_read_context, mcp_transfer_timeout_seconds, record_mcp_audit,
 )
-from app.services.mcp_dispatch import dispatch_mcp_read, mcp_audit_operation
+from app.services.mcp_dispatch import dispatch_mcp_read, dispatch_mcp_command, mcp_audit_operation, mcp_tool_required_permissions
+from app.services.mcp_commands import COMMAND_ARGUMENTS, authorize_mcp_command_context
 from app.services.mcp_challenges import bearer_challenge
 from app.services.mcp_protocol import MCPProtocolError, MCPRequest, error_response, parse_json, parse_request
 from app.services.mcp_read_contracts import MCPReadContext, json_bytes
-from app.services.mcp_read_service import tool_required_permissions
 from app.services.mcp_runtime import database_failure_code, enforce_mcp_rate_limit, mcp_database_budget, remaining_seconds
 from app.services.mcp_transport import MCPBodyTooLarge, transport_error
 
@@ -41,11 +41,12 @@ logger = logging.getLogger("threatlens.mcp")
 
 @router.post(
     "/mcp", response_class=Response,
-    summary="Read-only MCP endpoint using explicitly scoped bearer tokens",
+    summary="MCP endpoint using explicit read and optional report-command consent",
     description=(
         "Stateless MCP Streamable HTTP supporting protocol revisions 2026-07-28 and 2025-11-25. "
         "Requires MCP_ENABLED and a personal or service-account bearer token explicitly containing read:mcp. "
         "Each tool also requires its ordinary resource permissions. Cookie sessions are not supported; OAuth discovery and delegated access require MCP_OAUTH_ENABLED. "
+        "Report draft commands additionally require MCP_REPORT_COMMANDS_ENABLED, a human credential and literal write:mcp scope; acceptance is idempotent and forces editorial review without delivery. "
         "Requests and responses use MCP JSON-RPC envelopes, rather than the REST error contract."
     ),
     openapi_extra={
@@ -113,20 +114,34 @@ def _prepare_response(request: Request, rpc: MCPRequest, resources: ExitStack) -
             )
             if token.startswith("tlmcp_"):
                 _require_delegated_tool_scopes(context, rpc)
-            payload, failed = dispatch_mcp_read(
+            command = rpc.method == "tools/call" and operation in COMMAND_ARGUMENTS
+            dispatcher = dispatch_mcp_command if command else dispatch_mcp_read
+            payload, failed = dispatcher(
                 db, context=context, request=rpc,
                 response_limit=settings.mcp_response_max_bytes,
                 canonical_base_url=settings.public_app_url or "",
             )
+            if command:
+                # Acceptance commits durably. End its post-commit locks and build
+                # an entirely fresh context; never reuse an ended read fence.
+                db.rollback()
+                context = resolve_mcp_read_context(
+                    request, db,
+                    cursor_secret=hashlib.sha256(("threatlens-mcp-cursors-v1:" + settings.jwt_secret).encode()).digest(),
+                )
             encoded = json_bytes(payload) if payload is not None else b""
             if len(encoded) > settings.mcp_response_max_bytes:
                 raise MCPProtocolError(-32603, "Response exceeds the configured byte limit.", status_code=503, request_id=rpc.request_id)
-            permissions = tool_required_permissions(operation) if rpc.method == "tools/call" and not failed else ()
+            permissions = mcp_tool_required_permissions(operation) if rpc.method == "tools/call" and not failed else ()
             fence_mcp_read_context(db, context, required_permissions=permissions)
+            if command and not failed:
+                authorize_mcp_command_context(db, context, operation)
             _audit(request, audit_db, context, operation, "denied" if failed else "prepared", deadline)
             # Auditing commits only its separate session. Recheck that no domain
             # helper ended this read's authorization transaction before delivery.
             fence_mcp_read_context(db, context, required_permissions=permissions)
+            if command and not failed:
+                authorize_mcp_command_context(db, context, operation)
             allowance = mcp_transfer_timeout_seconds(db, context, maximum=remaining_seconds(deadline))
             request.state.mcp_deadline = min(deadline, time.monotonic() + allowance)
         logger.info("mcp_request_prepared operation=%s outcome=%s", operation, "denied" if failed else "prepared")
@@ -181,7 +196,7 @@ def _required_scopes(rpc: MCPRequest) -> tuple[str, ...]:
     if rpc.method != "tools/call":
         return ()
     try:
-        return tool_required_permissions(rpc.params.get("name", ""))
+        return mcp_tool_required_permissions(rpc.params.get("name", ""))
     except (KeyError, TypeError):
         return ()
 
@@ -192,7 +207,7 @@ def _require_delegated_tool_scopes(context: MCPReadContext, rpc: MCPRequest) -> 
         raise ApiHTTPException(
             status_code=403,
             error_code="mcp_insufficient_scope",
-            detail="This operation requires additional read scopes. Reauthorize your MCP client with the requested scopes.",
+            detail="This operation requires additional scopes. Reauthorize your MCP client with the requested scopes.",
         )
 
 

@@ -35,8 +35,12 @@ from app.services.credential_verification import (
 from app.services.principal_authentication import ensure_user_can_authenticate
 
 OAUTH_SCOPES = frozenset(
-    {"read:mcp", "read:items", "read:teams", "read:reports", "read:investigations"}
+    {"read:mcp", "read:items", "read:teams", "read:reports", "read:investigations", "write:mcp", "write:reports"}
 )
+
+
+def supported_oauth_scopes():
+    return OAUTH_SCOPES if get_settings().mcp_report_commands_enabled else OAUTH_SCOPES - {"write:mcp", "write:reports"}
 
 
 def oauth_error(code: str, message: str, status: int = 400) -> ApiHTTPException:
@@ -112,10 +116,14 @@ def validate_authorization(
             "The resource must exactly match this installation's MCP endpoint.",
         )
     scopes = set(payload.scope.split())
-    if not {"read:mcp", "read:items"} <= scopes or not scopes <= OAUTH_SCOPES:
+    if (
+        not {"read:mcp", "read:items"} <= scopes
+        or not scopes <= supported_oauth_scopes()
+        or ("write:reports" in scopes and "write:mcp" not in scopes)
+    ):
         raise oauth_error(
             "invalid_scope",
-            "Request read:mcp and read:items, plus only supported read scopes.",
+            "Request read:mcp and read:items, plus only enabled scopes. Report writes require separate write:mcp consent.",
         )
     return client, sorted(scopes), issuer
 

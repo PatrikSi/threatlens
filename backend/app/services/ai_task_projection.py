@@ -196,7 +196,11 @@ def _map_run_responses(db: Session, runs: list[AITaskRun]) -> list[AITaskRunResp
             response_char_count=run.response_char_count,
             input_text_chars=run.input_text_chars,
             error=run.error,
-            metadata=dict(run.metadata_json or {}),
+            metadata={
+                key: value
+                for key, value in (run.metadata_json or {}).items()
+                if key != "report_command_authority"
+            },
             target_count=run.target_count,
             processed_count=int(run.processed_count or 0),
             success_count=int(run.success_count or 0),

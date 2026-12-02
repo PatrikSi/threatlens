@@ -9,7 +9,7 @@ from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.deps import get_data_access_context
-from app.api.routes import report_route_helpers, reports as reports_routes
+from app.api.routes import reports as reports_routes
 from app.main import app
 from app.models.audit_log import AuditLog
 from app.models.ai_task_run import AITaskRun
@@ -26,6 +26,7 @@ from app.models.report_template import ReportTemplate
 from app.models.user import User
 from app.schemas.reports import ReportTemplateCreate
 from app.services.ai_context_budget import AIContextBudgetError
+from app.services import report_commands
 from app.services.ai_telemetry_data_policy import capture_ai_task_run_data_access
 from app.services.authorization import AuthorizationStateUnavailable
 from app.services.data_access_envelopes import (
@@ -115,7 +116,7 @@ def _persist_schedule_for_route_test(db_session) -> ReportSchedule:
 def _install_report_creation_stubs(monkeypatch):
     plan_calls = {"count": 0}
     monkeypatch.setattr(
-        reports_routes,
+        report_commands,
         "_active_reporting_settings",
         lambda _db: _reporting_settings_stub(),
     )
@@ -153,8 +154,8 @@ def _install_report_creation_stubs(monkeypatch):
         db.flush()
         return report
 
-    monkeypatch.setattr(reports_routes, "build_report_source_plan", _build_plan)
-    monkeypatch.setattr(reports_routes, "create_report_from_plan", _create_report)
+    monkeypatch.setattr(report_commands, "build_report_source_plan", _build_plan)
+    monkeypatch.setattr(report_commands, "create_report_from_plan", _create_report)
     monkeypatch.setattr(
         reports_routes,
         "enqueue_report_task",
@@ -227,7 +228,7 @@ def test_report_creation_returns_snapshot_conflict_without_persisting_report(
     monkeypatch,
 ):
     monkeypatch.setattr(
-        reports_routes,
+        report_commands,
         "_active_reporting_settings",
         lambda _db: _reporting_settings_stub(),
     )
@@ -235,7 +236,7 @@ def test_report_creation_returns_snapshot_conflict_without_persisting_report(
     def _change_snapshot(*_args, **_kwargs):
         raise ExportSnapshotChangedError("source changed")
 
-    monkeypatch.setattr(reports_routes, "build_report_source_plan", _change_snapshot)
+    monkeypatch.setattr(report_commands, "build_report_source_plan", _change_snapshot)
     now = datetime.now(timezone.utc)
 
     response = client.post(
@@ -396,7 +397,7 @@ def test_report_creation_refences_authorization_after_commit_before_enqueue(
     monkeypatch,
 ):
     _install_report_creation_stubs(monkeypatch)
-    original_fence = report_route_helpers.fence_authorization_context
+    original_fence = report_commands.fence_authorization_context
     fence_calls = 0
 
     def change_authorization_after_commit(db, context):
@@ -410,7 +411,7 @@ def test_report_creation_refences_authorization_after_commit_before_enqueue(
         raise AssertionError("report was enqueued after authorization changed")
 
     monkeypatch.setattr(
-        report_route_helpers,
+        report_commands,
         "fence_authorization_context",
         change_authorization_after_commit,
     )

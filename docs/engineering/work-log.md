@@ -110,3 +110,34 @@ permission catalogue. Its seven MCP source/test files are covered by the 201-tes
 SDK run above and the native helper's positive/revoked-credential regressions.
 This commit does not expose the unfinished native workspace or command routes;
 their implementation remains in the working tree for integrated validation.
+
+### Integrated qualification checkpoint
+
+The grouped backend follow-up passed **179 tests, zero skips/failures/errors**
+(`research-final-focused5.log/xml`, 56.472 seconds pytest, exit 0). This includes
+native/provider/source/credential boundaries, known paid completion settlement
+across cancellation/deadline expiry, original personal/delegated report grants,
+prepared planner slots, external-only research, returned-evidence classification,
+cross-tool label ceilings, exact approval revisions, real TLS for both MCP eras,
+migration parity/downgrade guard and packaged restore SQL. The preceding group
+had 173 passes with test-fixture/import/teardown failures; those logs are retained.
+Independent reviews identified and verified fixes for baseline live-feed fencing,
+post-commit credential reauthorization and partially missing encrypted state.
+
+Frontend evidence: 12 new browser scenarios passed across Chromium, Firefox and
+WebKit with synthetic API controls, including accessibility, mobile overflow,
+citations, explicit approvals and owner cancellation after source withdrawal.
+The full frontend suite passed **1,804 tests across 216 files** after updating
+catalogue expectations for the new modules. Small capability-refresh/label UI
+follow-ups still need their final checks. These are browser fixture results,
+not real-provider or real-worker claims.
+
+The first isolated real API/Redis/Celery research smoke accepted and dispatched
+work but stopped at the worker authorization boundary before any provider call.
+Its owned containers/networks were cleaned and verified. That integration failure
+is being investigated; the overall feature is not release-ready at this checkpoint.
+
+The next commit isolates tested MCP draft consent/commands, shared report
+acceptance/authority, ordinary report compatibility, response fencing and consent
+copy. Native/outbound runtime and UI stay uncommitted until their complete final
+gates, including the actual-stack smoke, pass.

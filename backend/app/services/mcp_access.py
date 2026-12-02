@@ -373,6 +373,8 @@ def record_mcp_audit(
     if outcome not in {"prepared", "denied", "failed"}:
         raise ValueError("Invalid MCP audit outcome")
     identity = getattr(request.state, "mcp_audit_identity", None)
+    from app.services.mcp_commands import COMMAND_PERMISSIONS
+    command = operation in COMMAND_PERMISSIONS
     if not isinstance(identity, _MCPAuditIdentity):
         # Direct service tests may provide a context without authenticating a
         # request first. This fallback also avoids loading expired attributes.
@@ -401,10 +403,10 @@ def record_mcp_audit(
         credential_kind=identity.credential_kind,
         credential_id=identity.credential_id,
         request_id=getattr(request.state, "request_id", None),
-        action="mcp.read",
+        action="mcp.command" if command else "mcp.read",
         resource_type="mcp",
         resource_id=audited_resource_id,
-        resource_label_snapshot="MCP read operation",
+        resource_label_snapshot="MCP report command" if command else "MCP read operation",
         success=outcome == "prepared",
         metadata={"operation": operation, "outcome": outcome},
         data_access_governed=bool(audited_resource_id),

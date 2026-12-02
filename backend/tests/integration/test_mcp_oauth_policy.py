@@ -95,3 +95,39 @@ def test_current_handling_revocation_overrides_original_oauth_cap(
         )
         is None
     )
+
+
+def test_report_command_consent_is_opt_in_and_does_not_upgrade_old_read_grants(
+    client, oauth_env, db_session, monkeypatch
+):
+    from app.core.config import get_settings
+    from app.services.mcp_commands import available_command_tools
+
+    request, verifier, headers = oauth_env
+    writes = request | {
+        "scope": "read:mcp read:items read:reports write:mcp write:reports"
+    }
+    denied = client.post("/mcp/oauth/consent-preview", json=writes, headers=headers)
+    assert denied.status_code == 400
+    old_exchange = authorize(client, oauth_env)
+    monkeypatch.setenv("MCP_REPORT_COMMANDS_ENABLED", "true")
+    get_settings.cache_clear()
+    old_token = client.post("/mcp/oauth/token", data=old_exchange)
+    assert old_token.status_code == 200, old_token.text
+    context = resolve_mcp_read_context(
+        mcp_request(old_token.json()["access_token"]),
+        db_session,
+        cursor_secret=b"a" * 32,
+    )
+    assert available_command_tools(context) == ()
+    db_session.rollback()
+    exchange = authorize(client, (writes, verifier, headers))
+    new_token = client.post("/mcp/oauth/token", data=exchange)
+    assert new_token.status_code == 200, new_token.text
+    context = resolve_mcp_read_context(
+        mcp_request(new_token.json()["access_token"]),
+        db_session,
+        cursor_secret=b"a" * 32,
+    )
+    assert "generate_report_draft" in available_command_tools(context)
+    db_session.rollback()
