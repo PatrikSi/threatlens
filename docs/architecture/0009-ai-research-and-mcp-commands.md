@@ -1,6 +1,6 @@
 # ADR 0009: Bounded research and explicit MCP report commands
 
-- Status: Accepted for implementation; qualification in progress
+- Status: Accepted; implemented and locally qualified; hosted release gates pending
 - Date: 2026-12-02
 - Base revision: `845f37b268bc4a9dcc949832a7896cab68235a83`
 - Supersedes ADR 0007's read-only restriction only for explicitly enabled,

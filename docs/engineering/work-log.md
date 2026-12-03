@@ -657,3 +657,54 @@ is unchanged, so another image build is unnecessary. Operations checks rerun:
 Ruff and diff checks pass. An earlier optional lint command outside the backend
 configuration picked unrelated global lint rules; it is not reported as the
 repository's canonical lint gate.
+
+## Comprehensive review closure — 2026-12-03
+
+All eight confirmed findings are fixed in the eight coherent review increments
+through functional revision `743b04ef`. Final independent security, backend and
+UI/evidence reviews are clear within their recorded scope. No unfinished approved
+ADR 0009 capability was established; separate ingestion-roadmap proposals remain
+future work. Version 2.2.0 remains the prepared release candidate for this branch;
+this review does not warrant another version increment.
+
+Final local gates, with actual commands and raw receipts retained privately:
+
+| Work unit | Command/evidence | Outcome |
+| --- | --- | --- |
+| Backend | Exact candidate venv, `pytest --cov=app --cov-branch --cov-report=json:... --cov-fail-under=79`; `scripts/check_coverage.py` | 5,210 passed, five explicit skips; combined coverage 87.1863%, branch-only 75.9276%; every critical floor passes. |
+| Frontend | `vitest run --maxWorkers=1`; strict ESLint; app/node TypeScript projects; private Vite build and `smoke_production_bundle.mjs` | 1,806 passed/216 files; all static/build/bundle checks pass. Existing dist preserved. |
+| Browsers | Pinned Playwright 1.64.1, unchanged checked-in assertions/timeouts | 165 interaction + 63 real-server engine/case checks pass across Chromium, Firefox and WebKit; no final skips/failures. All 715 tracked web inputs unchanged. |
+| SDK | Canonical protocol/SDK and authenticated HTTP selectors in fresh SDK environment | 119 protocol + two route cases pass; corrected fixture-only proof separately passes two route cases without Docker argument rewriting. |
+| Units/operations | `unittest discover` under `tests/operations` and `tests/recovery`; `bash -n`; ShellCheck | 159 passed/one skip and 123 passed/four skips; syntax/lint pass. Dedicated opt-in outcomes below do not rewrite these original skips. |
+| Populated migrations | Exact 14-stage CI sequence, fresh bounded PostgreSQL16 | 0042/0100 retained seeds upgrade to 0127, both verifiers/guards pass, no metadata drift, downgrade base/upgrade head pass. Owned container and anonymous volume removed. |
+| Compose | Actual canonical manifest with generated private bootstrap env, exact image pair, unique project | All 11 roles pass; readiness, login/logout, version, nonroot/resource fences, limited runtime DB role, baked source, notices, upload proxy and log privacy pass. All owned resources removed. |
+| Baked research | `verify_research_workflow.py --image-source --expected-version 2.2.0`, current immutable image | Five scenarios pass; four synthetic model calls, zero paid calls. Source/image match and owned cleanup verified. |
+| OpenSearch | Unchanged `run_opensearch_qualification.py` / `qualify_opensearch.py`, exact CI 3.8.0 server | Real synthetic vendor contract passes, effective resource/loopback configuration observed and owned cleanup verified. No production TLS/auth/capacity claim. |
+| Docker recovery | Four unchanged `RecoveryDockerEndToEndTests`, exact final backend image | Four passed, zero skips/failures/errors, 181.5 seconds; image identity unchanged and project/drill resource queries empty. |
+| Source-loss integration | One unchanged `test_host_loss_drill.py` case, same exact image | One passed, zero skips/failures/errors, corrected full run 76.3 seconds. Original owned source volumes removed; copied synthetic archive/key reconstructs with new credentials, quarantine and runtime-role checks pass. All project/drill/smoke resources and private key/archive scratch removed. Same-host simulation explicitly remains `production_qualified: false`. |
+| Dependencies/artifacts | Strict runtime/installed audits, npm audit, exact-image Trivy and paired packaged inventory/legal verifier | Runtime 96, backend 105 and SDK 113 distributions collect cleanly; npm all-severity known findings zero. Both image fixable HIGH/CRITICAL policies and exact packaged artifact comparison pass. No legal-clearance claim. |
+
+The source-loss test's first canonical run passed, but its private post-validator
+used string path sorting instead of the canonical Path ordering and failed. That
+record remains untouched. A fresh same-test run passed the corrected validator
+and all cleanup checks. Other retained failures and their bounded corrections are
+listed in [the final review](../reviews/2026-12-03-production-readiness-review.md).
+No assertion, timeout or product behavior was weakened to obtain passing gates.
+
+The [sanitized ledger](../reviews/evidence/2026-12-03-production-readiness/summary.json)
+records exact counts, immutable images/runtime source fingerprints and frozen
+receipt hashes. Private raw evidence is under
+`/home/patrik/.local/state/threatlens/review-20261203-89be9b79/`. Closure changes are
+the review report, this work log, ADR 0009 status and that ledger; executable
+application source remains unchanged from its qualified fingerprint.
+
+Implementation and local qualification are verified in scope. No established
+material source findings remain. Production promotion still requires the actual
+hosted final-revision quality workflow (including CodeQL), both architecture
+build/scans and exact per-digest smoke gates before gated publication. ARM64,
+paid/third-party targets, real production ingress/capacity and an independently
+administered disaster-recovery target were not qualified here. The next executable
+release step is authorized final-revision CI/publication; rollout must migrate
+through 0127. No push, merge, tag or deployment occurred. Effective Git identity
+remains `Patrik <patrik@local>`; original `backend/uv.lock`, `backups/`, environment,
+deployment resources, remotes/authentication and global configuration are preserved.

@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "date_utc": "2026-12-03",
+  "status": "verified_in_local_scope_release_gates_pending",
+  "review_base_revision": "89be9b79d6b2dd83cb07d482d72ecb3b6387c1c8",
+  "reviewed_functional_revision": "743b04ef54312dc665d0dc7124fd9333c53a264b",
+  "version": "2.2.0",
+  "local_target": "Linux/amd64, PostgreSQL16, Redis7, Python3.12, Node22, Playwright1.64.1",
+  "fixed_findings": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08"
+  ],
+  "rejected_findings": [
+    "X01"
+  ],
+  "runtime_binding": {
+    "backend_image_id": "sha256:6c5942d0918c979d23127ffade07fb24fbdcad0ffb293624164eacaf16c71b98",
+    "backend_build_revision": "037299487f6930f77f5c2a9998247ec76c91d548",
+    "backend_files": 827,
+    "backend_source_sha256": "98a4d70c190815482f897076267485484b086c174870883258103d9c2e1a316b",
+    "web_image_id": "sha256:13ec39c29ba769d021f60db5245a41f3a527439282b7e720e7bf47d9bbcfa6dd",
+    "unchanged_web_inputs": 715,
+    "web_input_manifest_sha256": "86e25c0ee35eca64394384c275c0d53475f942f7c71bdef70e536f35220fd6eb"
+  },
+  "gates": {
+    "backend": {
+      "status": "passed",
+      "passed": 5210,
+      "skipped": 5,
+      "failures": 0,
+      "combined_statement_branch_coverage_percent": 87.18629742427461,
+      "branch_only_coverage_percent": 75.92762780011488,
+      "critical_floors": "passed",
+      "full_gate_frozen_files": 1304,
+      "later_fixture_only_difference": "backend/tests/conftest.py; separately reviewed and verified by real SDK HTTP proof"
+    },
+    "frontend_units": {
+      "status": "passed",
+      "passed": 1806,
+      "files": 216,
+      "failures": 0
+    },
+    "frontend_static_and_build": {
+      "status": "passed",
+      "checks": [
+        "strict lint",
+        "app and build-config TypeScript",
+        "production build to private output",
+        "built bundle smoke"
+      ]
+    },
+    "browser_interactions": {
+      "status": "passed",
+      "unique_cases": 165,
+      "per_engine": {
+        "chromium": 55,
+        "firefox": 55,
+        "webkit": 55
+      },
+      "initial_failures_retained": 1,
+      "full_firefox_rerun": 55,
+      "assertions_timeouts_unchanged": true
+    },
+    "browser_real_server": {
+      "status": "passed",
+      "unique_cases": 63,
+      "per_engine": {
+        "chromium": 21,
+        "firefox": 21,
+        "webkit": 21
+      },
+      "spec_files": 11,
+      "skips": 0,
+      "failures": 0,
+      "initial_zero_test_watcher_startup_failure_retained": true,
+      "owned_cleanup": "verified"
+    },
+    "mcp_sdk": {
+      "status": "passed",
+      "protocol_cases": 119,
+      "authenticated_route_cases": 2,
+      "sdk_version": "2.3.0",
+      "skips": 0
+    },
+    "patched_fixture_proof": {
+      "status": "passed",
+      "authenticated_route_cases": 2,
+      "original_docker_arguments_unchanged": true,
+      "actual_caps_and_localhost_bindings": "verified",
+      "owned_cleanup": "verified"
+    },
+    "operations_units": {
+      "status": "passed",
+      "passed": 159,
+      "skipped": 1
+    },
+    "recovery_units": {
+      "status": "passed",
+      "passed": 123,
+      "skipped": 4
+    },
+    "canonical_concurrent_smoke": {
+      "status": "passed",
+      "profile": "smoke",
+      "production_capacity_qualified": false
+    },
+    "canonical_populated_migrations": {
+      "status": "passed",
+      "steps": 14,
+      "migration_head": "0127_research_deadlines",
+      "metadata_check": "no schema operations",
+      "owned_cleanup": "verified"
+    },
+    "canonical_compose_stack": {
+      "status": "passed",
+      "roles": 11,
+      "persistent_roles_healthy": 10,
+      "migration_exit": 0,
+      "checks": [
+        "readiness",
+        "version",
+        "nonroot roles",
+        "administrator login/logout",
+        "limited runtime database role",
+        "baked source",
+        "artifact presence",
+        "proxy upload limits",
+        "API and nginx log privacy",
+        "effective resource limits"
+      ],
+      "owned_cleanup": "verified",
+      "initial_private_validator_import_failure_retained": true
+    },
+    "baked_research_workflow": {
+      "status": "passed",
+      "scenarios": 5,
+      "paid_vendor_calls": 0,
+      "synthetic_provider_calls": 4,
+      "umask": "077",
+      "owned_cleanup": "verified",
+      "initial_fixture_permission_failure_retained": true
+    },
+    "dependency_audits": {
+      "status": "passed",
+      "runtime_distributions": 96,
+      "backend_installed_distributions": 105,
+      "sdk_installed_distributions": 113,
+      "python_vulnerable_or_skipped_distributions": 0,
+      "npm_known_vulnerabilities_all_severities": 0
+    },
+    "image_audits_and_notices": {
+      "status": "passed",
+      "policy": "fixable HIGH/CRITICAL; Trivy0.76.2",
+      "database_updated_utc": "2026-12-03T01:13:53Z",
+      "actual_image_pair_notice_comparison": "passed",
+      "legal_clearance_claimed": false
+    },
+    "opensearch_contract": {
+      "status": "passed",
+      "version": "3.8.0",
+      "canonical_qualifier": "scripts/operations/qualify_opensearch.py",
+      "production_tls_auth_or_capacity_qualified": false,
+      "owned_cleanup": "verified"
+    },
+    "docker_recovery": {
+      "status": "passed",
+      "cases": 4,
+      "failures": 0,
+      "skips": 0,
+      "actual_backend_image_id": "sha256:6c5942d0918c979d23127ffade07fb24fbdcad0ffb293624164eacaf16c71b98",
+      "owned_cleanup": "verified"
+    },
+    "disposable_source_loss_integration": {
+      "status": "passed",
+      "cases": 1,
+      "skipped": 0,
+      "failures": 0,
+      "source_subset_sha256": "3fe7aff2f6e3e1b1c60f768c57abc85a8df0e6e3f30ff08cff5b0c6a3644afba",
+      "migration_head": "0127_research_deadlines",
+      "source_removed_and_reconstructed": true,
+      "restored_synthetic_key_verified": true,
+      "outbound_quarantine_verified": true,
+      "owned_cleanup": "verified",
+      "production_qualified": false,
+      "scope": "disposable_local_fault_domain_simulation",
+      "initial_successful_test_failed_private_checksum_validator_retained": true
+    }
+  },
+  "evidence_artifact_sha256": {
+    "backend-full-final-summary.json": "02b116108f838fc7286a3dab8fd642ec015309b7bc81f8ed0a25e8d6bd4d808f",
+    "backend-full-final.xml": "496d9659f7a2d500220d9b1c2d3b84874290e0334e2cda62645d770e4dde32ca",
+    "backend-full-final-coverage.json": "0d06d2d256953f6b7905a9e78b46165be85af9bc1b06e3630d09c95667ae2a53",
+    "backend-full-final-sources-after.json": "001ebebad1a0a37bdf3bd122d04d3b63689dc3f66ecc5a8ee1d7662b1db001d3",
+    "frontend-full-final.json": "887cb2d329889fe0d66b3969ffe8fad48258537457d6b3cad391cff615fc2121",
+    "frontend-lint-final.json": "92a743ce3427748fe17629859e60c967a0674b7daa335505a71dd96db7e7ede9",
+    "frontend-production-build-final.json": "df0918fc433a7bc1a12dbfc0f81f30b6f6609e491a3101f1e382747d1b69715f",
+    "frontend-production-bundle-final.json": "129c9407cd9a6d62af35b71ab8e7a8f51a62db35a1bf9476b0283757175ced28",
+    "browser-validation-summary.json": "8d234867ee513c8615ca60c206be04acf5a6d884d5556cd35c8563f9681b7f06",
+    "browser-interaction-evidence-manifest.json": "a91c9c0527f7a0d3488c090aa3f3f193a1913cfed798ec023bbdc97c9bd27675",
+    "browser-real-server-evidence-manifest.json": "b090f7b0909ceb170731219c7f241afae59e474357ae9f483e379215093a852e",
+    "mcp-sdk-qualification-final.md": "e3d574d6ae87db68acf6ce5f612a9d4de2a2487e634411474958dd6b6ad14f92",
+    "patched-fixture-proof-result.json": "155dfde1cd3befef19206b6c049d839830ee0257c828146cf1aaf8acda449d9c",
+    "operations-unit-pass2.json": "a4b1f64e12671adf1f2f06618ba9b95b52381920eb8306bdb0f45c27d0d2553a",
+    "recovery-unit-final.json": "065c4922a9cf84746336316afe8e1ba7e4109b1b17bd2a5dac08f7e2582c3725",
+    "ci-concurrent-smoke-final-results.json": "9c38c934dd954fb3a313b08a1b345b823dab5c35d74446b488ff601e4073731d",
+    "compose-smoke-a375ce383f01/result.json": "87c28987458d48d1fac8b840467c516a926e2d2b94d808ef9f15eb2fafc8a359",
+    "populated-migrations-de1f90a17b0c/result.json": "b357f06d623b8df37a16de5ee9788576013c570b83f1490c5bf3616665d7c798",
+    "research-image-workflow-pass2/research-smoke-summary.json": "bd29ab1523d6e03bcf971cd0f0429bcdf395747415246ca687ce27f244bd111c",
+    "python-runtime-audit-fixed-results.json": "dab21cde89a3320777b9d68807a630c240d5a3b37c2d7a197b583efe4d890d6d",
+    "backend-installed-audit-final-results.json": "98c2ef75cc8ab2b40bb506e354a92600a6d2dca78a42c91acb091eaa7f43c4a5",
+    "mcp-sdk-installed-audit-final-results.json": "a40cf3376766448f3f1370ebb2cd80b776bd838443551c5710a70094b62ad834",
+    "npm-audit-review.json": "6fb9a6c8049ea16dff62f85c6b21ce40387f8932b25fe5eb9e240507c2797ea6",
+    "backend-image-vulnerability-final-results.json": "049c3ec2d86ef4bde982ef7a18a943b566d3ea712f7423b3032582459d7d2713",
+    "web-image-vulnerability-final-results.json": "f0e7b21b0cf524e7a6c9e2d0661703a500b5fefd8ad4cdafb8bd672556867734",
+    "image-pair-artifacts-final.json": "abf0bd51ee7fd8a9215034df004dc84ee99a1e7db851cc69214460301f4dbdc5",
+    "security-review-743b04ef-manifest.json": "8496fd3dc231f8f2503ca5e1d4cb5e950698a942cf6e72518ff5b96eaa77dd63",
+    "security-review-743b04ef.md": "8739502b6e50edcc359940905951ded2206f627ac1c9cc839d3dd1f828d1494f",
+    "release-gate-inventory-743b04ef.json": "437aa5dd0583d3b36fce9656f72d52f1122ff3075dd9c9a37bbca4f42f4642e0",
+    "opensearch-contract-final/qualification.json": "5375a79d06297b556ddc92e3b842e3b7e1a6611aeb714b6bff17c537a2ea8ad5",
+    "opensearch-contract-final/docker-observation.json": "c2e99c310af352ac9ed2160065589374fef186684d9100de7c0e6dc194bf7ef3",
+    "opensearch-contract-cleanup-final.json": "f6223d411620507b95b425b78de8c146a4af5ebf1601a800c063ab51c02bea98",
+    "compose-smoke-a375ce383f01/summary.json": "03e89afed06444854c1ceebc3ea2d4e419f262910de8f1518cb67a4810cd9558",
+    "populated-migrations-de1f90a17b0c/artifact-manifest.json": "7271bfb269a50bd33a4f994a2339d077d9e3dc5f117b66ced98006b33d369417",
+    "web-validation-input-final-check.json": "e716ca596bcb9c258e163c8c60aed4085a8af1446cf8bf29dbcbf2160b550cc0",
+    "image-recovery-e2e-result.json": "45a6f8fb539a8fb83dc4f78295040998ea4273b7a6ed8a1520d371ca2f48c9cd",
+    "image-recovery-e2e-final.json": "350f92229a436e94abc4c03abcd9c3bb7500198e060211a70e76d51b1cef535d",
+    "canonical-host-loss/result.json": "9a36fdff7f6d2e4df1b96ea2ea72d1b0a838fdd4399db342426bb223ad8a86d3",
+    "canonical-host-loss/qualification.json": "186d349719c26d70e7fe262782f1db637fe56489596d507cf25973ed6ac1f4e7",
+    "canonical-host-loss-path-order/result.json": "8e60734c01332c65acf69044a27dc70732c733145482cb8fc1e9251ea03d113c",
+    "canonical-host-loss-path-order/qualification.json": "f4e7b27e1bb34e39dd94b0c2f010dfbd3351acfe6e20820c38d4d6dd2eedc201",
+    "canonical-host-loss-path-order-final.json": "42f484f823121a6db26c7d4d4686cc95eadf05be6ec5576f3e95cf4ae03fd400",
+    "release-gate-inventory-743b04ef.md": "5a9e2dc73f00587012b9735886b43cb3120af53cb016460da140ad8436c59ddc",
+    "browser-independent-artifact-check.json": "208d140e104db4faa507b2df3b742f1939664cad71eb832c85e38b44e7241cb8",
+    "browser-independent-cleanup-input-check.json": "bb4cf5c09f48bd687b32454abe13ea26db5c5d57a5f2a442a174db08e2221a4b",
+    "canonical-host-loss-summary.json": "7fb04b9bf7cf9ea1f123fe2245c85994d75a5dd9d4ba7e19c8ec7d41540fca7c",
+    "canonical-host-loss-evidence-manifest.json": "5bc162bc66d0e95d9f081859006234ca6c5c3e3f327c1aff0807e08eb0ee0ba6",
+    "canonical-host-loss-path-order/independent-cleanup-proof.json": "a1cf7a15a64303e583a8fa26aad04a9cb85cf8f2d1d8f5cda139c017a9f58024",
+    "canonical-host-loss-path-order/completion-notes.md": "57d79c2f1b16bb51881a45058b78b8396ddd21e834e9b374c9ed76d0bc8127f4"
+  },
+  "release_gates_not_executed_here": [
+    "hosted final-revision quality workflow including CodeQL for Python and JavaScript/TypeScript",
+    "published exact amd64 and arm64 digest build/scan/pair smoke and gated promotion"
+  ],
+  "not_qualified_by_local_evidence": [
+    "paid-provider or arbitrary third-party MCP behavior",
+    "production capacity, sustained loads or failure campaigns",
+    "actual production TLS/ingress, hardware or deployment",
+    "independently administered host-loss recovery target or real key escrow"
+  ],
+  "production_release_qualified": false,
+  "pushed_or_deployed": false,
+  "preexisting_untracked_preserved": [
+    "backend/uv.lock",
+    "backups/"
+  ],
+  "independent_source_review": "Risk-directed final functional revision review clear; final documentation closure is separately checked after commit."
+}
