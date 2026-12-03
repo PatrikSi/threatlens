@@ -708,3 +708,30 @@ release step is authorized final-revision CI/publication; rollout must migrate
 through 0127. No push, merge, tag or deployment occurred. Effective Git identity
 remains `Patrik <patrik@local>`; original `backend/uv.lock`, `backups/`, environment,
 deployment resources, remotes/authentication and global configuration are preserved.
+
+## Main publication and hosted TLS fixture finding — 2026-12-03
+
+The user explicitly authorized a local merge to `main`, push and hosted CI
+qualification. `main` fast-forwarded from `845f37b2` to reviewed `eba4339d`, and
+the non-forced push started [publication run 47149386736](https://github.com/PatrikSi/threatlens/actions/runs/47149386736).
+Version 2.2.0 was already consistently prepared; no new version increment or tag
+was needed. Existing untracked `backend/uv.lock` and `backups/` remain preserved.
+
+Both hosted CodeQL jobs succeeded, but their results introduced one new
+[Python alert, #34](https://github.com/PatrikSi/threatlens/security/code-scanning/34).
+It concerns the loopback-only synthetic TLS peer in
+`backend/tests/integration/test_research_connector_https.py`, not a confirmed
+production transport vulnerability. The fixture now explicitly requires TLS 1.2
+or newer. Certificate trust, hostname rejection, DNS pinning, both MCP protocol
+sequences and bearer assertions remain unchanged. No alert was manually dismissed.
+
+Exact candidate-environment `pytest tests/integration/test_research_connector_https.py`:
+**three passed, zero skips/failures/errors**; backend-config Ruff and diff checks
+pass. A separate security reviewer approved the actual one-line delta and checked
+the retained XML/logs. The 827-file packaged runtime fingerprint remains
+`98a4d70c190815482f897076267485484b086c174870883258103d9c2e1a316b`.
+Only the fixture and this checkpoint change. The original run is superseded by
+the follow-up commit; fresh full hosted quality, CodeQL alert resolution,
+architecture builds/scans, exact-digest smoke and promotion must still complete
+before publication is called successful. Private run receipts are retained under
+`/home/patrik/.local/state/threatlens/push-20261203-eba4339d/`.
