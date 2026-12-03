@@ -1,0 +1,36 @@
+# Production readiness review — 2026-12-03
+
+## Scope and evidence
+
+Fresh review begins at `89be9b79` on `expand-ai-research`. It covers the shipped
+analyst/admin UI, API contracts, authentication and authorization, AI/MCP and
+external-data boundaries, durable work/recovery, query/resource bounds, migrations,
+operator deployment and package security. Three separate agents review security,
+backend resilience and UI workflows; the coordinator reviews integration gaps,
+dependencies, deployment and final evidence. No installed SOC product profile
+defines requirements for this repository. Existing ADRs remain authoritative.
+
+The local qualification target is Linux/amd64 Docker with PostgreSQL16/Redis7,
+Python3.12 and Node22, plus the pinned Chromium/Firefox/WebKit browser matrix.
+Source review and controlled services do not qualify paid model vendors, hosted
+MCP clients, ARM64 execution or the actual production deployment. Public image
+promotion still requires the repository's per-architecture hosted gates. Existing
+user environment files, deployment resources, untracked `backend/uv.lock` and
+`backups/`, authentication and global settings are preserved. No push or deploy
+is part of this review.
+
+## Findings and disposition
+
+| ID | Priority | Finding | Current disposition |
+| --- | --- | --- | --- |
+| R01 | P1 | The maintenance stale-task selector omits research. Its generic10-minute grace also consumes the entire maximum research deadline, so a selector-only fix cannot provide timely replay. Expired queued/running runs need bounded settlement without a returning AI consumer. | Confirmed; realistic deadline/recovery tests and research-specific reconciliation in progress. |
+| R02 | P2 | Statistics maps research usage and queue rows to `other`, hiding the new workload's costs and state. | Confirmed; feature recognition and provenance-aware regressions pass; independent review pending. |
+| R03 | P2 | Structural encryption wrappers containing raw JSON are treated as encrypted; connector credential reads also accept raw dicts. Imported/corrupt state can bypass mandatory-new-store admission. | Confirmed; strong positive predicate preserves generic legacy decoding; direct admission regressions pass; integration review pending. |
+| R04 | P2 | Worker checkpoint/replay paths use permissive JSON decoding for mandatory research steps; terminal bookkeeping can promote plaintext artifacts into valid envelopes. | Confirmed; strict executable-state reads and tolerant terminal metadata updates in progress. |
+| R05 | P2 | Runtime lock includes lxml-html-clean0.4.6 affected by [GHSA-vfhw-gfwp-vxfj](https://github.com/advisories/GHSA-vfhw-gfwp-vxfj), published to the advisory database on2026-12-03. | Update to0.4.7 resolved without other dependency changes; new isolated environment installed; final audits and packaged inventories pending. |
+| X01 | Rejected | A suspected report read/write UI mismatch assumed write permission did not imply read. | Canonical backend/frontend permission helpers intentionally imply read from write. The proposed changes were reverted; failed experimental tests are retained as a rejected finding, not product failures. |
+
+No production-ready conclusion is made at this checkpoint. The final ledger will
+record exact reviewed revisions, changed files, commands/results and unresolved
+limitations after fixes and independent review. Private evidence is under
+`/home/patrik/.local/state/threatlens/review-20261203-89be9b79/`.

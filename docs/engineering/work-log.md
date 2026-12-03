@@ -447,3 +447,42 @@ claimed. Paid-provider/hosted MCP-client qualification remains outside the actua
 controlled-service evidence. Review the release/enablement guide before rollout;
 new execution gates default to disabled. The implementation and local qualification
 work is complete; publication/rollout requires separately authorized release work.
+
+## Fresh production-readiness review — 2026-12-03
+
+The new review starts at`89be9b79` on`expand-ai-research`, with three fresh agents
+reviewing security/data handling, backend resilience/scalability and UI/API workflows.
+The root reviews dependencies, deployment, integration and evidence. Primary skill:
+feature-gap-analysis; no SOC product profile applies. Scope and findings are in
+[the review report](../reviews/2026-12-03-production-readiness-review.md). Existing
+untracked`backend/uv.lock`/`backups/` and production environment/resources are preserved.
+Author and committer again resolve to`Patrik <patrik@local>`.
+
+Fresh findings: normal maintenance omits research and its shared stale grace
+consumes the maximum accepted research deadline; imported plaintext/faux wrappers
+can pass mandatory encryption checks; executable step readers remain permissive;
+statistics misattributes research to`other`. Realistic recovery/deadline and strict
+worker-state corrections are being implemented with before/after regressions.
+A report-permission UI candidate was rejected because canonical write permission
+already implies read; only the experimental edits were removed, with failed
+hypothesis evidence preserved.
+
+### R05 — Patched HTML-cleaning dependency
+
+The runtime audit failed on lxml-html-clean0.4.6 for
+[GHSA-vfhw-gfwp-vxfj](https://github.com/advisories/GHSA-vfhw-gfwp-vxfj), published to
+the advisory database on2026-12-03. No direct vulnerable application configuration
+was established. The exact transitive lock pin is updated to0.4.7; resolver validation
+reproduces the lock byte-for-byte, with no other pin change. A new isolated backend
+environment was installed from the complete updated development requirements;
+shared earlier review environments remain unchanged. The fixed strict runtime
+audit passed. Preview/URL sanitization, article extraction and IoC regressions:
+**76 passed, zero skips/failures**, in that new environment. The first attempted
+regression command referenced two nonexistent test paths and is recorded as a
+collection failure, not a product failure.
+
+The actual0.4.7 BSD-3-Clause license was read and matches the prior bundled text
+byte-for-byte. Packaged inventories/notices will be regenerated from the final
+built image before readiness. npm audit is clean. This is a tested dependency
+increment, not the overall production-ready conclusion; combined source fixes,
+full gates and final independent reviews remain pending.
