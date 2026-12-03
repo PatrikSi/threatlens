@@ -632,3 +632,28 @@ and two opt-in workload profiles. The canonical concurrent smoke ran separately
 and passed in 27.8 seconds; the worker-death/recovery profile is not claimed run.
 Actual full-test client scope peak was 1,131,397,120 bytes under a 1.5 GiB hard cap
 with swap disabled and zero OOM/limit events. Original owned fixtures were removed.
+
+### R08 — Restrictive-umask image qualification
+
+The first current-image functional smoke failed before scenarios: migration
+could not read the explicitly mounted empty `.env`, and the synthetic provider
+could not read its generated Python file under inherited `umask 077`. All owned
+resources were removed; the failure is retained, not counted as a migration or
+workflow pass. Changed only `scripts/verify_research_workflow.py` to make its
+empty env, provider source and disposable certificate/key readable by the
+nonroot container UID. The host temporary parent remains 0700 and every mount
+remains read-only. No application key, production env or application source
+changed. The separate security reviewer cleared script SHA
+`f5c0991122a3d144233b17d89f144b03de7cf3c8f545486a6224bc613f4b54f5`.
+
+Rerunning the exact same backend image with `--image-source --expected-version
+2.2.0` and the same restrictive umask passed in 34.6 seconds. Its 827-file baked
+source fingerprint matches the checkout. All five scenarios pass: source/tool
+retrieval with cited answer, idempotent acceptance, duplicate delivery, inflight
+cancellation and source withdrawal. Four synthetic provider calls, zero paid
+vendor calls; complete owned cleanup verified. The backend runtime fingerprint
+is unchanged, so another image build is unnecessary. Operations checks rerun:
+**159 passed, one explicit opt-in skip**, zero failures/errors. Backend-config
+Ruff and diff checks pass. An earlier optional lint command outside the backend
+configuration picked unrelated global lint rules; it is not reported as the
+repository's canonical lint gate.

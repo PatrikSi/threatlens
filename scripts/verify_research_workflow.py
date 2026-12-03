@@ -521,6 +521,7 @@ class Smoke:
         with tempfile.TemporaryDirectory(prefix=self.prefix + "-") as temporary:
             scratch = Path(temporary)
             (scratch / "empty.env").write_text("")
+            (scratch / "empty.env").chmod(0o644)
             self.summary["source_mode"] = (
                 "image" if self.args.image_source else "readonly_checkout"
             )
@@ -552,9 +553,10 @@ class Smoke:
                 capture_output=True,
                 timeout=15,
             )
-            # The parent scratch directory remains 0700. Only its explicitly
-            # mounted disposable key must be readable by the container app UID.
-            (scratch / "provider-key.pem").chmod(0o644)
+            # Keep the host parent private. Each explicit read-only bind must
+            # remain readable by the nonroot app UID even under umask 077.
+            for name in ("provider.py", "provider.pem", "provider-key.pem"):
+                (scratch / name).chmod(0o644)
             internal, ingress = self.prefix + "-data", self.prefix + "-ingress"
             for name, internal_only in ((internal, True), (ingress, False)):
                 self.networks.append(name)
