@@ -318,8 +318,10 @@ def test_database_url():
                 "-d",
                 "--rm",
                 "--publish", "127.0.0.1::5432",
-                "--memory", "512m",
-                "--memory-swap", "512m",
+                # The full suite retains catalog/cache state before large-row
+                # export cases; 512 MiB can OOM despite isolated cases passing.
+                "--memory", "1g",
+                "--memory-swap", "1g",
                 "--cpus", "0.5",
                 "--pids-limit", "128",
                 "--name",

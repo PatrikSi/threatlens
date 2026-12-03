@@ -744,3 +744,28 @@ still execute the full suite with identical coverage flags and the 79% floor;
 any failed test still blocks publication. The 25-minute test limit is unchanged.
 This diagnostic change is validated by parsing the workflow and checking that
 the required suite/coverage invocation remains intact; no tests are disabled.
+
+### Correct the full-suite PostgreSQL fixture allocation
+
+The exact ordered collection prefix ending at oversized CSV export reproduced
+the first hosted failure: 634 passed, one failed, three expected skips. The
+request returned `database_busy`/HTTP 503. Captured PostgreSQL cgroup events show
+one OOM and one OOM kill at the 512 MiB limit; the server log identifies a query
+backend killed by signal 9 followed by postmaster recovery. The same export
+family passed in isolation, explaining why the earlier short capped-fixture
+proof did not expose accumulated full-suite state.
+
+`backend/tests/conftest.py` now gives only its automatically created PostgreSQL
+fixture 1 GiB memory with the same combined memory/swap bound (no swap). CPU 0.5,
+PID 128, ephemeral localhost binding, ownership/cleanup and Redis limits are
+unchanged. No application, test assertion, selector or timeout changes.
+
+The identical prefix with CI-style branch coverage now passes **635 tests,
+three expected skips**, in 260.63 seconds. Actual PostgreSQL peak was
+783,978,496 bytes, above the old cap and below 1 GiB, with zero memory-limit/OOM
+events. This is measured test-fixture sizing, not a production-capacity claim.
+The separate security reviewer approved the exact memory-only delta; Ruff and
+diff checks pass. All six export formats additionally pass with branch coverage
+in a fresh bounded fixture (22.14 seconds, zero skips/failures/errors). The full hosted suite, image scans/smoke and promotion remain
+required on the follow-up commit. Raw before/after, server logs, cgroup samples
+and XML remain under the publication evidence directory above.
