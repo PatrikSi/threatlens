@@ -381,3 +381,37 @@ text and whitespace were preserved. No new license clearance claim is made.
 Next: finish four disposable Docker recovery scenarios, rerun the standard CI
 concurrent smoke serially after Docker image operations finish, and execute the
 additional direct native-tool evidence tests before final review/checkpoint.
+
+### Final recovery, concurrent smoke and direct-tool evidence
+
+All **four disposable Docker recovery scenarios passed with zero skips** against
+final backend image9e2b897: backup/drill/destructive restore, both offline upgrade
+preservation cases, and split-role migration round trip. Actual unittest181.666s,
+exit0. The image identity was unchanged. Exact owned Compose/drill containers,
+networks and volumes were verified absent; no existing deployment was touched.
+
+The serialized standard CI concurrent smoke rerun passed, actual supervisor
+**exit0**, wall27.52s, with complete synthetic workloads and no task or budget
+violations. This is the repository's routine smoke profile, not a production
+capacity/campaign claim. The first teardown-timeout failure remains recorded as
+failed despite its producer measurement status. No broad performance campaign ran.
+
+Nine additional tests now directly exercise frozen search without scope expansion,
+strict arguments and response budgets; selected baseline summary/section evidence,
+canonical citations, clipping and editorial revision withdrawal; and bundled
+ATT&CK lookup citations, duplicate evidence and retained-source bounds. These use
+real database/adapters and no paid model calls. The new tests plus the whole native
+runtime passed **38 tests, zero skips/failures/errors** (pytest33.470s). The unchanged
+research-tools module's branch-inclusive coverage measured **86.46%**, closing the
+previously missing native bridge positives. No production code change was required.
+The root independently reviewed all nine cases; source SHA-256
+`4a8e848c49a38db4c624a1eba4c61e051db07cb10bf768e338955771057193ae`.
+
+All four ADR0009 implementation stages and their local functional/security gates
+are now complete within the recorded environments. The final source-review ledger
+still needs its closing committed-revision check. Hosted CI/ARM64 builds, paid
+vendor/hosted MCP-client qualification and production rollout have not been run
+for this branch; local controlled-service checks do not substitute for them.
+New execution flags remain disabled by default, and no release tag/push/deploy
+has occurred. The next step is the final source/evidence consistency check and
+checkpoint commit; no required product implementation is being deferred.
