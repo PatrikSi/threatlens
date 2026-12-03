@@ -602,3 +602,33 @@ initial Firefox accessibility timeout remains recorded separately and was
 resolved by a full unchanged-assertion engine rerun under a measured suitable
 test-container memory cap. All-product real-server workflows and final image
 startup/recovery checks remain in progress.
+
+### R07 — Isolated automatic test services
+
+Changed `backend/tests/conftest.py`: automatic PostgreSQL/Redis services now publish
+only ephemeral `127.0.0.1` ports, with 512/128 MiB memory and equal swap limits,
+0.5 CPU each, and 128/64 PID limits. Previously these synthetic services exposed
+known/default authentication on all IPv4/IPv6 interfaces without resource caps.
+Explicitly supplied test URLs retain their existing contract. No deployment
+configuration changed. Separate security review approved the candidate and actual
+file SHA `c65127bf45b916846b31ab86b2351c179fb220ff8017e06dd50ca890ba1bb499`.
+
+The original frozen full backend gate completed first: **5,210 passed, five
+skipped, zero failures/errors**, with all 1,304 source hashes unchanged. Its old
+daemon fixture cap/binding limitations are explicitly retained in the evidence.
+After the fixture-only correction, **two real SDK HTTP cases passed, zero skips**.
+A private observer forwarded the source Docker arguments unchanged, checked
+actual localhost bindings and every configured limit, and recorded the two full
+container IDs. Root and the separate reviewer independently verified both IDs
+absent after cleanup. Backend-config Ruff and diff checks pass. Runtime source
+and the full suite's assertions remain unchanged; the full gate is not relabeled
+as a run under the later fixture limits.
+
+The coverage gate passed at **87.1863% combined statement/branch coverage** with
+branch collection enabled, including every critical floor (reporting 87.38%).
+Branch-only coverage is **75.9276%**; it must not be reported as 87.19%. The five
+full-suite skips are three optional SDK cases covered in the dedicated SDK gates
+and two opt-in workload profiles. The canonical concurrent smoke ran separately
+and passed in 27.8 seconds; the worker-death/recovery profile is not claimed run.
+Actual full-test client scope peak was 1,131,397,120 bytes under a 1.5 GiB hard cap
+with swap disabled and zero OOM/limit events. Original owned fixtures were removed.
