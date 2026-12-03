@@ -22,7 +22,7 @@ from app.services.data_access_policy import DataPolicyError
 from app.services.export_job_access import ExportJobAccessDenied
 from app.services.research_access import current_run_context, payload_for_run
 from app.services.research_connectors import ResearchConnectorError, capture_research_tool_grants
-from app.services.research_tools import ResearchToolError, assert_current_source_revisions
+from app.services.research_tools import INTERNAL_TOOLS, ResearchToolError, assert_current_source_revisions
 from app.services.secret_storage import decrypt_json, encrypt_json
 
 COMPLETION_FIELDS = (
@@ -196,7 +196,17 @@ def store_research_stage_completion(
     plan = ResearchPlan.model_validate(completion.payload)
     saved.update(completion=values, plan=plan.model_dump(mode="json"))
     validate_output_storage(saved, max_bytes=1_048_576)
-    step.tool = plan.tool or "answer"
+    # Model proposals remain encrypted; plaintext metadata names only trusted
+    # server tools or exact external tool identifiers accepted for this run.
+    if plan.action == "answer":
+        step.tool = "answer"
+    elif plan.tool in INTERNAL_TOOLS or plan.tool in {
+        f"external:{identifier}"
+        for identifier in payload_for_run(run).get("external_tool_ids", [])
+    }:
+        step.tool = plan.tool
+    else:
+        step.tool = "rejected_tool"
     step.status = "planned"
     step.payload_encrypted = encrypt_json(saved)
     db.add(step)

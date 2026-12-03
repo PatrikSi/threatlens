@@ -308,3 +308,23 @@ under that supported profile (128MiB container). The root independently reviewed
 the six-line config change. The replacement web image still needs its two-mode
 startup/restart and SPA/proxy/bundle checks; the first image's failed startup is
 preserved and is not qualified as production-ready.
+
+### Final research metadata correction
+
+A final self-audit found that an invalid model-proposed tool name could be copied
+into the unencrypted step tool identifier before allowlist rejection. Plaintext
+metadata now contains only trusted internal names, exact accepted external IDs,
+or server constants `answer`/`rejected_tool`. Original proposals/completions stay
+encrypted, including rejected names; provider receipt settlement behavior is
+unchanged. A regression checks every persisted step column for a sensitive marker,
+recovers the original from encrypted state, and verifies exactly one request and
+one succeeded receipt. Positive metadata cases cover internal/answer/external tools.
+
+The final affected batch passed **204 tests, zero skips/failures/errors**, pytest
+174.812 seconds, on frozen final source. It includes whole native research,
+shared request runtime/provider receipt/result contracts/AI integration and MCP
+research reads. Whole-backend Ruff passed. Separate independent final patch review
+is clear, manifest `00bfe0447e851f8f275dce419505c83909fef407cc9c055ef0dc826a322124be`.
+This final batch supplements the preceding full 5,125-pass runtime gate; it is not
+reported as a second full-suite run. The hardened backend image must now be rebuilt
+from this committed runtime and the final migration guard, then smoked/scanned.

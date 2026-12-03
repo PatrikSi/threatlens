@@ -131,12 +131,34 @@ def test_native_tool_loop_commits_cited_answer_usage_and_atomic_planner_artifact
     assert "next_cursor" in previous["result"]
     steps = list(db_session.scalars(select(ResearchStep).where(ResearchStep.run_id == run.id).order_by(ResearchStep.position)))
     assert [step.status for step in steps] == ["complete", "complete"]
+    assert [step.tool for step in steps] == ["get_article_evidence", "answer"]
     receipts = list(db_session.scalars(select(AIProviderAttemptReceipt).where(AIProviderAttemptReceipt.task_run_id_snapshot == task.id)))
     assert len(receipts) == 2 and {row.state for row in receipts} == {"succeeded"}
     assert {row.resource_id for row in receipts} == {run.id}
     assert {row.resource_type for row in receipts} == {"research_run"}
     assert len(list(db_session.scalars(select(AIUsageEvent).where(AIUsageEvent.task_run_id_snapshot == task.id)))) == 2
     assert all(decrypt_json(step.payload_encrypted)["completion"] is not None for step in steps)
+
+
+def test_invalid_model_tool_name_keeps_sensitive_proposal_out_of_plaintext_metadata(db_session, research_case, monkeypatch):
+    _start(db_session, research_case)
+    marker = "SENSITIVE_SOURCE_DETAIL_MUST_STAY_IN_ENCRYPTED_RESEARCH_STATE"
+    calls = _provider(monkeypatch, [
+        {"action": "tool", "tool": marker, "arguments": {}},
+    ])
+    with pytest.raises(ResearchToolError) as rejected:
+        generate_research_run(db_session, task_run_id=research_case["task_id"])
+    assert rejected.value.code == "research_tool_not_allowed"
+    db_session.rollback()
+    step = db_session.scalar(select(ResearchStep).where(ResearchStep.run_id == research_case["run"].id))
+    assert step.tool == "rejected_tool"
+    stored_columns = {column.name: getattr(step, column.name) for column in ResearchStep.__table__.columns}
+    assert marker not in json.dumps(stored_columns, default=str)
+    saved = decrypt_json(step.payload_encrypted)
+    assert saved["plan"]["tool"] == saved["completion"]["payload"]["tool"] == marker
+    receipt = db_session.scalar(select(AIProviderAttemptReceipt).where(AIProviderAttemptReceipt.task_run_id_snapshot == research_case["task_id"]))
+    assert receipt.state == "succeeded"
+    assert len(calls) == 1
 
 
 def test_interrupted_internal_tool_replays_paid_planner_without_new_usage_or_budget(db_session, research_case, monkeypatch):
@@ -332,6 +354,7 @@ def test_external_only_research_uses_approved_source_without_dummy_article(
     assert len(external_calls) == 1 and len(calls) == 2
     assert payload_for_run(run)["evidence"][0]["source_kind"] == "external_mcp"
     assert payload_for_run(run)["evidence"][0]["key"] == "S1"
+    assert db_session.scalar(select(ResearchStep.tool).where(ResearchStep.run_id == run.id, ResearchStep.position == 1)) == f"external:{tool.id}"
 
 
 @pytest.mark.parametrize("transition", ["approval_after_reservation", "classification_after_reservation", "clearance_before_planning"])
