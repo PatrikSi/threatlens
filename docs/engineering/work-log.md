@@ -385,13 +385,13 @@ additional direct native-tool evidence tests before final review/checkpoint.
 ### Final recovery, concurrent smoke and direct-tool evidence
 
 All **four disposable Docker recovery scenarios passed with zero skips** against
-final backend image9e2b897: backup/drill/destructive restore, both offline upgrade
-preservation cases, and split-role migration round trip. Actual unittest181.666s,
-exit0. The image identity was unchanged. Exact owned Compose/drill containers,
+final backend image 9e2b897: backup/drill/destructive restore, both offline upgrade
+preservation cases, and split-role migration round trip. Actual unittest 181.666s,
+exit 0. The image identity was unchanged. Exact owned Compose/drill containers,
 networks and volumes were verified absent; no existing deployment was touched.
 
 The serialized standard CI concurrent smoke rerun passed, actual supervisor
-**exit0**, wall27.52s, with complete synthetic workloads and no task or budget
+**exit 0**, wall 27.52s, with complete synthetic workloads and no task or budget
 violations. This is the repository's routine smoke profile, not a production
 capacity/campaign claim. The first teardown-timeout failure remains recorded as
 failed despite its producer measurement status. No broad performance campaign ran.
@@ -401,7 +401,7 @@ strict arguments and response budgets; selected baseline summary/section evidenc
 canonical citations, clipping and editorial revision withdrawal; and bundled
 ATT&CK lookup citations, duplicate evidence and retained-source bounds. These use
 real database/adapters and no paid model calls. The new tests plus the whole native
-runtime passed **38 tests, zero skips/failures/errors** (pytest33.470s). The unchanged
+runtime passed **38 tests, zero skips/failures/errors** (pytest 33.470s). The unchanged
 research-tools module's branch-inclusive coverage measured **86.46%**, closing the
 previously missing native bridge positives. No production code change was required.
 The root independently reviewed all nine cases; source SHA-256
@@ -415,3 +415,35 @@ for this branch; local controlled-service checks do not substitute for them.
 New execution flags remain disabled by default, and no release tag/push/deploy
 has occurred. The next step is the final source/evidence consistency check and
 checkpoint commit; no required product implementation is being deferred.
+
+### Closing local qualification checkpoint
+
+**Verified in scope:** all four ADR0009 stages are implemented and locally
+qualified. The final independent QA audit reviewed committed revision`976affb0`;
+production backend bytes remain those built from`3c436562`, and web bytes from
+`1767fe53`. All subsequent changes are tests, generated image inventories or
+engineering evidence. No material unfinished approved scope, uncovered product
+source drift, missing required local gate or overclaimed pass remained.
+
+Final independent ledger SHA-256:
+`5f5259391228113b00d658f9a886ff8a98da0e4048ff3414d3f7515e8fe2094f`;
+machine drift audit SHA-256:
+`e2d57834196d64c82e2b2f58527ec82c12fd4e3a365ebf552f07d6eae217a3e9`.
+Private files: `research-20261202-845f37b2/final-qa-evidence-ledger.md` and the
+associated command logs/XML/source manifests. The ledger preserves failed attempts
+and overlapping test scopes separately. Backend full baseline5,125/5skips;
+final metadata204; migration4; native tool/runtime38; official SDK121;
+frontend1,806; three-engine research browsers12; Docker recovery4 are not summed.
+Final Ruff, compile-only/source-size checks and regenerated API/preview fixture
+consistency passed. Both image vulnerability policies and exact packaged
+inventory/notice verification passed as recorded above.
+
+Version **2.2.0** is prepared on`expand-ai-research`. Commits use plain imperative
+subjects and effective author/committer`Patrik <patrik@local>`. Existing untracked
+`backend/uv.lock` and `backups/` were preserved. No production env, deployment,
+remote, global configuration or published image tag was changed. No branch push,
+release tag, merge, hosted CI/ARM64 qualification or production deployment is
+claimed. Paid-provider/hosted MCP-client qualification remains outside the actual
+controlled-service evidence. Review the release/enablement guide before rollout;
+new execution gates default to disabled. The implementation and local qualification
+work is complete; publication/rollout requires separately authorized release work.
