@@ -1,16 +1,16 @@
-C:Q1wsLLRGR93IyCrnjIrKm9StWnNto=
+C:Q1d0+wT1nmDtNCjdn3JK1mU6uofbo=
 P:libxml2
-V:2.13.9-r2
+V:2.13.9-r5
 A:x86_64
-S:495342
-I:1072096
+S:495894
+I:1076192
 T:XML parsing library, version 2
 U:https://gitlab.gnome.org/GNOME/libxml2
 L:MIT
 o:libxml2
 m:Carlo Landmeter <clandmeter@alpinelinux.org>
-t:1779961238
-c:f1bd5b6767a0e7fdda380c95138a1c938eb6e102
+t:1795702478
+c:ec25eb188b4f924b346a39bbb40c15c5d384459f
 D:so:libc.musl-x86_64.so.1 so:liblzma.so.5 so:libz.so.1
 p:so:libxml2.so.2=2.13.9
 F:usr
@@ -20,4 +20,4 @@ a:0:0:777
 Z:Q1nn/3k7ysBIpnaHISfzrbzzszasY=
 R:libxml2.so.2.13.9
 a:0:0:755
-Z:Q1+WgkiOCKN7QT3LONJZAwqGEhD0I=
+Z:Q1SxYSUMErZbRWWkzeJlE316iN3uU=

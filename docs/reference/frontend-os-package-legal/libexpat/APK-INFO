@@ -1,23 +1,23 @@
-C:Q1sJ3mbRK300qoX/3bSQgNsvVLmDY=
+C:Q1SIkwd1A0L0JkLzL6ZhtEEzKhlGg=
 P:libexpat
-V:2.10.0-r0
+V:2.11.0-r0
 A:x86_64
-S:63634
-I:145088
+S:65235
+I:149184
 T:XML Parser library written in C (libraries)
 U:https://libexpat.github.io/
 L:MIT
 o:expat
 m:Carlo Landmeter <clandmeter@alpinelinux.org>
-t:1793625171
-c:af0fa42036cd6e626768c0d65fddaa1d1b30cf21
+t:1795611311
+c:e3335f476c69ffe92817447e265ce2f18323e4ae
 D:so:libc.musl-x86_64.so.1
-p:so:libexpat.so.1=1.13.1
+p:so:libexpat.so.1=1.14.0
 F:usr
 F:usr/lib
 R:libexpat.so.1
 a:0:0:777
-Z:Q1Rn9jxikEVKEFLoIGuk/dVJEcmyk=
-R:libexpat.so.1.13.1
+Z:Q13HS741k2tcBN0p7rFmfj7s/WbAI=
+R:libexpat.so.1.14.0
 a:0:0:755
-Z:Q1HGAu9i4tJd2RqDKr75gYd7VgexE=
+Z:Q1yytb5Ig5xWJfG8/yTl44IHe5C4Y=

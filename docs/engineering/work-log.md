@@ -303,7 +303,7 @@ read-only startup then failed creating `/var/cache/nginx/client_temp`: server-on
 temp directives did not override nginx's HTTP-level initialization defaults.
 The supported Compose/CI filesystem only grants `/tmp` and generated config tmpfs.
 HTTP-level temp paths now use `/tmp`; existing server routing/directives remain.
-The actual nginx1.31.7 image with only this config mounted read-only passed `nginx -t`
+The actual nginx 1.31.7 image with only this config mounted read-only passed `nginx -t`
 under that supported profile (128MiB container). The root independently reviewed
 the six-line config change. The replacement web image still needs its two-mode
 startup/restart and SPA/proxy/bundle checks; the first image's failed startup is
@@ -328,3 +328,56 @@ is clear, manifest `00bfe0447e851f8f275dce419505c83909fef407cc9c055ef0dc826a3221
 This final batch supplements the preceding full 5,125-pass runtime gate; it is not
 reported as a second full-suite run. The hardened backend image must now be rebuilt
 from this committed runtime and the final migration guard, then smoked/scanned.
+
+### Final artifact qualification in progress
+
+The replacement web image includes the committed HTTP-level tmpfs fix and passed
+both supported filesystem modes in the existing startup verifier: non-root HTTP,
+`nginx -t`, and restart. Its pinned image ID is
+`sha256:13ec39c29ba769d021f60db5245a41f3a527439282b7e720e7bf47d9bbcfa6dd`.
+Fresh Trivy high/critical fixable-vulnerability scan passed with zero findings.
+A Docker 29.2.1 diagnostic using a manifest-list SHA plus explicit platform timed
+out before assertions; a late owned container was found and removed. The formal
+retry used the unique tag with its immutable ID verified before and after.
+
+The first standard CI concurrent smoke completed its semantic workload without
+budget/task errors, but **failed teardown** because removal of its owned PostgreSQL
+container timed out after 20 seconds. The command exited 1, despite producer metrics
+containing `status=passed`; this is not a successful qualification. Its exact owned
+scope was verified empty afterward. Other Docker image operations were concurrent;
+a serial rerun is planned once build/smoke/scan windows are idle. No production
+resource was used or removed. The failed command/metrics remain in private evidence.
+
+### Final secure images and dependency artifacts
+
+The replacement backend built from `3c436562` includes the final runtime/migration
+and patched PAM/zstd/zlib versions. Its image ID is
+`sha256:9e2b897158770a47c8abc14970c823d56723c7af69a798ccc443c81233c34dcb`.
+Exact-image smoke passed all five scenarios with **825 matching runtime files**,
+source fingerprint `a22651ee6b9cf487e64a65c12dca17a9ccc9224c84ea4326e6577e86fc4b18c4`,
+OCI/application/API version 2.2.0 and zero application source overlays. Four controlled
+provider requests, zero paid calls. Seven owned containers/two networks were removed
+and absence verified. Fresh Trivy 0.76.2 scans of **both final image IDs** passed:
+zero high/critical fixable findings under the unchanged CI policy. This does not
+claim no vulnerabilities of any severity or vendor/provider qualification.
+
+The corrected baked web image passed actual SPA/login/research/deep-link serving,
+module asset hashes/cache policy, security headers, nginx proxy to an isolated
+constant-response upstream, UID 101/config syntax/restart, and JSDOM login against
+the extracted production bundle. The separate standard verifier passed both
+legacy-writable and supported read-only/tmpfs modes. Earlier private upstream and
+port-lookup harness failures were corrected without changing product assertions;
+all exact owned containers/networks were cleaned.
+
+Generated references now match the actual image pair: one backend OS inventory
+(six package updates) and 12 web OS inventory/metadata records (ten package updates).
+Runtime JS/Python package sets and other bundled notice texts remain unchanged;
+web package license expressions also remain unchanged. Actual artifact export
+read232 backend files and218 web files without starting the application for export.
+`python3 scripts/verify_image_dependency_artifacts.py --backend-image <9e2b...> --web-image <13ec...>`
+passed every category. The root inspected the exact generated diffs; source notice
+text and whitespace were preserved. No new license clearance claim is made.
+
+Next: finish four disposable Docker recovery scenarios, rerun the standard CI
+concurrent smoke serially after Docker image operations finish, and execute the
+additional direct native-tool evidence tests before final review/checkpoint.
