@@ -5,6 +5,7 @@ from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette.exceptions import HTTPException
 
 from app.models.ai_daily_brief import AIDailyBrief
 from app.models.ai_task_run import AITaskRun
@@ -52,7 +53,8 @@ def settle_pending_ai_resource(
 
 def _settle_research(db, *, run, reason, error, settled_at):
     from app.models.research import ResearchRun
-    from app.services.secret_storage import decrypt_json, encrypt_json
+    from app.services.research_access import payload_for_run
+    from app.services.secret_storage import encrypt_json
     identifier = (run.metadata_json or {}).get("research_run_id")
     try:
         identifier = uuid.UUID(str(identifier))
@@ -66,7 +68,10 @@ def _settle_research(db, *, run, reason, error, settled_at):
         return
     research.status = (
         "canceled" if reason == "canceled" else "blocked"
-        if reason in {"research_external_outcome_unknown", "research_provider_recovery_blocked"}
+        if reason in {
+            "research_external_outcome_unknown", "research_provider_recovery_blocked",
+            "research_deadline_exceeded", "research_deadline_missing",
+        }
         else "error"
     )
     research.cancel_requested = reason == "canceled" or research.cancel_requested
@@ -79,8 +84,8 @@ def _settle_research(db, *, run, reason, error, settled_at):
         message="Research was canceled." if reason == "canceled" else "Research stopped; inspect its request reference.",
     )
     try:
-        payload = decrypt_json(research.payload_encrypted)
-    except (ValueError, TypeError):
+        payload = payload_for_run(research)
+    except (HTTPException, ValueError, TypeError):
         payload = None
     if isinstance(payload, dict):
         payload["answer_markdown"] = None

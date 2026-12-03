@@ -527,3 +527,27 @@ These are coherent tested security increments; the fresh combined backend gate
 is now running in the exact updated dependency environment, alongside expanded
 three-engine UI interaction validation. No readiness conclusion is made before
 those gates and the final packaged application checks complete.
+
+### R01 — Research deadlines and interrupted delivery
+
+Research now has its own bounded maintenance reconciliation instead of waiting
+for the generic 10-minute/one-hour stale grace. Complete worker liveness evidence
+can recover a delivery absent for 60 seconds while its original accepted deadline
+remains. Missing liveness evidence never authorizes speculative replay. Expired
+queued/running work and missing deadlines settle without an AI consumer, releasing
+intake limits. Unsafe retained provider outcomes remain blocked. Maintenance skips
+task/native rows held by active transactions; a known paid result can finish
+settling before expiry blocks further work. Terminal cleanup preserves unreadable
+encrypted run/step bytes and original receipts, deadlines and delivery identity.
+
+Changed production files: `ai_ops.py`, `ai_task_settlement.py`, the research model
+and new `research_reconciliation.py`; additive migration `0127_research_deadlines`
+indexes only active deadlines. Existing migration 0126 remains unchanged. New
+reconciliation/migration tests and the current-model parity test cover the chain.
+The final affected suite passed **87 tests, zero skips/failures/errors**. Four
+realistic interrupted-delivery/deadline cases fail against the original source;
+separate-session row-lock tests verify prompt skips and later settlement. The
+separate security reviewer independently approved final source/test hashes and
+provider receipt lock ownership. Root reviewed the integration and migration.
+The full backend branch-coverage gate is running on these frozen bytes in the
+updated dependency environment; packaged application checks remain next.

@@ -16,6 +16,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -67,6 +68,12 @@ class ResearchRun(Base):
         ),
         Index("ix_research_runs_session_created", "session_id", "created_at", "id"),
         Index("ix_research_runs_created", "created_at", "id"),
+        Index(
+            "ix_research_runs_active_deadline",
+            "deadline_at",
+            "id",
+            postgresql_where=text("status IN ('queued','running')"),
+        ),
         CheckConstraint(
             "status IN ('queued','running','ready','error','blocked','canceled')",
             name="ck_research_run_status",

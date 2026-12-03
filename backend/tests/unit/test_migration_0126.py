@@ -30,6 +30,7 @@ def test_research_migration_round_trip_matches_registered_models(
     migration.downgrade()
     assert TABLES.isdisjoint(inspect(db_session.connection()).get_table_names())
     migration.upgrade()
+    _migration(db_session, monkeypatch, "0127_research_deadlines").upgrade()
     context = MigrationContext.configure(
         db_session.connection(),
         opts={

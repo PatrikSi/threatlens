@@ -760,10 +760,21 @@ def _reconcile_stale_ai_runs(
         if task.run_id
     }
     now = datetime.now(timezone.utc)
+    # Research has a maximum ten-minute lifetime, so the legacy ten-minute/hour
+    # stale grace cannot provide timely recovery or release expired intake caps.
+    from app.services.research_reconciliation import reconcile_research_runs
+
+    research_count = reconcile_research_runs(
+        db,
+        now=now,
+        snapshot_available=can_reconcile_missing_live_tasks,
+        live_task_ids=live_task_ids,
+        live_run_ids=live_run_ids,
+    )
     stale_before = now - STALE_AI_RUN_GRACE_PERIOD
     fallback_stale_before = now - STALE_AI_RUN_FALLBACK_GRACE_PERIOD
     changed = False
-    reconciled_count = canceled_count
+    reconciled_count = canceled_count + research_count
 
     unfinished_leaf_runs = list(
         db.scalars(
