@@ -570,3 +570,35 @@ that skip is not a real reconstruction pass. The fresh browser run found an
 accessibility-scan timeout under measured container memory reclamation; its trace
 and full-engine rerun will determine disposition before readiness. Checked-in
 test-fixture network/resource defaults are also being reviewed separately.
+
+### R05 — Final packaged dependency verification
+
+Rebuilt the normal backend Dockerfile with `--pull --no-cache`, version 2.2.0 and
+source revision `03729948`. Image ID:
+`sha256:6c5942d0918c979d23127ffade07fb24fbdcad0ffb293624164eacaf16c71b98`.
+Its 827-file executable/migration/runtime-input fingerprint is
+`98a4d70c190815482f897076267485484b086c174870883258103d9c2e1a316b`.
+The build's actual API/worker/beat imports pass with runtime dependencies only;
+pip/ensurepip are absent. Build elapsed 86.8 seconds. No existing image alias was
+replaced. The web image remains the unchanged qualified image
+`sha256:13ec39c29ba769d021f60db5245a41f3a527439282b7e720e7bf47d9bbcfa6dd`.
+
+Exported actual packaged artifacts using an owned stopped container and refreshed
+only the lxml-html-clean inventory/metadata and versioned license path. Its BSD
+notice is byte-identical to the previous version; no OS artifact changed. Both
+actual image IDs pass Trivy 0.76.2's fixable HIGH/CRITICAL policy with a freshly
+downloaded database. `scripts/verify_image_dependency_artifacts.py` passes for
+the exact image pair, including all bundled legal files. These checks are not
+legal clearance or a claim that every lower-severity/unfixed advisory is absent.
+
+Fresh frontend full unit gate: **1,806 passed in 216 files**, zero failures;
+strict lint, TypeScript app/build-config checks and production build also pass.
+Build outputs remain private; the existing distribution was preserved. Fresh
+MCP SDK: **119 protocol + two authenticated route cases pass**, no skips, using
+MCP 2.3.0 and the updated runtime lock. Strict installed audits of 105 backend
+and 113 SDK distributions pass with zero vulnerable or skipped dependencies.
+All 165 unique browser interaction cases now pass across three engines; the
+initial Firefox accessibility timeout remains recorded separately and was
+resolved by a full unchanged-assertion engine rerun under a measured suitable
+test-container memory cap. All-product real-server workflows and final image
+startup/recovery checks remain in progress.

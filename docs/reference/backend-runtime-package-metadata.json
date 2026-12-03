@@ -1475,7 +1475,7 @@
   },
   {
     "name": "lxml_html_clean",
-    "version": "0.4.6",
+    "version": "0.4.7",
     "license": "BSD-3-Clause",
     "license_source": "license",
     "summary": "HTML cleaner from lxml project",
@@ -1490,8 +1490,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE.txt",
-        "source_path": "lxml_html_clean-0.4.6.dist-info/licenses/LICENSE.txt",
-        "artifact_path": "lxml_html_clean/0.4.6/lxml_html_clean-0.4.6.dist-info/licenses/LICENSE.txt",
+        "source_path": "lxml_html_clean-0.4.7.dist-info/licenses/LICENSE.txt",
+        "artifact_path": "lxml_html_clean/0.4.7/lxml_html_clean-0.4.7.dist-info/licenses/LICENSE.txt",
         "sha256": "69edb445c1335a8312d4c09271847e9956d84f0d9f724d125340cc3fad767b2a"
       }
     ],
