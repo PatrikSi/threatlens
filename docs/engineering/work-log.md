@@ -735,3 +735,12 @@ the follow-up commit; fresh full hosted quality, CodeQL alert resolution,
 architecture builds/scans, exact-digest smoke and promotion must still complete
 before publication is called successful. Private run receipts are retained under
 `/home/patrik/.local/state/threatlens/push-20261203-eba4339d/`.
+
+The cancelled first backend job contained an early `FEEE` sequence, but no final
+traceback before cancellation. Four mapped oversized-export cases pass in a
+fresh local fixture, so no application root cause is claimed yet. Backend CI now
+uses `--maxfail=1` to emit the first actual traceback immediately. Passing runs
+still execute the full suite with identical coverage flags and the 79% floor;
+any failed test still blocks publication. The 25-minute test limit is unchanged.
+This diagnostic change is validated by parsing the workflow and checking that
+the required suite/coverage invocation remains intact; no tests are disabled.

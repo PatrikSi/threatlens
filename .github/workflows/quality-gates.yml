@@ -96,6 +96,7 @@ jobs:
         working-directory: backend
         run: >-
           timeout 25m python -m pytest
+          --maxfail=1
           --cov=app
           --cov-branch
           --cov-report=term
