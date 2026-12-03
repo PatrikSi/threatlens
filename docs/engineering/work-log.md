@@ -438,7 +438,7 @@ Final Ruff, compile-only/source-size checks and regenerated API/preview fixture
 consistency passed. Both image vulnerability policies and exact packaged
 inventory/notice verification passed as recorded above.
 
-Version **2.2.0** is prepared on`expand-ai-research`. Commits use plain imperative
+Version **2.2.0** is prepared on `expand-ai-research`. Commits use plain imperative
 subjects and effective author/committer`Patrik <patrik@local>`. Existing untracked
 `backend/uv.lock` and `backups/` were preserved. No production env, deployment,
 remote, global configuration or published image tag was changed. No branch push,
@@ -450,18 +450,18 @@ work is complete; publication/rollout requires separately authorized release wor
 
 ## Fresh production-readiness review — 2026-12-03
 
-The new review starts at`89be9b79` on`expand-ai-research`, with three fresh agents
+The new review starts at `89be9b79` on `expand-ai-research`, with three fresh agents
 reviewing security/data handling, backend resilience/scalability and UI/API workflows.
 The root reviews dependencies, deployment, integration and evidence. Primary skill:
 feature-gap-analysis; no SOC product profile applies. Scope and findings are in
 [the review report](../reviews/2026-12-03-production-readiness-review.md). Existing
-untracked`backend/uv.lock`/`backups/` and production environment/resources are preserved.
-Author and committer again resolve to`Patrik <patrik@local>`.
+untracked `backend/uv.lock`/`backups/` and production environment/resources are preserved.
+Author and committer again resolve to `Patrik <patrik@local>`.
 
 Fresh findings: normal maintenance omits research and its shared stale grace
 consumes the maximum accepted research deadline; imported plaintext/faux wrappers
 can pass mandatory encryption checks; executable step readers remain permissive;
-statistics misattributes research to`other`. Realistic recovery/deadline and strict
+statistics misattributes research to `other`. Realistic recovery/deadline and strict
 worker-state corrections are being implemented with before/after regressions.
 A report-permission UI candidate was rejected because canonical write permission
 already implies read; only the experimental edits were removed, with failed
@@ -469,10 +469,10 @@ hypothesis evidence preserved.
 
 ### R05 — Patched HTML-cleaning dependency
 
-The runtime audit failed on lxml-html-clean0.4.6 for
+The runtime audit failed on lxml-html-clean 0.4.6 for
 [GHSA-vfhw-gfwp-vxfj](https://github.com/advisories/GHSA-vfhw-gfwp-vxfj), published to
-the advisory database on2026-12-03. No direct vulnerable application configuration
-was established. The exact transitive lock pin is updated to0.4.7; resolver validation
+the advisory database on 2026-12-03. No direct vulnerable application configuration
+was established. The exact transitive lock pin is updated to 0.4.7; resolver validation
 reproduces the lock byte-for-byte, with no other pin change. A new isolated backend
 environment was installed from the complete updated development requirements;
 shared earlier review environments remain unchanged. The fixed strict runtime
@@ -481,8 +481,20 @@ audit passed. Preview/URL sanitization, article extraction and IoC regressions:
 regression command referenced two nonexistent test paths and is recorded as a
 collection failure, not a product failure.
 
-The actual0.4.7 BSD-3-Clause license was read and matches the prior bundled text
+The actual 0.4.7 BSD-3-Clause license was read and matches the prior bundled text
 byte-for-byte. Packaged inventories/notices will be regenerated from the final
 built image before readiness. npm audit is clean. This is a tested dependency
 increment, not the overall production-ready conclusion; combined source fixes,
 full gates and final independent reviews remain pending.
+
+### R02 — Research statistics attribution
+
+The recognized usage/queue feature tuple now includes `research`; unknown future
+features remain `other`. Two new tests failed before the one-line correction.
+Afterward **40 tests passed, zero skips/failures/errors**, covering the new cases
+and existing provider-usage/telemetry policy integration. The regression checks
+research requests/tokens and queue counts separately from unknown types, and
+retains current active-label and missing-provenance filtering. The UI already
+accepts string feature keys and formats the label correctly; no UI change is
+required. The root independently reviewed the exact source/tests. Final combined
+source qualification remains pending while R01/R03/R04 are being completed.
