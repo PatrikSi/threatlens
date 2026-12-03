@@ -212,7 +212,25 @@ package/OS inventories and do not constitute legal clearance.
 
 The four generated `*-package-legal/` trees preserve upstream legal files byte-for-byte. Repository diff hygiene therefore excludes those trees from whitespace-style and conflict-marker heuristics while continuing to check first-party compliance files, dependency manifests, package inventories, metadata, and source code.
 
-The backend image installs its Python application dependency layer from the checked-in `backend/requirements-lock.txt` file, and the frontend image resolves its application dependency layer from `web/package-lock.json`. The Dockerfiles and Compose base images use explicit version tags. The backend installs font packages and upgrades inherited PCRE2 and Perl from apt, enforcing Debian's `10.42-1+deb12u2` and `5.36.0-7+deb12u4` security updates or newer; the web image upgrades all installed Alpine packages from its configured release repositories and requires TIFF `4.7.2-r0` or newer during builds. Refresh base images and package installation layers for security rebuilds (`--pull --no-cache`), then scan the actual image: refreshing apt indexes alone does not upgrade inherited packages. ThreatLens does not claim byte-for-byte rebuild reproducibility: builds depend on external registries, OS package repositories, and lockfile-resolved application packages. Regenerate and review the packaged OS inventories for the actual release images. Both release platform digests must pass the existing fixable HIGH/CRITICAL vulnerability gate. A short upgrade allowlist can leave inherited libraries vulnerable even with a refreshed base tag. See the [Alpine package-manager guidance](https://docs.alpinelinux.org/user-handbook/0.1a/Working/apk.html) for release-branch upgrades.
+The backend image installs its Python application dependencies from
+`backend/requirements-lock.txt`; the frontend resolves its dependencies from
+`web/package-lock.json`. Dockerfiles and Compose base images use explicit version
+tags. The backend upgrades all installed Debian packages from its configured
+repositories, installs fonts, and enforces minimum security versions for PAM,
+Zstandard, zlib, PCRE2 and Perl in `docker/backend.Dockerfile`. The web image
+upgrades all installed Alpine packages from its configured release repositories
+and requires TIFF `4.7.2-r0` or newer. Refresh base images and package installation
+layers for security rebuilds (`--pull --no-cache`), then scan the actual image:
+refreshing package indexes alone does not upgrade inherited packages.
+
+ThreatLens does not claim byte-for-byte rebuild reproducibility: builds depend on
+external registries, OS repositories and lockfile-resolved application packages.
+Regenerate and review packaged OS inventories for the actual release images.
+Both release platform digests must pass the existing fixable HIGH/CRITICAL gate.
+A short upgrade allowlist can leave inherited libraries vulnerable even with a
+refreshed base tag. See the
+[Alpine package-manager guidance](https://docs.alpinelinux.org/user-handbook/0.1a/Working/apk.html)
+for release-branch upgrades.
 
 ## Files to Review Before Release
 

@@ -759,6 +759,9 @@ The frontend mirrors backend contracts for all major payloads:
 Migration `0126_ai_research` adds personal research and administrator-controlled
 connector stores:
 
+Migration `0127_research_deadlines` adds a partial `(deadline_at, id)` index for
+queued/running research maintenance; it leaves retained history unchanged.
+
 | Model | State and lifecycle |
 | --- | --- |
 | `ResearchSession` | Personal owner/title, structural revision and hashed idempotency intent. Owner deletion cascades; history is paged and terminal sessions can be deleted. |
@@ -767,7 +770,9 @@ connector stores:
 | `ResearchConnector` | Exact endpoint/protocol, encrypted origin-bound credential, outbound label allowlist, separate returned-evidence label, enablement and configuration revision. The storage fallback result label is quarantine; the admin API requires an explicit active label. |
 | `ResearchConnectorTool` | Bounded normalized definition/input schema and digest, discovery configuration revision, explicit approval/approver/time and monotonic approval revision. Grants bind all these revisions and the result label. |
 
-Native run/step question, answer and tool bodies are encrypted. Operational model
+Native run/step question, answer and tool bodies require versioned ciphertext;
+executable steps additionally require an object payload. Terminal cleanup preserves
+unreadable original bytes. Operational model
 exchange history is retained separately under AI access policy; see the research
 guide for administrator visibility. Ordinary AI operations redact sealed
 report-command credentials. Label floors include selected external results

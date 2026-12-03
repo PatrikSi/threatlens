@@ -23,8 +23,10 @@ usage accounting and operation receipts. Keep `api`, `worker-ai`,
 `worker-maintenance` and `beat` on the same application revision and environment.
 Follow the deployment's normal backup/migration procedure before recreating
 services; retain its existing Compose project, env file and override arguments.
-The schema migration is `0126_ai_research`; it refuses downgrade while research
-history or connector configuration remains. This includes retained research AI
+Apply migrations through `0127_research_deadlines`, including when upgrading a
+preview database already at `0126_ai_research`. Migration 0127 adds an index for
+active deadlines without rewriting history. Migration 0126 refuses downgrade while
+research history or connector configuration remains. This includes retained research AI
 task/usage history after its native sessions have been deleted. Use the normal
 verified backup/restore procedure when rolling back a deployment with such state.
 
@@ -106,8 +108,13 @@ application data keys with the deployment's recovery material.
 A queued run is durably accepted before broker publication. Check **System
 health** and the maintenance/AI worker status if it does not advance. The bounded
 AI workflow sweeper recovers publication without submitting a new logical run.
-A run that reaches its accepted deadline stops instead of acquiring a new time
-budget after queue recovery.
+For interrupted execution, maintenance can recover a delivery absent from a
+complete worker snapshot after 60 seconds, while its original deadline remains.
+Unavailable liveness evidence does not authorize replay. Maintenance settles
+expired queued/running runs and missing deadlines without waiting for an AI
+consumer, releasing active-run limits. Recovery never grants a new time budget.
+An active transaction saving a paid result retains its locks; maintenance skips
+it so the known result can settle before any further operation is blocked.
 
 Completed planner outputs and their successful provider receipts commit together.
 Safe recovery reuses matching saved outputs; it does not issue another paid call
@@ -117,6 +124,13 @@ operation also blocks automatic replay. Inspect the error and existing
 [provider recovery instructions](ai-workflow-recovery.md) before deliberately
 starting another run. A new run can incur new charges; a browser refresh never
 authorizes that action.
+
+New research state and connector credentials require versioned ciphertext.
+Plain JSON, structural wrappers containing plaintext, malformed tokens and
+nonobject step payloads cannot authorize execution. Stopping corrupt work preserves
+its original unreadable payload for diagnosis; do not repair it by wrapping or
+reencrypting unverified imported content. Use the supported key recovery procedure
+for a missing deployment key, or start a fresh run after correcting configuration.
 
 Post-restore quarantine blocks active native research and completes AI dispatches.
 It disables outbound connections, removes their stored credentials and revokes

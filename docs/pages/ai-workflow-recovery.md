@@ -73,6 +73,16 @@ Reserved/ambiguous receipts without matching artifacts and interrupted external
 tool calls block automatic replay. Missing owner/run state terminalizes queued
 or stale work without issuing another provider request.
 
+Research has a separate bounded reconciliation pass of at most 50 runs. A running
+delivery absent from a complete worker snapshot becomes eligible after 60 seconds
+while its original deadline remains; unavailable snapshots never authorize this
+replay. Expired queued/running runs and missing deadlines settle without an AI
+consumer. The active-deadline index is added by `0127_research_deadlines`.
+Maintenance acquires task/native rows with skip-locked ownership, so an active
+provider transaction can save its known response before expiry stops further I/O.
+Saved completions must be encrypted objects; malformed or plaintext checkpoints
+block execution and remain unchanged during terminal bookkeeping.
+
 Fresh Celery workers validate/install canonical API route governance at
 `worker_init`, before prefork or solo task consumption. A failed validation aborts
 startup. This closes the enforced-mode gap that in-process API tests could mask.

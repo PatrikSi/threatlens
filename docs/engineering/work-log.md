@@ -551,3 +551,22 @@ separate security reviewer independently approved final source/test hashes and
 provider receipt lock ownership. Root reviewed the integration and migration.
 The full backend branch-coverage gate is running on these frozen bytes in the
 updated dependency environment; packaged application checks remain next.
+
+### R06 — Current upgrade and operating instructions
+
+Updated `docs/pages/research.md`, `docs/pages/ai-workflow-recovery.md`,
+`docs/reference/data-models.md` and `docs/releases/2.2.0.md` for migration head
+`0127_research_deadlines`, original-budget maintenance, strict encrypted checkpoints
+and retained unreadable bytes. Existing preview databases at 0126 must also upgrade.
+Updated `docs/reference/release-process.md`: the actual backend Dockerfile upgrades
+all installed Debian packages and enforces PAM/Zstandard/zlib/PCRE2/Perl minimums;
+its previous narrow-upgrade description was obsolete. Root cross-checked these
+statements against the final source and Dockerfile; `git diff --check` passes.
+No additional automated tests are warranted for these prose corrections.
+
+The frozen full backend gate and expanded browser matrix continue. Operations
+unit checks passed **160 tests with one explicit opt-in source-loss test skipped**;
+that skip is not a real reconstruction pass. The fresh browser run found an
+accessibility-scan timeout under measured container memory reclamation; its trace
+and full-engine rerun will determine disposition before readiness. Checked-in
+test-fixture network/resource defaults are also being reviewed separately.
