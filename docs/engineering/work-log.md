@@ -498,3 +498,32 @@ retains current active-label and missing-provenance filtering. The UI already
 accepts string feature keys and formats the label correctly; no UI change is
 required. The root independently reviewed the exact source/tests. Final combined
 source qualification remains pending while R01/R03/R04 are being completed.
+
+### R03/R04 — Mandatory encrypted research state
+
+The positive encryption predicate now requires the versioned ciphertext marker;
+legacy wrapper decoding remains separately supported for existing generic stores.
+New connector credentials reject raw/faux wrappers before use. Native/report seals
+and inventory share the accurate positive predicate; cryptographic decryption still
+rejects malformed or wrong-key tokens. Admission regressions: **33 passed**, with
+seven failures reproduced before correction. These tests explicitly distinguish
+format admission from current-grant authorization; grant sentinels are not reported
+as live authorization proofs. The root independently reviewed all three initial
+source/test files and legacy behavior preservation.
+
+Every executable research step read now uses a shared strict encrypted-object
+reader, including reservation, replay/load/store, native execution, fingerprint
+inspection and external-I/O recovery. Nonretryable domain errors block new I/O;
+terminal bookkeeping updates status metadata while preserving unreadable original
+bytes instead of promoting plaintext into trusted state. Existing paid-result,
+cancel and deadline settlement behavior is retained. Before: **22 failures and
+two passing controls**. Final affected step/runtime/recovery suite: **69 passed,
+zero skips/failures/errors**, with malformed-token and nonobject ciphertext cases.
+The separate security reviewer independently checked final source/tests and
+inspected actual passing evidence. No UI source change remains from the rejected
+report-permission hypothesis.
+
+These are coherent tested security increments; the fresh combined backend gate
+is now running in the exact updated dependency environment, alongside expanded
+three-engine UI interaction validation. No readiness conclusion is made before
+those gates and the final packaged application checks complete.

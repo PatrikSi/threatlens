@@ -54,7 +54,7 @@ def encrypt_json(value: Any) -> dict[str, str]:
 
 
 def decrypt_json(value: Any) -> Any:
-    if not _is_encrypted_json(value):
+    if not _is_encrypted_json_wrapper(value):
         return value
     decrypted = decrypt_text(value[_ENCRYPTED_JSON_KEY])
     if decrypted is None:  # pragma: no cover - defensive only
@@ -63,7 +63,10 @@ def decrypt_json(value: Any) -> Any:
 
 
 def is_encrypted_json(value: Any) -> bool:
-    return _is_encrypted_json(value)
+    """Recognize versioned ciphertext rather than a legacy wrapper alone."""
+    return _is_encrypted_json_wrapper(value) and is_encrypted_text(
+        value[_ENCRYPTED_JSON_KEY]
+    )
 
 
 def is_encrypted_text(value: str | None) -> bool:
@@ -77,7 +80,7 @@ def encrypt_text_if_legacy(value: str | None) -> tuple[str | None, bool]:
 
 
 def encrypt_json_if_legacy(value: Any) -> tuple[Any, bool]:
-    if value is None or _is_encrypted_json(value):
+    if value is None or _is_encrypted_json_wrapper(value):
         return value, False
     return encrypt_json(value), True
 
@@ -166,7 +169,8 @@ def stored_keyed_digest_key_id(value: str) -> str | None:
     return key_id
 
 
-def _is_encrypted_json(value: Any) -> bool:
+def _is_encrypted_json_wrapper(value: Any) -> bool:
+    """Keep legacy decoding separate from mandatory ciphertext admission."""
     return (
         isinstance(value, dict)
         and set(value.keys()) == {_ENCRYPTED_JSON_KEY}

@@ -24,12 +24,12 @@ from app.services.ai_request_identity import ai_request_fingerprint
 from app.services.data_access_runtime import lock_data_policy_revision_for_derivation
 from app.services.report_prompt_budget import estimate_message_tokens
 from app.services.research_access import current_run_context, payload_for_run, save_payload, utcnow
-from app.services.research_provider import bound_research_run, settle_research_steps
+from app.services.research_provider import bound_research_run, research_step_payload, settle_research_steps
 from app.services.research_tools import (
     assert_current_source_revisions, execute_research_tool,
     research_tool_catalog, retain_tool_evidence, validate_research_answer,
 )
-from app.services.secret_storage import decrypt_json, encrypt_json
+from app.services.secret_storage import encrypt_json
 
 
 class ResearchRunStopped(RuntimeError):
@@ -89,7 +89,7 @@ def generate_research_run(db, *, task_run_id):
         step = db.scalar(select(ResearchStep).where(
             ResearchStep.run_id == run.id, ResearchStep.position == position,
         ).with_for_update().execution_options(populate_existing=True))
-        saved = decrypt_json(step.payload_encrypted) if step else None
+        saved = research_step_payload(step) if step else None
         if step is not None and step.status == "complete":
             if saved.get("plan", {}).get("action") == "answer":
                 settle_research_run(db, task_run_id=task_run_id, status="ready")
@@ -110,7 +110,7 @@ def generate_research_run(db, *, task_run_id):
             ))
             if previous is None:
                 raise ResearchRunStopped("research_checkpoint_invalid", "A previous research step is unavailable.")
-            previous_payload = decrypt_json(previous.payload_encrypted)
+            previous_payload = research_step_payload(previous)
             previous_result = {
                 "tool": previous.tool, "arguments": previous_payload["plan"]["arguments"],
                 "result": previous_payload["result"],
@@ -160,7 +160,7 @@ def generate_research_run(db, *, task_run_id):
         step = db.scalar(select(ResearchStep).where(
             ResearchStep.run_id == run.id, ResearchStep.position == position,
         ).with_for_update().execution_options(populate_existing=True))
-        saved = decrypt_json(step.payload_encrypted)
+        saved = research_step_payload(step)
         if plan.action == "answer":
             validate_research_answer(payload, plan.answer_markdown)
             payload["answer_markdown"] = plan.answer_markdown

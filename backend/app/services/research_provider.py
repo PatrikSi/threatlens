@@ -20,16 +20,27 @@ from app.services.ai_provider_selection import lock_selected_provider
 from app.services.data_access_envelopes import DATA_ACCESS_RESOURCE_AI_TASK_RUN
 from app.services.data_access_policy import DataPolicyError
 from app.services.export_job_access import ExportJobAccessDenied
-from app.services.research_access import current_run_context, payload_for_run
+from app.services.research_access import current_run_context, decrypt_research_state, payload_for_run
 from app.services.research_connectors import ResearchConnectorError, capture_research_tool_grants
 from app.services.research_tools import INTERNAL_TOOLS, ResearchToolError, assert_current_source_revisions
-from app.services.secret_storage import decrypt_json, encrypt_json
+from app.services.secret_storage import encrypt_json
 
 COMPLETION_FIELDS = (
     "payload", "provider", "model", "latency_ms", "prompt_tokens",
     "completion_tokens", "total_tokens", "attempt_count", "prompt_char_count", "response_char_count",
 )
 _SCOPE = re.compile(r"research:([1-9][0-9]*)\Z")
+
+
+def research_step_payload(step: ResearchStep) -> dict:
+    """Require authenticated encrypted state before interpreting a checkpoint."""
+    try:
+        saved = decrypt_research_state(step.payload_encrypted)
+        if not isinstance(saved, dict):
+            raise ValueError("Invalid research step state")
+        return saved
+    except (HTTPException, ValueError, TypeError) as exc:
+        raise _blocked("Saved research checkpoint is unavailable; automatic replay was blocked.") from exc
 
 
 def bound_research_run(db, *, task_run_id: uuid.UUID) -> tuple[AITaskRun, ResearchRun]:
@@ -85,7 +96,7 @@ def _authorize_research_provider_io(
     ).with_for_update().execution_options(populate_existing=True))
     if step is None or not 1 <= step.position <= budget.max_steps:
         raise _blocked("Research provider I/O requires an accepted planner step.")
-    saved = decrypt_json(step.payload_encrypted)
+    saved = research_step_payload(step)
     reservation = saved.get("token_reservation")
     if (
         type(reservation) is not int or reservation < 1
@@ -136,7 +147,7 @@ def load_research_stage_completion(
         return None
     if step.request_digest != request_fingerprint:
         raise _blocked("Research planner inputs changed after this step was accepted.")
-    saved = decrypt_json(step.payload_encrypted)
+    saved = research_step_payload(step)
     completion = saved.get("completion")
     if completion is None:
         return None
@@ -188,7 +199,7 @@ def store_research_stage_completion(
     if step is None or step.request_digest != request_fingerprint:
         raise _blocked("Research planner artifact does not match the accepted step.")
     values = {field: getattr(completion, field) for field in COMPLETION_FIELDS}
-    saved = decrypt_json(step.payload_encrypted)
+    saved = research_step_payload(step)
     if saved.get("completion") is not None:
         if saved["completion"] != values:
             raise _blocked("A different research completion is already stored.")
@@ -215,7 +226,7 @@ def store_research_stage_completion(
 def research_checkpointed_fingerprints(db, run: ResearchRun) -> set[str]:
     fingerprints = set()
     for step in db.scalars(select(ResearchStep).where(ResearchStep.run_id == run.id)):
-        saved = decrypt_json(step.payload_encrypted)
+        saved = research_step_payload(step)
         if saved.get("completion") is not None:
             load_research_stage_completion(
                 db, task_run_id=run.ai_task_run_id,
@@ -231,11 +242,12 @@ def settle_research_steps(db, *, run_id, status, code, message):
     ).with_for_update()):
         step.status, step.error_code = status, code
         try:
-            saved = decrypt_json(step.payload_encrypted)
+            saved = research_step_payload(step)
             saved["output_summary"] = message
             step.payload_encrypted = encrypt_json(saved)
         except (ValueError, TypeError):
-            # Terminal bookkeeping must survive an unreadable saved artifact.
+            # Terminal bookkeeping must survive an unreadable saved artifact
+            # without promoting legacy plaintext into trusted encrypted state.
             pass
         db.add(step)
 

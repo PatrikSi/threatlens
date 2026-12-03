@@ -27,7 +27,7 @@ from app.services.export_job_access import load_export_sources
 from app.services.research_access import digest
 from app.services.research_mcp_client import research_mcp_connection
 from app.services.research_mcp_schema import check_schema, validate_arguments
-from app.services.secret_storage import decrypt_json, encrypt_json
+from app.services.secret_storage import decrypt_json, encrypt_json, is_encrypted_json
 
 
 class ResearchConnectorError(ApiHTTPException):
@@ -89,6 +89,8 @@ def _credential(connector):
     if connector.credential_encrypted is None:
         return None
     try:
+        if not is_encrypted_json(connector.credential_encrypted):
+            raise ValueError("credential encryption")
         value = decrypt_json(connector.credential_encrypted)
         if (
             not isinstance(value, dict)

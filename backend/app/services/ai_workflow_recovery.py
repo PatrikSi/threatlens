@@ -110,9 +110,8 @@ def recover_stale_workflow(db, run: AITaskRun) -> str | None:
     checkpointed = (checkpointed_receipt_fingerprints(resource, run_id=run.id)
                     if run.task_type == "item_enrichment" else None)
     if run.task_type == "research":
-        from app.services.research_provider import bound_research_run, research_checkpointed_fingerprints
+        from app.services.research_provider import bound_research_run, research_checkpointed_fingerprints, research_step_payload
         from app.models.research import ResearchStep
-        from app.services.secret_storage import decrypt_json
         from app.services.ai_provider_client import AIIntegrationError
         try:
             _, research = bound_research_run(db, task_run_id=run.id)
@@ -127,7 +126,7 @@ def recover_stale_workflow(db, run: AITaskRun) -> str | None:
             external_inflight = any(
                 step.tool.startswith("external:")
                 and step.status != "complete"
-                and decrypt_json(step.payload_encrypted).get("tool_started")
+                and research_step_payload(step).get("tool_started")
                 for step in db.scalars(select(ResearchStep).where(ResearchStep.run_id == research.id))
             )
         except (ValueError, TypeError, KeyError, AIIntegrationError):
