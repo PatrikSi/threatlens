@@ -102,9 +102,13 @@
     }
   },
   "final_outcome_independent_review": {
+    "final_outcome": "Separate reviewer verified all seven raw hashes, three recomputed comparisons, source/runtime bindings, owned cleanup, privacy/reference checks and 271 profiler samples. Ten-thousand comparison conclusive; 100k/30s inconclusive; 100k/60s candidate passed while baseline had two HTTP503 failures.",
     "initial_outcome_checks": "Separate reviewer verified all seven raw SHA256 hashes, harness maps, counts/errors/phase summaries, absence of owned process/container resources, 15 file hashes from Git commit 7221c501 and three recomputed comparisons. Profiler/privacy/reference checks remained in progress at handoff.",
+    "reviewed_report_sha256": "a14b815943250ac992db8950c852e85f497c7362437b25e8318a16625c23ca36",
+    "reviewed_revision": "8afa088e8ec1421bba68b40a07dbcabd069ac5ca",
+    "reviewed_summary_sha256": "034bd1e50854b33c09c81305dee6a5e1b8a0ef8ca158b5f6a0b17e099f6531a5",
     "source_and_memory_reviews": "passed",
-    "status": "pending"
+    "status": "passed"
   },
   "generated_at": "2026-12-20T22:01:21.930400+00:00",
   "harness_commit": "b62d4179d51e9fee0c8d46ad3b99a5e2faabba4b",

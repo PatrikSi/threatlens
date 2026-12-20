@@ -1,5 +1,9 @@
 # Maintenance, security and performance assessment — 2026-12-20
 
+Implementation progress and current qualification are tracked in the
+[implementation ledger](2026-12-20-maintenance-implementation.md). This document
+preserves the original assessment and proposed acceptance criteria.
+
 ## Decision summary
 
 Plan the next push around four workstreams: dependency hygiene, security

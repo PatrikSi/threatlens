@@ -235,7 +235,7 @@ ThreatLens works without AI.
 
 ## Useful Commands
 
-For the 2.2.0 source candidate, read the [release notes and upgrade steps](docs/releases/2.2.0.md).
+For the 2.3.0 source candidate, read the [release notes and upgrade steps](docs/releases/2.3.0.md).
 Published images remain at their existing version until the release is qualified and published.
 
 For the 2.0 upgrade, read the [release notes and compatibility changes](docs/releases/2.0.0.md)

@@ -124,6 +124,36 @@ being required to pass the newer layout regression. The original captured
 baseline and reviewed post-processing output remain separately hash-bound;
 post-version candidate assets require their own comparison.
 
+## Final 2.3.0 image evidence
+
+The final native web image from `7c85d552` has index SHA256
+`417754538f73ffb852f2a5d4880757178f4d266a80d5669670a1f3961633fe89`.
+It differs from the host build's `270fe4b5…` index. Keep these subjects separate:
+the Docker build sets version build arguments explicitly. The exported actual
+image assets received their own 80-navigation pass under the original frozen
+baseline harness/browser/cgroup limits. The
+[baked comparison](../reviews/evidence/2026-12-20-maintenance-assessment/frontend-loading-baked-2.3.0-comparison.json)
+records 61.35–64.08% lower cold transfer and 93.78–99.65% lower warm transfer.
+Six automation-readiness median flags remain; there are no native LCP, CLS or
+long-task review flags in that run. Five observations per group do not establish
+stable latency tails.
+
+A separate common-harness diagnostic measured the exact same readiness elements
+with browser DOM/CSS visibility inspection and animation-frame callbacks, while
+retaining the original expectation wait. All 450 navigations verified identical
+native/Playwright target elements. A clean repeat replaced the potentially
+CPU-contaminated report/research baseline groups. Across eight clean
+baseline-to-baked groups, target-visible median deltas were −0.402 to +8.785ms;
+the roughly 450ms automation increase was not reproduced as target-visible delay.
+Same-browser timestamps directly show hundreds of milliseconds of assertion wait
+after the matching target is visible, including in the unchanged baseline.
+This supports a polling-sensitive interpretation, without erasing any original
+flag or claiming universal loading improvement. Visibility inspection adds
+overhead and does not prove actual presentation, hit testing, full interaction
+readiness or field/SLA behavior. See the
+[method and preserved limitations](../reviews/evidence/2026-12-20-maintenance-assessment/frontend-native-readiness-method.md)
+and [summary](../reviews/evidence/2026-12-20-maintenance-assessment/frontend-native-readiness-summary.json).
+
 ## Actual nginx transport checks
 
 Public fingerprinted assets enable gzip at level 5 with a 1,024-byte threshold,

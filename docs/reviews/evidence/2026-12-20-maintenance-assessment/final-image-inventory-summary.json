@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "platform": "linux/amd64",
+  "components": [
+    {
+      "component": "backend",
+      "image": "threatlens-backend:maintenance-7c85d552",
+      "platform": "linux/amd64",
+      "passed": true,
+      "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+      "blocking_findings": 0,
+      "counts": {
+        "HIGH": 51,
+        "LOW": 68,
+        "MEDIUM": 72,
+        "UNKNOWN": 11
+      }
+    },
+    {
+      "component": "web",
+      "image": "threatlens-web:maintenance-7c85d552",
+      "platform": "linux/amd64",
+      "passed": true,
+      "image_id": "sha256:81b53f4ae8087f05a5962c1917c2c54677629c291d91dc02533856dc59dbba76",
+      "blocking_findings": 0,
+      "counts": {}
+    },
+    {
+      "component": "postgres",
+      "image": "threatlens-postgres:maintenance-7c85d552",
+      "platform": "linux/amd64",
+      "passed": true,
+      "image_id": "sha256:f573caf79fafc8f3f4fa943fee435e5dfdb5f1ccfadaac5dd485a31b0724b008",
+      "blocking_findings": 0,
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 73,
+        "LOW": 151,
+        "MEDIUM": 167,
+        "UNKNOWN": 14
+      }
+    },
+    {
+      "component": "redis",
+      "image": "threatlens-redis:maintenance-7c85d552",
+      "platform": "linux/amd64",
+      "passed": true,
+      "image_id": "sha256:7063e8b9442ce5c73d94e4c1e93389def676aca0cbc8759ece92272ef4a1ecd8",
+      "blocking_findings": 0,
+      "counts": {}
+    }
+  ],
+  "scope": "Actual local first-party images; not registry publication or another architecture."
+}

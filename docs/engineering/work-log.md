@@ -1363,3 +1363,55 @@ build contexts remain identical to7c85d552; only release controls changed.
 Next: commit the final source/evidence ledger, run final sanitized secret checks,
 and retain the unresolved hosted/ARM64 and actual distribution-review gates.
 No external publication, registry mutation, deployment or history rewrite occurred.
+
+
+## 2026-12-20 — Close the maintenance implementation at 2.3.0
+
+The single current ledger is docs/reviews/2026-12-20-maintenance-implementation.md;
+release/upgrade instructions are in docs/releases/2.3.0.md. It supersedes earlier
+pending checkpoints without changing historical raw outcomes. All four maintenance
+workstreams have concrete code/operator changes and independent final reviews.
+Image source is 7c85d552; release controls are 886a02c3, followed by reviewed lint
+enforcement ec26a293 and precise scanner correction 74f5dea5. Their actual committed
+blobs match the approved hashes. App/image build contexts have not changed.
+
+The full backend run passed 5,321 with five explicit skips, overall 87.23% and
+reporting 87.54% coverage; all critical floors pass. Three collection manifests
+prove the complete 5,325-ID nonoverlapping union. One skipped module is outside
+selected IDs. Frontend qualification passed 1,824 Vitest cases and 228 unique
+browser engine/cases, plus 12 affected research-layout reruns. Final exact-image
+qualification passed all four builds/material inventories, the 11-role stack and
+32 authenticated proxy cases, five baked research scenarios with 837 matching
+runtime files, four synthetic model calls and zero paid calls. Eight owned
+infrastructure transitions retain exact old/new payloads through restart/rollback
+and real PostgreSQL dump/restore. All owned cleanup inventories are empty.
+
+Final operations: 310 selected, 309 passed, one explicit host-loss qualification skip
+in 4.447s; the security subset has 103 cases. Configured Ruff/complexity 25, mypy's
+two declared files, actionlint, source-size, shell syntax and ShellCheck 0.9.0 pass.
+The final four-image scan has zero fixable HIGH/CRITICAL blockers; backend 202 and
+PostgreSQL 406 vendor-unfixed matches remain visible, including libxml2 CRITICAL.
+Web/Redis scans have zero matches. Package audits and exact runtime/legal material
+checks pass. No vulnerability exceptions or broad secret exclusions were added.
+
+The six baked-browser readiness flags are preserved. 450 native diagnostic
+navigations reproduce polling sensitivity, without a corresponding 450ms content
+delay or a field/SLA claim. Actual image assets have their own 80-navigation
+comparison and 61–64% cold / 94–99% warm transfer reduction. Historical retained
+capacity outcomes remain scoped to 2.2 / PostgreSQL 16.14: 10k comparison conclusive,
+100k/30s inconclusive, 100k/60s candidate passes while baseline fails with two HTTP 503s.
+
+Final code-history/delta scans at 74f5dea5 and a reviewed-document snapshot have
+zero findings. The real scanner detects/sanitizes four inactive same-path canaries.
+Three historical tuple-assignment false positives have independently reviewed
+exact path+line exceptions; their original bytes/history remain unchanged.
+
+Remaining before publication: actual Redis/source-delivery owner disposition,
+hosted full CI and actual ARM64 execution, registry attestations/promotion and a
+fresh before-promotion scan. The pending distribution record blocks every platform
+push; engineering tests do not select commercial terms or give legal clearance.
+Native ARM hardware, real vendor services, production sizing and field vitals are
+outside these fixtures. No push, tag, deployment, history rewrite, global host
+change or retained user-data repair occurred. User uv.lock/backups and deployment
+remain untouched. Next executable step is the release-owner distribution record,
+followed by separately authorized hosted release qualification.

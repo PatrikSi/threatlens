@@ -1233,5 +1233,37 @@
     "authority_review_sha256": "189ee1eeae930d6cebba4070907d9946a123a435d294775e627ffd6fe7af243b",
     "browser_review_sha256": "84e19c48ffc6f78c937e8b8de22ca479d87655975346ffa7566d3eb57a92ef2b",
     "qualification": "Actual fixed-viewport production-bundle synthetic regression, not field CLS; prior paired measurements remain historical and post-version assets must be remeasured."
+  },
+  "host_2_3_loading": {
+    "comparison": "frontend-loading-2.3.0-comparison.json",
+    "comparison_sha256": "bf3ba37e6b72f10e909251b175a00d700361d9933bf39f7d0399ca0275cb4cec",
+    "baseline_raw_sha256": "b15f09a4ce0cb4cfa677233a6dfcd9bbc96ebf29633ed127d47b0c68d39e8314",
+    "candidate_raw_sha256": "0607c85c37c4c6faca20ed3a8f2eb6044acb856c7158ac414bfbdad97bc19441",
+    "asset_index_sha256": "270fe4b5852dff4094fcdd6d2cf52cd79e4d0f5726e1f11d8d7c54869eccc72c",
+    "independent_review": "passed factual recomputation; mixed timing, no universal loading-time pass",
+    "readiness_flags": 5,
+    "production_qualified": false,
+    "qualification": "Host-built assets are a separate subject from the final image. Five original median flags are retained; the completed450-navigation diagnostic supports polling sensitivity without a general loading-time/SLA claim."
+  },
+  "baked_2_3_loading": {
+    "comparison": "frontend-loading-baked-2.3.0-comparison.json",
+    "comparison_sha256": "782c98b12cbe9565aacc45336b0d8d9f39c965a1f61080d600b8cf7138e327cf",
+    "raw_sha256": "ac0a155c1429300b2c5450f3ce7a12c273541961861ce8f92e0d14860e787bb0",
+    "asset_index_sha256": "417754538f73ffb852f2a5d4880757178f4d266a80d5669670a1f3961633fe89",
+    "candidate_navigations": 80,
+    "readiness_flags_preserved": 6,
+    "independent_review": "Exact recomputation and same-browser/toolchain/resource/asset binding approved.",
+    "production_qualified": false
+  },
+  "native_readiness_diagnostic": {
+    "summary": "frontend-native-readiness-summary.json",
+    "summary_sha256": "e9b5425f1f1493c1846c5b6aa7bd31f2e6b738bdd2a71a90c7d8cd723b5ace78",
+    "navigations": 450,
+    "clean_baseline_to_baked_median_delta_ms": [
+      -0.402,
+      8.785
+    ],
+    "geometry": "All 450 stable target rectangles have positive width and height; the first-frame predicate limitation is retained.",
+    "qualification": "Matching450ms target-visible delay was not reproduced; original automation flags remain. DOM/CSS visibility proxy, not actual paint/interaction/field/SLA qualification."
   }
 }

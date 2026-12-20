@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "observations": 450,
+  "recorded_width_and_height_both_positive": 450,
+  "minimum_recorded_width_px": 113,
+  "minimum_recorded_height_px": 28,
+  "first_to_second_visible_frame_ms": {
+    "minimum": 1.3,
+    "p50": 14.2,
+    "p95": 16.8,
+    "maximum": 17.1
+  },
+  "scope": "The helper predicate used positive width OR height, but every recorded matched target had both positive at the stable checkpoint. Rectangles were captured at the second visible callback; first-callback dimensions were not independently stored. First/two-frame timestamps are frame-resolution DOM/CSS proxies, not actual display presentation."
+}

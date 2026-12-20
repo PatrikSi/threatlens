@@ -779,3 +779,11 @@ report-command credentials. Label floors include selected external results
 before planning. Post-restore quarantine stops native runs/steps, disables
 connections, removes their credentials and revokes approvals. See
 [Research](../pages/research.md) and [ADR 0009](../architecture/0009-ai-research-and-mcp-commands.md).
+
+Migration `0128_item_navigation` adds
+`ix_items_published_navigation (published_at DESC NULLS LAST, first_seen_at DESC, id DESC)`
+for deterministic publication keyset reads. It changes no retained rows or public
+legacy page fields. Apply it with stopped writers and index-build disk/I/O
+headroom; downgrade removes only this index. The additive article-library cursor
+and bounded statistics response contracts are described in
+[article navigation](../pages/item-navigation.md) and the generated API reference.

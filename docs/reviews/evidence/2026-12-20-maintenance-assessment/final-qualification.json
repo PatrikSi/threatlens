@@ -1,0 +1,545 @@
+{
+  "schema_version": 1,
+  "app_version": "2.3.0",
+  "image_source_revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed",
+  "platform": "linux/amd64",
+  "production_qualified": false,
+  "publication_performed": false,
+  "images": {
+    "backend": {
+      "tag": "threatlens-backend:maintenance-7c85d552",
+      "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+      "version": "2.3.0",
+      "revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed"
+    },
+    "web": {
+      "tag": "threatlens-web:maintenance-7c85d552",
+      "image_id": "sha256:81b53f4ae8087f05a5962c1917c2c54677629c291d91dc02533856dc59dbba76",
+      "version": "2.3.0",
+      "revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed"
+    },
+    "postgres": {
+      "tag": "threatlens-postgres:maintenance-7c85d552",
+      "image_id": "sha256:f573caf79fafc8f3f4fa943fee435e5dfdb5f1ccfadaac5dd485a31b0724b008",
+      "version": "2.3.0",
+      "revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed"
+    },
+    "redis": {
+      "tag": "threatlens-redis:maintenance-7c85d552",
+      "image_id": "sha256:7063e8b9442ce5c73d94e4c1e93389def676aca0cbc8759ece92272ef4a1ecd8",
+      "version": "2.3.0",
+      "revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed"
+    }
+  },
+  "source_archive_sha256": "c53502273fdf465f53d9e207c7ae0603d39169952b1e9022caea4f0544235c76",
+  "backend_full_suite": {
+    "passed": 5321,
+    "skipped": 5,
+    "duration_seconds": 2301.31,
+    "overall_coverage_percent": 87.23,
+    "reporting_coverage_percent": 87.54,
+    "critical_floors": "passed",
+    "python": "3.12.3",
+    "postgres": "16.16",
+    "redis": "7.4.12",
+    "qualification": "Host interpreter plus exact current pins; separate final image smoke uses Python3.12.16"
+  },
+  "materials": {
+    "app_reference_inventories_match": true,
+    "postgres_verified_files": 196,
+    "redis_verified_files": 47,
+    "owned_export_cleanup": "passed",
+    "initial_export_failure_preserved": true,
+    "legal_clearance": false
+  },
+  "infrastructure_transitions": {
+    "checks": 8,
+    "status": "passed",
+    "cleanup": "passed",
+    "exact_server_versions": true,
+    "exact_retained_and_maintained_payloads": true,
+    "postgres_dump_restore": true,
+    "redis_same_connection_write_fence": true,
+    "power_loss_qualified": false
+  },
+  "browser": {
+    "unique_engine_case_passes": 228,
+    "affected_research_reruns": 12,
+    "vitest_passes": 1824,
+    "fixture_engines": 3,
+    "host_python": "3.12.3",
+    "readiness_flags": 5,
+    "transfer_comparison": "frontend-loading-2.3.0-comparison.json",
+    "qualification": "Complete browser qualification precedes metadata-only bump; affected research/layout retested after product fix. Final2.3 asset comparison80 navigations.",
+    "baked_asset_index_sha256": "417754538f73ffb852f2a5d4880757178f4d266a80d5669670a1f3961633fe89",
+    "baked_transfer_comparison": "frontend-loading-baked-2.3.0-comparison.json",
+    "baked_readiness_flags": 6,
+    "native_diagnostic_navigations": 450,
+    "native_diagnostic_summary": "frontend-native-readiness-summary.json",
+    "native_diagnostic": "Exact locator identity on450 observations; eight clean baseline-to-baked target-visible median deltas between\u22120.402 and+8.785ms; original flags retained, no universal loading/SLA claim.",
+    "host_asset_bytes_match_baked": false,
+    "baked_comparison_independent_review": "Passed exact recomputation and source/index/caps binding; six raw flags retained and covered by native visibility diagnostic."
+  },
+  "pending": [
+    "hosted full CI and actual ARM64 execution",
+    "registry attestations and promotion",
+    "release-owner Redis/source-delivery disposition"
+  ],
+  "image_inventory": {
+    "schema_version": 1,
+    "passed": true,
+    "platform": "linux/amd64",
+    "components": [
+      {
+        "component": "backend",
+        "image": "threatlens-backend:maintenance-7c85d552",
+        "platform": "linux/amd64",
+        "passed": true,
+        "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+        "blocking_findings": 0,
+        "counts": {
+          "HIGH": 51,
+          "LOW": 68,
+          "MEDIUM": 72,
+          "UNKNOWN": 11
+        }
+      },
+      {
+        "component": "web",
+        "image": "threatlens-web:maintenance-7c85d552",
+        "platform": "linux/amd64",
+        "passed": true,
+        "image_id": "sha256:81b53f4ae8087f05a5962c1917c2c54677629c291d91dc02533856dc59dbba76",
+        "blocking_findings": 0,
+        "counts": {}
+      },
+      {
+        "component": "postgres",
+        "image": "threatlens-postgres:maintenance-7c85d552",
+        "platform": "linux/amd64",
+        "passed": true,
+        "image_id": "sha256:f573caf79fafc8f3f4fa943fee435e5dfdb5f1ccfadaac5dd485a31b0724b008",
+        "blocking_findings": 0,
+        "counts": {
+          "CRITICAL": 1,
+          "HIGH": 73,
+          "LOW": 151,
+          "MEDIUM": 167,
+          "UNKNOWN": 14
+        }
+      },
+      {
+        "component": "redis",
+        "image": "threatlens-redis:maintenance-7c85d552",
+        "platform": "linux/amd64",
+        "passed": true,
+        "image_id": "sha256:7063e8b9442ce5c73d94e4c1e93389def676aca0cbc8759ece92272ef4a1ecd8",
+        "blocking_findings": 0,
+        "counts": {}
+      }
+    ],
+    "scope": "Actual local first-party images; not registry publication or another architecture."
+  },
+  "native_stack": {
+    "source_revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed",
+    "version": "2.3.0",
+    "status": "passed",
+    "steps": [
+      {
+        "step": "bootstrap",
+        "exit_code": 0,
+        "seconds": 0.114
+      },
+      {
+        "step": "compose-config",
+        "exit_code": 0,
+        "seconds": 0.114
+      },
+      {
+        "step": "compose-up",
+        "exit_code": 0,
+        "seconds": 121.676
+      },
+      {
+        "step": "migration-head",
+        "exit_code": 0,
+        "seconds": 5.328
+      },
+      {
+        "step": "bootstrap-login",
+        "exit_code": 0,
+        "seconds": 0.916
+      },
+      {
+        "step": "authenticated-proxy",
+        "exit_code": 0,
+        "seconds": 5.279
+      },
+      {
+        "step": "asset-transport",
+        "exit_code": 0,
+        "seconds": 0.064
+      },
+      {
+        "step": "editorial-upload",
+        "exit_code": 0,
+        "seconds": 0.114
+      },
+      {
+        "step": "log-privacy",
+        "exit_code": 0,
+        "seconds": 2.119
+      },
+      {
+        "step": "runtime-boundaries",
+        "exit_code": 0,
+        "seconds": 0.465
+      },
+      {
+        "step": "db-runtime-boundaries",
+        "exit_code": 0,
+        "seconds": 0.114
+      },
+      {
+        "step": "redis-runtime-boundaries",
+        "exit_code": 0,
+        "seconds": 0.115
+      },
+      {
+        "step": "cleanup",
+        "exit_code": 0,
+        "seconds": 11.744
+      }
+    ],
+    "images": {
+      "backend": {
+        "tag": "threatlens-backend:maintenance-7c85d552",
+        "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+        "version": "2.3.0",
+        "revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed"
+      },
+      "web": {
+        "tag": "threatlens-web:maintenance-7c85d552",
+        "image_id": "sha256:81b53f4ae8087f05a5962c1917c2c54677629c291d91dc02533856dc59dbba76",
+        "version": "2.3.0",
+        "revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed"
+      },
+      "postgres": {
+        "tag": "threatlens-postgres:maintenance-7c85d552",
+        "image_id": "sha256:f573caf79fafc8f3f4fa943fee435e5dfdb5f1ccfadaac5dd485a31b0724b008",
+        "version": "2.3.0",
+        "revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed"
+      },
+      "redis": {
+        "tag": "threatlens-redis:maintenance-7c85d552",
+        "image_id": "sha256:7063e8b9442ce5c73d94e4c1e93389def676aca0cbc8759ece92272ef4a1ecd8",
+        "version": "2.3.0",
+        "revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed"
+      }
+    },
+    "containers": [
+      {
+        "service": "api",
+        "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+        "memory": 536870912,
+        "nano_cpus": 250000000,
+        "read_only": true,
+        "state": "running"
+      },
+      {
+        "service": "beat",
+        "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+        "memory": 268435456,
+        "nano_cpus": 125000000,
+        "read_only": true,
+        "state": "running"
+      },
+      {
+        "service": "db",
+        "image_id": "sha256:f573caf79fafc8f3f4fa943fee435e5dfdb5f1ccfadaac5dd485a31b0724b008",
+        "memory": 1073741824,
+        "nano_cpus": 500000000,
+        "read_only": true,
+        "state": "running"
+      },
+      {
+        "service": "migrate",
+        "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+        "memory": 536870912,
+        "nano_cpus": 250000000,
+        "read_only": true,
+        "state": "exited"
+      },
+      {
+        "service": "redis",
+        "image_id": "sha256:7063e8b9442ce5c73d94e4c1e93389def676aca0cbc8759ece92272ef4a1ecd8",
+        "memory": 134217728,
+        "nano_cpus": 125000000,
+        "read_only": true,
+        "state": "running"
+      },
+      {
+        "service": "web",
+        "image_id": "sha256:81b53f4ae8087f05a5962c1917c2c54677629c291d91dc02533856dc59dbba76",
+        "memory": 134217728,
+        "nano_cpus": 125000000,
+        "read_only": true,
+        "state": "running"
+      },
+      {
+        "service": "worker",
+        "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+        "memory": 805306368,
+        "nano_cpus": 250000000,
+        "read_only": true,
+        "state": "running"
+      },
+      {
+        "service": "worker-ai",
+        "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+        "memory": 536870912,
+        "nano_cpus": 250000000,
+        "read_only": true,
+        "state": "running"
+      },
+      {
+        "service": "worker-exports",
+        "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+        "memory": 805306368,
+        "nano_cpus": 250000000,
+        "read_only": true,
+        "state": "running"
+      },
+      {
+        "service": "worker-maintenance",
+        "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+        "memory": 402653184,
+        "nano_cpus": 125000000,
+        "read_only": true,
+        "state": "running"
+      },
+      {
+        "service": "worker-notifications",
+        "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+        "memory": 805306368,
+        "nano_cpus": 500000000,
+        "read_only": true,
+        "state": "running"
+      }
+    ],
+    "cleanup": {
+      "passed": true,
+      "remaining_containers": 0,
+      "remaining_volumes": 0,
+      "remaining_networks": 0
+    },
+    "openapi_version": "2.3.0",
+    "qualification": "Owned11-role fixture with explicit memory/CPU/concurrency overrides; not production sizing or nativeARM qualification."
+  },
+  "baked_research": {
+    "passed": true,
+    "scenarios": 5,
+    "runtime_source_files": 837,
+    "runtime_source_sha256": "af5baad7eb14dbef3e439ac6f474f837c08fdfd93f8db984e1a714117889d18e",
+    "synthetic_provider_calls": 4,
+    "paid_provider_calls": 0,
+    "owned_cleanup": "passed",
+    "cases": [
+      "source_tool_cited_answer",
+      "idempotent_acceptance",
+      "duplicate_delivery",
+      "inflight_cancel",
+      "source_withdrawal"
+    ]
+  },
+  "backend_partition_collection": {
+    "revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed",
+    "collected": 5325,
+    "partitions": {
+      "unit": 3550,
+      "services-a": 907,
+      "services-b": 868
+    },
+    "complete_nonoverlapping_union": true,
+    "executed_suite": "Complete ordinary5,321pass/five-skip run plus13 focused version/Compose contract checks; lane commands here are collection-only, not hosted execution.",
+    "manifest_sha256": {
+      "final-partition-unit.json": "f34d0e13736ee069386ce14648245db29935432d1851d10349b9716b62b92cd7",
+      "final-partition-services-a.json": "b74f12471117a3b7c061c52ef3c166c3b41aa0f87380234546627e758c72260b",
+      "final-partition-services-b.json": "a53dedb0cf8f73d2d88261a7a12b4a6913d3a8830b8eba5a797ef1d8a30b5a7b"
+    }
+  },
+  "registry_interoperability": {
+    "passed": true,
+    "scope": "Read-only public backend main resolution; no new publication/registry write.",
+    "app_version": "2.2.0",
+    "source_revision": "f7e1f5897e7ef3dc5f665bd191aedf7fdd647eda",
+    "evidence_sha256": "10aa1539cdb4c79485104e2d0b69161ab5d580ed1428e8173ec6454822bcf460"
+  },
+  "publication_disposition": {
+    "expected_pending_block_verified": true,
+    "actual_exit_code": 1,
+    "record": "config/releases/infrastructure-distribution.json",
+    "sources_lock_sha256": "b5ab213f3766ebe3ebcc5e720f36040303be8e6104d718c1a8f53b0fb2f6b3d8",
+    "publication_allowed": false,
+    "legal_clearance": false
+  },
+  "release_controls": {
+    "reviewed_commit": "886a02c3b9531144847c6e146399377a143b3a5c",
+    "reviewed_file_count": 28,
+    "approved_aggregate_sha256": "a0d8ed50e5fcea2d08924c92a3b5e46d7a63538835e2c1abdac8e5efff0a5ef0",
+    "independent_revision_binding": "All 28 Git blobs, changed paths and working-tree bytes matched the approved manifest.",
+    "security_tests": 100,
+    "promotion_tests": 23,
+    "inventory_full_report_replay": "All four reports match every field and input hash before/after phase extraction.",
+    "lint_enforcement_followup": {
+      "reviewed_commit": "ec26a29380efb2d026bdd6c6f3cd7d60d6a03483",
+      "workflow_sha256": "77c107d54269a6b35ed630987aaa3b3a407579badc7d96cc74c8c1c175351500",
+      "test_sha256": "cf20e44063140c00baca7681d097a2d237852ea462088a623ba60831fd412482",
+      "independent_review": "Approved source and committed blobs; eight cases and configuration-removal negative probe pass."
+    },
+    "final_security_operation_tests": 103,
+    "scanner_precision_revision": "74f5dea556f48e5ab8bf135432b6bc85351ae2d9"
+  },
+  "operations": {
+    "tests_run": 310,
+    "passed": 309,
+    "skipped": 1,
+    "skip": "Explicit host-loss qualification opt-in; not represented as a real-platform pass.",
+    "duration_seconds": 4.447
+  },
+  "static_checks": {
+    "project_configured_ruff": "passed",
+    "mypy": "passed two declared source files",
+    "actionlint": "passed",
+    "shell_syntax": "passed",
+    "shellcheck": "Passed using existing extracted ShellCheck 0.9.0.",
+    "source_size": "Passed for 1,065 production files; top-level release helpers separately satisfy project Ruff complexity25.",
+    "git_diff_check": "passed"
+  },
+  "secret_scanning": {
+    "reviewed_code_revision": "74f5dea556f48e5ab8bf135432b6bc85351ae2d9",
+    "history_findings": 0,
+    "changes_since_assessment_findings": 0,
+    "explicit_document_snapshot_findings": 0,
+    "pinned_scanner": "Gitleaks8.30.1",
+    "actual_canary_detections": 4,
+    "canary_output_sanitized": true,
+    "historical_false_positive_disposition": "Three exact retained observer tuple assignments contain identifiers only. Independently verified AST and unchanged historical bytes. Exception requires exact path AND full anchored identifier line; all defaults retained.",
+    "reviewed_files": [
+      {
+        "path": ".gitleaks.toml",
+        "sha256": "4cb0b3a1b2de23ed06388f4f2ff7c8f9c9aea4b1be7cd721469addff1f040492"
+      },
+      {
+        "path": "scripts/security/verify_secret_scanner.py",
+        "sha256": "1c709ee46c5f1d8db56c812302a45e1f5dfde70e9cfea85cc923aad253ea75d1"
+      },
+      {
+        "path": "tests/operations/test_security_scanner.py",
+        "sha256": "01ff041a1d1e165439a2eeb4e8f6d309fd60560c1a9b10d656e124ab15810fd1"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "path": "backend-full-patched-infrastructure/tests.log",
+      "sha256": "54e8f04a3cba5bb2e9aa7f278c6239df38d8dd94b006ab53204d538a45a7da0a"
+    },
+    {
+      "path": "backend-full-patched-infrastructure/coverage.json",
+      "sha256": "8c16896a4b2b00af84ce4d628beeeeb6f2a6c557cee30958f186143b239d0ab7"
+    },
+    {
+      "path": "infrastructure-transition-7c85d552/infrastructure-summary.json",
+      "sha256": "79e61c13771aa50dc2dbefe5990fc78d5b8f4f3147fd631b8737ca333497f4aa"
+    },
+    {
+      "path": "final-four-image-7c85d552/build-summary.json",
+      "sha256": "9bba3328a3fe6c6cab68e1f7e86f2e3e4ff006ad0f941adc683f7594f397398a"
+    },
+    {
+      "path": "final-four-image-7c85d552/material-qualification-summary.json",
+      "sha256": "0164e6be4bbc168b3f9c7da958529609db6199c45ab307f9b311d24bde18f987"
+    },
+    {
+      "path": "frontend-loading-2.3.0-final-comparison.json",
+      "sha256": "bf3ba37e6b72f10e909251b175a00d700361d9933bf39f7d0399ca0275cb4cec"
+    },
+    {
+      "path": "frontend-loading-baked-2.3.0-final-comparison.json",
+      "sha256": "782c98b12cbe9565aacc45336b0d8d9f39c965a1f61080d600b8cf7138e327cf"
+    },
+    {
+      "path": "baseline/perf-candidate-baked-2.3.0-final.json",
+      "sha256": "ac0a155c1429300b2c5450f3ce7a12c273541961861ce8f92e0d14860e787bb0"
+    },
+    {
+      "path": "readiness-native-diagnostic-r2/summary.json",
+      "sha256": "e9b5425f1f1493c1846c5b6aa7bd31f2e6b738bdd2a71a90c7d8cd723b5ace78"
+    },
+    {
+      "path": "final-four-image-inventory-7c85d552/qualification.json",
+      "sha256": "080f7a71336d9dc57430d4838f908afac8016e38936a657d3d66cc294985539a"
+    },
+    {
+      "path": "native-stack-tl-maintenance-f2a3d9632849/summary.json",
+      "sha256": "fbd5273342193ff2a57ddda8538fba72f14328dcf26f7a8ddddd17dc2d6e4e40"
+    },
+    {
+      "path": "final-four-image-7c85d552/baked-research/research-smoke-summary.json",
+      "sha256": "17baa8cb53a049e5d469f9f389edfcb5278634cb06f7585312772829d88deb56"
+    },
+    {
+      "path": "final-four-image-7c85d552/final-qualification-handoff.json",
+      "sha256": "4fd18fea259feb5382e76b9fecdd8bf05377d84372badecf03773c6866c67ecc"
+    },
+    {
+      "path": "readiness-native-diagnostic-r2/geometry-check.json",
+      "sha256": "82c6f6e09327083ae8681110cc1bb48f8f39500465bc4ae5a1fb3f299545c168"
+    },
+    {
+      "path": "final-all-operations-closure.log",
+      "sha256": "24a7b6672182788f2d688fc5078efd74f106b6d3518263f8df707df974d82559"
+    },
+    {
+      "path": "final-source-size-committed.log",
+      "sha256": "c83f3821c20030def94f2879aa953c08e2ccca00d646d6a34d3850b93d04a2db"
+    },
+    {
+      "path": "final-shellcheck-qualified.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "promotion-journal-independent-review.json",
+      "sha256": "b021074740f4a9d0e5ad939ab8e2391613a430f56e61d2c46500c5e102d2204e"
+    },
+    {
+      "path": "independent-inventory-refactor-review-r1/after-replay.json",
+      "sha256": "5a382dadc1c739ffceca1ff5f364eab405e6592babc318a31e3a78c14556283e"
+    },
+    {
+      "path": "final-all-operations-secret-closure.log",
+      "sha256": "6836a98b006da01cd629df41b92a94e6e9d618ff740e63f16339940cbb4b0f1a"
+    },
+    {
+      "path": "final-secret-history-qualified-code.json",
+      "sha256": "2b40b6f8ccb5995d1ffaab4a641b47eeaacd761674a644981cb833d9642a6b2e"
+    },
+    {
+      "path": "final-secret-changes-qualified-code.json",
+      "sha256": "6f7c5ab2d08494d6a936fe299b0d4a387673d65298508bbc50104a9b6a957ee8"
+    },
+    {
+      "path": "final-document-secret-snapshot.json",
+      "sha256": "26a015e48ddcf3cbd86d2c0d3156a1f59733323e99c1e04e7b8773b0a4763a17"
+    },
+    {
+      "path": "final-secret-observer-independent-canary.json",
+      "sha256": "7ac72024e1d44758eadf7ed79483fe4d53d9de371ececdd0bd12518ea4d90db8"
+    },
+    {
+      "path": "final-secret-observer-independent-source.json",
+      "sha256": "6a87c03d30c1ace8621ca39b02116d7fe33ae199db0c71e7af94d93e4d64cdd1"
+    }
+  ]
+}

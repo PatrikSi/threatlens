@@ -1,0 +1,16 @@
+{
+  "revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed",
+  "collected": 5325,
+  "partitions": {
+    "unit": 3550,
+    "services-a": 907,
+    "services-b": 868
+  },
+  "complete_nonoverlapping_union": true,
+  "executed_suite": "Complete ordinary5,321pass/five-skip run plus13 focused version/Compose contract checks; lane commands here are collection-only, not hosted execution.",
+  "manifest_sha256": {
+    "final-partition-unit.json": "f34d0e13736ee069386ce14648245db29935432d1851d10349b9716b62b92cd7",
+    "final-partition-services-a.json": "b74f12471117a3b7c061c52ef3c166c3b41aa0f87380234546627e758c72260b",
+    "final-partition-services-b.json": "a53dedb0cf8f73d2d88261a7a12b4a6913d3a8830b8eba5a797ef1d8a30b5a7b"
+  }
+}

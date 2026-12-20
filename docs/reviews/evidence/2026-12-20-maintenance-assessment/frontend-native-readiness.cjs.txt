@@ -1,0 +1,61 @@
+const {test,expect}=require('/workspace/web/node_modules/@playwright/test');
+const {readFile,writeFile}=require('node:fs/promises');
+const {createHash}=require('node:crypto');
+const scenarios=[
+ {name:'report_library',path:'/reporting',role:'button',text:'Threat assessment',mode:'prefix',ready:p=>p.getByRole('button',{name:/^Threat assessment/}).first()},
+ {name:'report_detail',path:'/reporting/markdown-report',role:'heading',text:'Operational assessment',mode:'exact',ready:p=>p.getByRole('heading',{name:'Operational assessment',exact:true})},
+ {name:'research_library',path:'/research',role:'link',text:'Synthetic research session',mode:'contains',ready:p=>p.getByRole('link',{name:/Synthetic research session/})},
+ {name:'statistics',path:'/stats',role:'heading',text:'Feed Share (30d)',mode:'exact',ready:p=>p.getByRole('heading',{name:'Feed Share (30d)',exact:true})}
+];
+function installNative(spec){
+ const d={first_candidate_ms:null,first_visible_raf_ms:null,two_visible_frames_ms:null,raf_checks:0,mutations:0,lcp:null,observer_supported:PerformanceObserver.supportedEntryTypes,selector_equivalent_verified:false};
+ window.__nativeReadiness=d;window.__nativeReadinessTarget=null;
+ const normalize=s=>(s||'').replace(/\s+/g,' ').trim();
+ function accessibleName(e){const labelled=e.getAttribute('aria-labelledby');if(labelled)return normalize(labelled.split(/\s+/).map(id=>document.getElementById(id)?.textContent||'').join(' '));return normalize(e.getAttribute('aria-label')||e.textContent);}
+ function visible(e){const style=getComputedStyle(e),r=e.getBoundingClientRect();return e.isConnected&&!e.closest('[aria-hidden="true"],[hidden]')&&style.visibility!=='hidden'&&style.visibility!=='collapse'&&(r.width>0||r.height>0);}
+ function find(){const selector=spec.role==='heading'?'h1,h2,h3,h4,h5,h6,[role="heading"]':spec.role==='button'?'button,[role="button"]':'a[href],[role="link"]';return [...document.querySelectorAll(selector)].find(e=>{const name=accessibleName(e);return (spec.mode==='exact'?name===spec.text:spec.mode==='prefix'?name.startsWith(spec.text):name.includes(spec.text))&&visible(e);})||null;}
+ let first=null,frames=0;
+ function inspect(fromFrame){if(d.two_visible_frames_ms!==null)return;const target=find();if(target&&d.first_candidate_ms===null)d.first_candidate_ms=performance.now();if(fromFrame){d.raf_checks++;if(target&&target===first){frames++;}else{first=target;frames=target?1:0;d.first_visible_raf_ms=target?performance.now():null;}if(target&&frames>=2){d.two_visible_frames_ms=performance.now();window.__nativeReadinessTarget=target;d.target={tag:target.tagName,name:accessibleName(target),rect:{width:target.getBoundingClientRect().width,height:target.getBoundingClientRect().height}};observer.disconnect();return;}}}
+ const observer=new MutationObserver(()=>{d.mutations++;inspect(false);});observer.observe(document,{subtree:true,childList:true,attributes:true,characterData:true});
+ const frame=()=>{inspect(true);if(d.two_visible_frames_ms===null)requestAnimationFrame(frame);};requestAnimationFrame(frame);
+ if(PerformanceObserver.supportedEntryTypes.includes('largest-contentful-paint'))new PerformanceObserver(list=>{for(const e of list.getEntries())d.lcp=e.startTime;}).observe({type:'largest-contentful-paint',buffered:true});
+}
+test('native target readiness alongside original polling targets',async({browser,baseURL})=>{
+ test.setTimeout(360000);const samples=Number(process.env.DIAGNOSTIC_SAMPLES||15);expect(samples).toBe(15);
+ expect(await(await fetch(baseURL+'/__performance/health')).text()).toBe('isolated-synthetic-performance-fixture-v1');
+ const measurements=[];
+ for(const scenario of scenarios)for(let sample=0;sample<samples;sample++){
+  const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
+  try{
+   await context.addCookies([{name:'tl-performance-auth',value:'1',url:baseURL}]);
+   const page=await context.newPage(),unexpected=[];
+   page.on('pageerror',e=>unexpected.push('pageerror:'+e.message));page.on('response',r=>{if(r.status()===501)unexpected.push(new URL(r.url()).pathname);});
+   page.on('request',r=>{if(new URL(r.url()).origin!==baseURL)unexpected.push(r.url());});
+   await page.addInitScript(installNative,{role:scenario.role,text:scenario.text,mode:scenario.mode});
+   for(const cache of ['cold','warm_reload']){
+    const started=performance.now(),node_epoch_start=performance.timeOrigin+started;
+    await page.goto(baseURL+scenario.path,{waitUntil:'domcontentloaded'});
+    const goto_done_ms=performance.now()-started;
+    await expect(scenario.ready(page)).toBeVisible();
+    const observed=await page.evaluate(()=>new Promise(done=>{const assertion_completed_browser_ms=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>done({...window.__nativeReadiness,assertion_completed_browser_ms,automation_after_frames_ms:performance.now(),browser_time_origin:performance.timeOrigin})));}));
+    const app_ready_ms=performance.now()-started;
+    const equivalent=await scenario.ready(page).evaluate(node=>node===window.__nativeReadinessTarget);
+    expect(equivalent,'Native target must be exactly the original Playwright readiness element').toBe(true);
+    expect(observed.two_visible_frames_ms).not.toBeNull();
+    const theme=page.getByRole('button',{name:/mode\. Switch to/});await theme.click();await theme.click();
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    expect(unexpected).toEqual([]);
+    measurements.push({scenario:scenario.name,cache,sample,app_ready_ms,goto_done_ms,...observed,
+     selector_equivalent_verified:equivalent,
+     native_visible_aligned_ms:observed.browser_time_origin+observed.first_visible_raf_ms-node_epoch_start,
+     native_two_frames_aligned_ms:observed.browser_time_origin+observed.two_visible_frames_ms-node_epoch_start,
+     assertion_after_native_visible_ms:observed.assertion_completed_browser_ms-observed.first_visible_raf_ms,
+     automation_after_native_stable_ms:observed.automation_after_frames_ms-observed.two_visible_frames_ms});
+   }
+  }finally{await context.close();}
+  if(sample===samples-1)console.log(JSON.stringify({scenario:scenario.name,navigations:2*samples}));
+ }
+ const limits=Object.fromEntries(await Promise.all(['cpu.max','memory.max','pids.max'].map(async name=>[name,(await readFile('/sys/fs/cgroup/'+name,'utf8')).trim()])));
+ const index=await readFile(process.env.THREATLENS_PERFORMANCE_DIST+'/index.html');
+ await writeFile(process.env.DIAGNOSTIC_OUTPUT,JSON.stringify({schema_version:1,production_qualified:false,scope:'Private native target-visibility diagnostic using same affected readiness elements; synthetic local fixtures; no field or backend-capacity claim',phase:process.env.DIAGNOSTIC_PHASE,samples_per_group:samples,browser:browser.version(),node:process.version,viewport:{width:1440,height:1000},resource_limits:limits,compression:process.env.THREATLENS_PERFORMANCE_COMPRESSION==='true',asset_index_sha256:createHash('sha256').update(index).digest('hex'),instrumentation:'MutationObserver plus per-frame geometry/CSS visibility; two consecutive visible frames. Same-element equivalence with original Playwright locator is asserted for every navigation. Observer adds DOM scans; no user-interaction or actual paint-time guarantee.',measurements},null,2)+'\n');
+});

@@ -5,7 +5,7 @@ longer 100k baseline hit its connection deadline twice at 20 readers. The 10k
 latency comparison passes, while 100k comparisons retain their sample/failure
 limitations and explicit resource-pressure warnings.
 
-Final independent outcome/evidence review is pending. Source, comparator and
+Final independent outcome/evidence review passed at `8afa088e`. Source, comparator and
 process-family cleanup reviews passed; initial outcome checks found no mismatch
 in raw hashes, counts, cleanup, source identities or recomputed comparisons.
 
