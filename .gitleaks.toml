@@ -1,0 +1,121 @@
+# Gitleaks 8.30.1 defaults remain enabled. Reviewed exceptions apply only to
+# generic-api-key, exact public metadata contexts or exact synthetic code lines.
+# Owner: Patrik; reviewed: 2026-12-20. Re-review on source/rule changes.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Public generated OpenAPI contract anchors; not credentials"
+condition = "AND"
+paths = ['^docs/reference/api\.md$', '^CHANGELOG\.md$']
+regexTarget = "match"
+regexes = ['''^openapi-sha256:[a-f0-9]{64}`?$''']
+
+[[rules.allowlists]]
+description = "Public source/object/asset hashes in existing review evidence"
+condition = "AND"
+paths = ['''^docs/reviews/evidence/2026-10-(?:08|09)-[^/]+/[^/]+\.json$''']
+regexTarget = "line"
+regexes = [
+  '''^\s*"app/services/data_access_envelopes\.py":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"app/services/data_access_lineage\.py":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"assets/TokensPage\-ByPjLXBc\.js":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"assets/oidcReauthentication\-Dzkdfapi\.js":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"assets/reportingApi\-kes4jl3D\.js":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"backend/app/schemas/auth\.py":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"backend/app/services/data_access_envelopes\.py":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"backend/app/services/data_access_lineage\.py":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"backend/tests/integration/test_data_access_envelope_queries\.py":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"backend/tests/unit/test_data_access_envelopes\.py":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"backend/tests/unit/test_data_access_runtime\.py":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"docs/reference/api\.md":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"docs/reference/openapi\.json":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"openapi_file_sha256":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"openapi_sha256":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+  '''^\s*"versioned_openapi_contract_anchor":\s*"(?:[a-f0-9]{40}|[a-f0-9]{64})",?\s*$''',
+]
+
+[[rules.allowlists]]
+description = "Exact reviewed synthetic fixture or non-secret code identifier"
+condition = "AND"
+paths = ['''^backend/app/services/local_mfa\.py$''']
+regexTarget = "secret"
+regexes = [
+  '''^interval=TOTP_INTERVAL_SECONDS$''',
+]
+
+[[rules.allowlists]]
+description = "Exact reviewed synthetic fixture or non-secret code identifier"
+condition = "AND"
+paths = ['''^backend/tests/integration/test_service_account_auth\.py$''']
+regexTarget = "secret"
+regexes = [
+  '''^tlsa_0123456789abcdef_test\-secret$''',
+]
+
+[[rules.allowlists]]
+description = "Exact reviewed synthetic fixture or non-secret code identifier"
+condition = "AND"
+paths = ['''^backend/tests/integration/test_temporary_elevations_api\.py$''']
+regexTarget = "secret"
+regexes = [
+  '''^elevation\-cancel\-followup\-1$''',
+  '''^elevation\-self\-decision\-1$''',
+]
+
+[[rules.allowlists]]
+description = "Exact reviewed synthetic fixture or non-secret code identifier"
+condition = "AND"
+paths = ['''^backend/tests/integration/test_webhook_automation_api\.py$''']
+regexTarget = "secret"
+regexes = [
+  '''^canary\-signing\-secret\-32\-characters$''',
+]
+
+[[rules.allowlists]]
+description = "Exact reviewed synthetic fixture or non-secret code identifier"
+condition = "AND"
+paths = ['''^backend/tests/unit/test_config\.py$''']
+regexTarget = "secret"
+regexes = [
+  '''^replace\-with\-adm42$''',
+]
+
+[[rules.allowlists]]
+description = "Exact reviewed synthetic fixture or non-secret code identifier"
+condition = "AND"
+paths = ['''^backend/tests/unit/test_research_runtime\.py$''']
+regexTarget = "secret"
+regexes = [
+  '''^idempotency_key=$''',
+]
+
+[[rules.allowlists]]
+description = "Exact reviewed synthetic fixture or non-secret code identifier"
+condition = "AND"
+paths = ['''^docs/pages/mcp\.md$''']
+regexTarget = "secret"
+regexes = [
+  '''^cc5dd576\-d1a2\-4111\-b40a\-7b60120e8ce2$''',
+]
+
+[[rules.allowlists]]
+description = "Exact reviewed synthetic fixture or non-secret code identifier"
+condition = "AND"
+paths = ['''^docs/reviews/2026\-09\-26\-intelligence\-expansion\.md$''']
+regexTarget = "secret"
+regexes = [
+  '''^pending/stale/accepted/rejected$''',
+]
+
+[[rules.allowlists]]
+description = "Exact reviewed synthetic fixture or non-secret code identifier"
+condition = "AND"
+paths = ['''^web/src/pages/reportingRequestStorage\.ts$''']
+regexTarget = "secret"
+regexes = [
+  '''^v1CompatibilityKey$''',
+]

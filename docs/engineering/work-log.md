@@ -940,3 +940,33 @@ inventories and legal files. Remaining vendor-unfixed findings are retained,
 not waived or called zero vulnerabilities. Final application-image runtime
 qualification and hosted/both-platform gates are still pending. Raw comparisons,
 source references and exact image identities live in private maintenance evidence.
+
+
+## 2026-12-20 — Retain supply-chain evidence and verify private proxy actors
+
+Added pinned secret scanning with a recurring real canary and privacy-preserving
+finding coordinates; default rules remain enabled. The actual history review
+resolved 320 synthetic/public-metadata matches and retained zero secret findings.
+Enabled available repository secret scanning, push protection and Dependabot
+security automation; validity checks are unavailable for this personal repository.
+Independently revalidated all ten existing CodeQL alerts against actual source
+and reconciled their existing dispositions; no rules or severity gates changed.
+
+Publication and recurring checks retain all-severity/unfixed Trivy JSON and SPDX
+for exact platform digests, validate subject/platform/package policy, retain
+failed-image evidence and attest SBOMs only after successful gates. Dispositions
+are component/target/version-bound and expire within 90 days; policy starts empty.
+Separate native Docker-ID qualification passed on the actual Debian13 image. A
+read-only scan of published main correctly failed on 12 fixable HIGH/CRITICAL
+findings; it does not describe the updated candidate. Added disposable real-proxy
+actor/CSRF/revocation/cache verification to image smoke gates; final image
+execution remains pending. Generic unauthenticated DAST is supplementary and
+cannot replace these actor/worker contracts.
+
+Independent final B3/D3 source review (HEAD fa0fc893 plus the reviewed working
+files, manifest a6c7d9b9923277da6b7f2b15456d3fd76f59eec7e0fdde5d9d5dd797e420325f)
+found no remaining material issue. Actual checks: 24 security-operation cases,
+18 partition/CI-contract cases, three-workflow actionlint, installed scanner
+canary/history and real registry/native inventory subjects. Hosted publication,
+registry attestations and ARM64 execution are not claimed. Next: commit the
+reviewed test partitioning and run the authenticated matrix on final images.
