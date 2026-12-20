@@ -1,0 +1,330 @@
+{
+  "baseline_source": "4e14aba581384d1aa0cb455cf25cb219ae578e1999d1d4bf76b32419f973d286",
+  "candidate_source": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+  "compatible": true,
+  "conclusive": false,
+  "incompatible_fields": [],
+  "kind": "retained_http_capacity_comparison",
+  "measurement_contract": "retained-http-mixed-v3",
+  "memory_observations": {
+    "baseline": {
+      "nginx": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 5218304,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 8728576,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      },
+      "postgres": {
+        "configured_limit_bytes": 1073741824,
+        "current_bytes": 876339200,
+        "independently_observed_limit_bytes": 1073741824,
+        "max_boundary_events": 3995,
+        "peak_bytes": 1074069504,
+        "peak_over_configured_bytes": 327680,
+        "pressure_observed": true
+      },
+      "redis": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 6021120,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 10514432,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      }
+    },
+    "candidate": {
+      "nginx": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 4014080,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 9539584,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      },
+      "postgres": {
+        "configured_limit_bytes": 1073741824,
+        "current_bytes": 1022607360,
+        "independently_observed_limit_bytes": 1073741824,
+        "max_boundary_events": 2691,
+        "peak_bytes": 1073922048,
+        "peak_over_configured_bytes": 180224,
+        "pressure_observed": true
+      },
+      "redis": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 4833280,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 8028160,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      }
+    }
+  },
+  "memory_reference": "https://docs.kernel.org/6.8/admin-guide/cgroup-v2.html#memory-interface-files",
+  "metrics": [
+    {
+      "baseline": 172.02,
+      "candidate": 29.812,
+      "delta_percent": -82.669,
+      "metric": "p50_ms",
+      "path": "items",
+      "readers": 1,
+      "sample_counts": [
+        24,
+        32
+      ],
+      "status": "insufficient_samples"
+    },
+    {
+      "baseline": 240.964,
+      "candidate": 83.287,
+      "delta_percent": -65.436,
+      "metric": "p95_ms",
+      "path": "items",
+      "readers": 1,
+      "sample_counts": [
+        24,
+        32
+      ],
+      "status": "insufficient_samples"
+    },
+    {
+      "baseline": 462.021,
+      "candidate": 366.038,
+      "delta_percent": -20.775,
+      "metric": "p50_ms",
+      "path": "statistics",
+      "readers": 1,
+      "sample_counts": [
+        24,
+        32
+      ],
+      "status": "insufficient_samples"
+    },
+    {
+      "baseline": 738.52,
+      "candidate": 574.754,
+      "delta_percent": -22.175,
+      "metric": "p95_ms",
+      "path": "statistics",
+      "readers": 1,
+      "sample_counts": [
+        24,
+        32
+      ],
+      "status": "insufficient_samples"
+    },
+    {
+      "baseline": 73.758,
+      "candidate": 66.125,
+      "delta_percent": -10.349,
+      "metric": "p50_ms",
+      "path": "exports",
+      "readers": 1,
+      "sample_counts": [
+        24,
+        31
+      ],
+      "status": "insufficient_samples"
+    },
+    {
+      "baseline": 167.12,
+      "candidate": 147.163,
+      "delta_percent": -11.942,
+      "metric": "p95_ms",
+      "path": "exports",
+      "readers": 1,
+      "sample_counts": [
+        24,
+        31
+      ],
+      "status": "insufficient_samples"
+    },
+    {
+      "baseline": 848.631,
+      "candidate": 146.546,
+      "delta_percent": -82.731,
+      "metric": "p50_ms",
+      "path": "items",
+      "readers": 5,
+      "sample_counts": [
+        40,
+        65
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 1736.308,
+      "candidate": 631.263,
+      "delta_percent": -63.643,
+      "metric": "p95_ms",
+      "path": "items",
+      "readers": 5,
+      "sample_counts": [
+        40,
+        65
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 1960.522,
+      "candidate": 1312.265,
+      "delta_percent": -33.066,
+      "metric": "p50_ms",
+      "path": "statistics",
+      "readers": 5,
+      "sample_counts": [
+        39,
+        66
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 2445.068,
+      "candidate": 1652.517,
+      "delta_percent": -32.414,
+      "metric": "p95_ms",
+      "path": "statistics",
+      "readers": 5,
+      "sample_counts": [
+        39,
+        66
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 489.797,
+      "candidate": 308.888,
+      "delta_percent": -36.936,
+      "metric": "p50_ms",
+      "path": "exports",
+      "readers": 5,
+      "sample_counts": [
+        38,
+        63
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 1769.727,
+      "candidate": 798.497,
+      "delta_percent": -54.88,
+      "metric": "p95_ms",
+      "path": "exports",
+      "readers": 5,
+      "sample_counts": [
+        38,
+        63
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 4850.769,
+      "candidate": 2126.57,
+      "delta_percent": -56.16,
+      "metric": "p50_ms",
+      "path": "items",
+      "readers": 20,
+      "sample_counts": [
+        42,
+        76
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 7256.647,
+      "candidate": 4660.345,
+      "delta_percent": -35.778,
+      "metric": "p95_ms",
+      "path": "items",
+      "readers": 20,
+      "sample_counts": [
+        42,
+        76
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 4997.076,
+      "candidate": 3123.459,
+      "delta_percent": -37.494,
+      "metric": "p50_ms",
+      "path": "statistics",
+      "readers": 20,
+      "sample_counts": [
+        44,
+        77
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 8440.108,
+      "candidate": 5053.578,
+      "delta_percent": -40.124,
+      "metric": "p95_ms",
+      "path": "statistics",
+      "readers": 20,
+      "sample_counts": [
+        44,
+        77
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 4654.784,
+      "candidate": 2373.115,
+      "delta_percent": -49.018,
+      "metric": "p50_ms",
+      "path": "exports",
+      "readers": 20,
+      "sample_counts": [
+        43,
+        73
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 7787.905,
+      "candidate": 4509.754,
+      "delta_percent": -42.093,
+      "metric": "p95_ms",
+      "path": "exports",
+      "readers": 20,
+      "sample_counts": [
+        43,
+        73
+      ],
+      "status": "within_guardrail"
+    }
+  ],
+  "navigation": {
+    "baseline": "offset",
+    "candidate": "cursor"
+  },
+  "regression_percent": 20,
+  "regressions": [],
+  "resource_pressure_warnings": [
+    {
+      "code": "memory_pressure_observed",
+      "max_boundary_events": 3995,
+      "peak_over_configured_bytes": 327680,
+      "service": "postgres",
+      "source": "baseline"
+    },
+    {
+      "code": "memory_pressure_observed",
+      "max_boundary_events": 2691,
+      "peak_over_configured_bytes": 180224,
+      "service": "postgres",
+      "source": "candidate"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "Same-harness/configuration observations; operator must establish the same physical host. Not a production SLA."
+}

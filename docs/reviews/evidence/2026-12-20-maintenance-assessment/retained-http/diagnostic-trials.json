@@ -1,0 +1,865 @@
+{
+  "scope": "Original successes/failures retained with original contracts and private raw hashes; no relabeling as final cursor or production results.",
+  "trials": [
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=74369b5fa6b34ed484cd47bacee6572c",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Synthetic export evidence did not prepare before the load deadline",
+        "type": "CapacityRecoveryError"
+      },
+      "http_requests": null,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 1,
+        "container_cpu_total": 1,
+        "duration_seconds": 10,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 10,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100
+      },
+      "measurement_contract": "retained-http-mixed-v2",
+      "navigation": null,
+      "private_artifact": "http-capacity-100-candidate-v2-diagnostic.json",
+      "sha256": "060d83d82e3f9b889801675a8f14c19de0e3dcb1abf7caf278d528da399a3e0d",
+      "source_revision": "fa0fc89342227082cbd5e4872f63ecdb9472960b",
+      "status": "failed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=c3515587517f4543b81b517ae660d192",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": null,
+      "http_requests": 44,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 1,
+        "container_cpu_total": 1,
+        "duration_seconds": 10,
+        "explicit_dispatch_interval_seconds": 5,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 10,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100,
+        "warmup_settlement_ceiling_seconds": 300
+      },
+      "measurement_contract": "retained-http-mixed-v2",
+      "navigation": "offset",
+      "private_artifact": "http-capacity-100-candidate-v2-final.json",
+      "sha256": "5f85e2ef0833d342b7a6b0a74a645bacdbd9291e14595bfdc4c632d85a26ee51",
+      "source_revision": "fa0fc89342227082cbd5e4872f63ecdb9472960b",
+      "status": "passed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=614322cb21ee463186283272c5cb341b",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Server error '500 Internal Server Error' for url 'http://127.0.0.1:46231/__browser__/qualification-seed'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+        "type": "HTTPStatusError"
+      },
+      "http_requests": null,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 1,
+        "container_cpu_total": 1,
+        "duration_seconds": 10,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 10,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100
+      },
+      "measurement_contract": "retained-http-mixed-v2",
+      "navigation": null,
+      "private_artifact": "http-capacity-100-candidate-v2-smoke.json",
+      "sha256": "611594ed72e313f92c3a11833fd5b68f283888b62bc5a027fe7ce02626cb33ab",
+      "source_revision": "fa0fc89342227082cbd5e4872f63ecdb9472960b",
+      "status": "failed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=197d73461e994cab94a24f7cfca3d5e9",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Accepted background work did not settle within the recovery deadline",
+        "type": "CapacityRecoveryError"
+      },
+      "http_requests": null,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 1,
+        "container_cpu_total": 1,
+        "duration_seconds": 10,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 10,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100
+      },
+      "measurement_contract": "retained-http-mixed-v2",
+      "navigation": null,
+      "private_artifact": "http-capacity-100-candidate-v2-smoke2.json",
+      "sha256": "8b05757e0061e666f6dcb8dad75ab4a7dcf659700efec4caee1d97c6770c9165",
+      "source_revision": "fa0fc89342227082cbd5e4872f63ecdb9472960b",
+      "status": "failed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=bb254e0880654f14979bb4c967a9fd8b",
+        "remaining_container_ids": [],
+        "remaining_process_roles": [],
+        "status": "passed"
+      },
+      "failure": null,
+      "http_requests": 46,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 1,
+        "container_cpu_total": 1.5,
+        "duration_seconds": 10,
+        "explicit_dispatch_interval_seconds": 5,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 10,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100,
+        "warmup_settlement_ceiling_seconds": 300
+      },
+      "measurement_contract": "retained-http-mixed-v3",
+      "navigation": "cursor",
+      "private_artifact": "http-capacity-100-candidate-v3-final.json",
+      "sha256": "67f7e713e766800516d020075a5d4b05f77c4d67ffa6b23617ad8a67be41b6e4",
+      "source_revision": "4d89df4b82aedcd71ca2e623ca3c26cf0fe09e74",
+      "status": "passed"
+    },
+    {
+      "backend_snapshot_sha256": "4e14aba581384d1aa0cb455cf25cb219ae578e1999d1d4bf76b32419f973d286",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=beba44dd0f9f412791ff294594611176",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Accepted background work did not settle within the recovery deadline",
+        "type": "CapacityRecoveryError"
+      },
+      "http_requests": null,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1,
+        "duration_seconds": 30,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 10000
+      },
+      "measurement_contract": "retained-http-mixed-v1",
+      "navigation": null,
+      "private_artifact": "http-capacity-10000-baseline-qualified.json",
+      "sha256": "2df28f59437af5eb49998aa2319bdb7047e6979fc882da82c82ce79da00e2018",
+      "source_revision": "7c89d07622d92d82fb220cb6243a9c641f438fc5",
+      "status": "failed"
+    },
+    {
+      "backend_snapshot_sha256": "4e14aba581384d1aa0cb455cf25cb219ae578e1999d1d4bf76b32419f973d286",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=e473a52468274a18b0e3ff7806ec52cf",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": null,
+      "http_requests": 986,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1,
+        "duration_seconds": 30,
+        "explicit_dispatch_interval_seconds": 5,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 10000,
+        "warmup_settlement_ceiling_seconds": 300
+      },
+      "measurement_contract": "retained-http-mixed-v2",
+      "navigation": "offset",
+      "private_artifact": "http-capacity-10000-baseline-v2-final.json",
+      "sha256": "4d265f8d382a41ba534b7e12b5e4658ec82234db5de938ce97429950db4732f8",
+      "source_revision": "7c89d07622d92d82fb220cb6243a9c641f438fc5",
+      "status": "passed"
+    },
+    {
+      "backend_snapshot_sha256": "4e14aba581384d1aa0cb455cf25cb219ae578e1999d1d4bf76b32419f973d286",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=f721a7c8a444402987e61e6cf35ecd63",
+        "remaining_container_ids": [],
+        "remaining_process_roles": [],
+        "status": "passed"
+      },
+      "failure": null,
+      "http_requests": 1696,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1.5,
+        "duration_seconds": 30,
+        "explicit_dispatch_interval_seconds": 5,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 10000,
+        "warmup_settlement_ceiling_seconds": 300
+      },
+      "measurement_contract": "retained-http-mixed-v3",
+      "navigation": "offset",
+      "private_artifact": "http-capacity-10000-baseline-v3-final.json",
+      "sha256": "6782951bca09f31a5d0b9ed98d8c73aace16a2498768f7bdd8f1ecc0b1914532",
+      "source_revision": "7c89d07622d92d82fb220cb6243a9c641f438fc5",
+      "status": "passed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=61256d6ea84a4740b24cfb0e9d980b73",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": null,
+      "http_requests": 1083,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1,
+        "duration_seconds": 30,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 10000
+      },
+      "measurement_contract": "retained-http-mixed-v1",
+      "navigation": "offset",
+      "private_artifact": "http-capacity-10000-candidate-final.json",
+      "sha256": "dc2fc5fcca4da84d4faa5b541f626cfd4d6a5e1b285dd0ff2ff1004dee18b20f",
+      "source_revision": "66e0155b95623817aa58059ddfbc16eaf1e56ec6",
+      "status": "passed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=4a94c97a5ad84cd9a535dd68f295f514",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": null,
+      "http_requests": 980,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1,
+        "duration_seconds": 30,
+        "explicit_dispatch_interval_seconds": 5,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 10000,
+        "warmup_settlement_ceiling_seconds": 300
+      },
+      "measurement_contract": "retained-http-mixed-v2",
+      "navigation": "offset",
+      "private_artifact": "http-capacity-10000-candidate-v2-final.json",
+      "sha256": "d39d80e7ca9ab65c87c65e81c5a1909ef92a3e7deadf95530c6da0dcb9c04820",
+      "source_revision": "c55c28d1f5f890d8d90086907b932dcf890789e7",
+      "status": "passed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=1ce62aba1b61460e9203bc238e33c9f8",
+        "remaining_container_ids": [],
+        "remaining_process_roles": [],
+        "status": "passed"
+      },
+      "failure": null,
+      "http_requests": 1746,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1.5,
+        "duration_seconds": 30,
+        "explicit_dispatch_interval_seconds": 5,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 10000,
+        "warmup_settlement_ceiling_seconds": 300
+      },
+      "measurement_contract": "retained-http-mixed-v3",
+      "navigation": "cursor",
+      "private_artifact": "http-capacity-10000-candidate-v3-final.json",
+      "sha256": "e784017e2b6f8bedf31af1634449676b46d7f7568bcd586c64645dde52e562f0",
+      "source_revision": "4d89df4b82aedcd71ca2e623ca3c26cf0fe09e74",
+      "status": "passed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=bb16d85d8d384c549b2c67404064eba9",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Synthetic export evidence did not prepare before the load deadline",
+        "type": "RuntimeError"
+      },
+      "http_requests": null,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1,
+        "duration_seconds": 30,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 10000
+      },
+      "measurement_contract": "retained-http-mixed-v1",
+      "navigation": null,
+      "private_artifact": "http-capacity-10000-candidate.json",
+      "sha256": "a97db6896e19a5e78438518800c1670700b849631eec788c61e7366e9d74eb46",
+      "source_revision": "66e0155b95623817aa58059ddfbc16eaf1e56ec6",
+      "status": "failed"
+    },
+    {
+      "backend_snapshot_sha256": "4e14aba581384d1aa0cb455cf25cb219ae578e1999d1d4bf76b32419f973d286",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=98a5357b87ce4988b6ade6a2e90b542f",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Accepted background work did not settle within the recovery deadline",
+        "type": "CapacityRecoveryError"
+      },
+      "http_requests": null,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1,
+        "duration_seconds": 30,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100000
+      },
+      "measurement_contract": "retained-http-mixed-v1",
+      "navigation": null,
+      "private_artifact": "http-capacity-100000-baseline-qualified.json",
+      "sha256": "b9c82e91af55939174d709055a5ab28eec0349b47c5a3bfd6a0708ad04f8f40a",
+      "source_revision": "7c89d07622d92d82fb220cb6243a9c641f438fc5",
+      "status": "failed"
+    },
+    {
+      "backend_snapshot_sha256": "4e14aba581384d1aa0cb455cf25cb219ae578e1999d1d4bf76b32419f973d286",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=decd69bd205f43abb37dd045139d51ed",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Server error '500 Internal Server Error' for url 'http://127.0.0.1:55647/__browser__/qualification-capacity-progress'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+        "type": "HTTPStatusError"
+      },
+      "http_requests": null,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1,
+        "duration_seconds": 30,
+        "explicit_dispatch_interval_seconds": 5,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100000,
+        "warmup_settlement_ceiling_seconds": 300
+      },
+      "measurement_contract": "retained-http-mixed-v2",
+      "navigation": null,
+      "private_artifact": "http-capacity-100000-baseline-v2-final.json",
+      "sha256": "ef89acd24f0409836a7a546b4d72e1f36b7dcb900a7782089757cb5491f13873",
+      "source_revision": "7c89d07622d92d82fb220cb6243a9c641f438fc5",
+      "status": "failed"
+    },
+    {
+      "backend_snapshot_sha256": "4e14aba581384d1aa0cb455cf25cb219ae578e1999d1d4bf76b32419f973d286",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=277a515bbb6f4255a7d07609e6c6a517",
+        "remaining_container_ids": [],
+        "remaining_process_roles": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Mixed workload exceeded HTTP correctness/latency objectives",
+        "type": "RuntimeError"
+      },
+      "http_requests": 672,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1.5,
+        "duration_seconds": 60,
+        "explicit_dispatch_interval_seconds": 5,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 60,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100000,
+        "warmup_settlement_ceiling_seconds": 300
+      },
+      "measurement_contract": "retained-http-mixed-v3",
+      "navigation": "offset",
+      "private_artifact": "http-capacity-100000-baseline-v3-60s-final.json",
+      "sha256": "0a5485a64c2a3f313c93036069ac119d3730163825e0505d22f507e615147140",
+      "source_revision": "7c89d07622d92d82fb220cb6243a9c641f438fc5",
+      "status": "failed"
+    },
+    {
+      "backend_snapshot_sha256": "4e14aba581384d1aa0cb455cf25cb219ae578e1999d1d4bf76b32419f973d286",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=5698b60419aa41878475eb695ca919f4",
+        "remaining_container_ids": [],
+        "remaining_process_roles": [],
+        "status": "passed"
+      },
+      "failure": null,
+      "http_requests": 318,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1.5,
+        "duration_seconds": 30,
+        "explicit_dispatch_interval_seconds": 5,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100000,
+        "warmup_settlement_ceiling_seconds": 300
+      },
+      "measurement_contract": "retained-http-mixed-v3",
+      "navigation": "offset",
+      "private_artifact": "http-capacity-100000-baseline-v3-final.json",
+      "sha256": "5ea92691fc33aed6a3ba57929c517dc057af71aa039611f37c4101ba2a89a393",
+      "source_revision": "7c89d07622d92d82fb220cb6243a9c641f438fc5",
+      "status": "passed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=df5eb86098834700b55106bcfd7c1469",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Synthetic export evidence did not prepare before the load deadline",
+        "type": "CapacityRecoveryError"
+      },
+      "http_requests": null,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1,
+        "duration_seconds": 30,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100000
+      },
+      "measurement_contract": "retained-http-mixed-v1",
+      "navigation": null,
+      "private_artifact": "http-capacity-100000-candidate-qualified.json",
+      "sha256": "19a0e25c233020b2e9602276be6e292d68aa6141bfa3dbf4304c06d19ee5bf9d",
+      "source_revision": "fa0fc89342227082cbd5e4872f63ecdb9472960b",
+      "status": "failed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=e40dc4f304624046becb3125cb70d8bf",
+        "remaining_container_ids": [],
+        "remaining_process_roles": [],
+        "status": "passed"
+      },
+      "failure": null,
+      "http_requests": 945,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1.5,
+        "duration_seconds": 60,
+        "explicit_dispatch_interval_seconds": 5,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 60,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100000,
+        "warmup_settlement_ceiling_seconds": 300
+      },
+      "measurement_contract": "retained-http-mixed-v3",
+      "navigation": "cursor",
+      "private_artifact": "http-capacity-100000-candidate-v3-60s-final.json",
+      "sha256": "c46ea9833bcc275db48ecec7b98253418c4b1c489b10b12767d89efbe0941292",
+      "source_revision": "7221c5019ee9c26951c660c817362d8f871c0af4",
+      "status": "passed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=b3ed243f2c9b4c13af4eef5036688342",
+        "remaining_container_ids": [],
+        "remaining_process_roles": [],
+        "status": "passed"
+      },
+      "failure": null,
+      "http_requests": 515,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 5637144576,
+        "article_bytes": 2048,
+        "concurrency": 20,
+        "container_cpu_total": 1.5,
+        "duration_seconds": 30,
+        "explicit_dispatch_interval_seconds": 5,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "per_phase_duration_seconds": 30,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 4294967296,
+        "reader_phases": [
+          1,
+          5,
+          20
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100000,
+        "warmup_settlement_ceiling_seconds": 300
+      },
+      "measurement_contract": "retained-http-mixed-v3",
+      "navigation": "cursor",
+      "private_artifact": "http-capacity-100000-candidate-v3-final.json",
+      "sha256": "856d9b928844d749a83d6b782f6e81d34acb46707a13a1b51afc2dad467dda9f",
+      "source_revision": "1f232a93e005570b25e5d775fc3ff7278e36e9d0",
+      "status": "passed"
+    },
+    {
+      "backend_snapshot_sha256": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=d215b0e1db5f422d95439affe9d4a6f6",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Independent container monitoring did not satisfy qualification objectives",
+        "type": "RuntimeError"
+      },
+      "http_requests": 42,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 4563402752,
+        "article_bytes": 2048,
+        "concurrency": 1,
+        "container_cpu_total": 1,
+        "duration_seconds": 10,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 3221225472,
+        "reader_phases": [
+          1
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100
+      },
+      "measurement_contract": "retained-http-mixed-v1",
+      "navigation": "offset",
+      "private_artifact": "http-capacity-smoke-complete.json",
+      "sha256": "cb4e923690f4e9442d7b6db75c7e4af5188575c997433ac59b01a7e02aade070",
+      "source_revision": "66e0155b95623817aa58059ddfbc16eaf1e56ec6",
+      "status": "failed"
+    },
+    {
+      "backend_snapshot_sha256": "5479c6f14f23f30cae31c103acf2cbeec6df351654c550f47c0356ac0c80c75e",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=d41ab2662329472ba6eddfab205ce74f",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Accepted background work did not settle within the recovery deadline",
+        "type": "CapacityRecoveryError"
+      },
+      "http_requests": null,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 4563402752,
+        "article_bytes": 2048,
+        "concurrency": 1,
+        "container_cpu_total": 1,
+        "duration_seconds": 10,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 3221225472,
+        "reader_phases": [
+          1
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100
+      },
+      "measurement_contract": "retained-http-mixed-v1",
+      "navigation": null,
+      "private_artifact": "http-capacity-smoke-diagnostic.json",
+      "sha256": "7f02c8ddd06f42d389b443f3bf8863962b14d36305e95e373301d63698efb2ab",
+      "source_revision": "069b22e05d0d90733870b5bd3de20674ad632fed",
+      "status": "failed"
+    },
+    {
+      "backend_snapshot_sha256": "612741044795fb1a8d266f25308fcb7786bdc768a523cd77f272f8295e9bb85b",
+      "cleanup": {
+        "errors": [],
+        "exact_label": "threatlens.qualification.run=0ecf01cc84864ab2b217a6d4c20a11b5",
+        "remaining_container_ids": [],
+        "status": "passed"
+      },
+      "failure": {
+        "message": "Accepted background work did not settle within the recovery deadline",
+        "type": "RuntimeError"
+      },
+      "http_requests": null,
+      "limits": {
+        "aggregate_memory_ceiling_bytes": 4563402752,
+        "article_bytes": 2048,
+        "concurrency": 1,
+        "container_cpu_total": 1,
+        "duration_seconds": 10,
+        "host_cpu_count": 1,
+        "latency_p95_ms": 60000,
+        "nginx_memory_bytes": 134217728,
+        "postgres_memory_bytes": 1073741824,
+        "process_rss_bytes": 3221225472,
+        "reader_phases": [
+          1
+        ],
+        "redis_memory_bytes": 134217728,
+        "retained_items": 100
+      },
+      "measurement_contract": "retained-http-mixed-v1",
+      "navigation": null,
+      "private_artifact": "http-capacity-smoke.json",
+      "sha256": "2006f09a789d1d48471c580b5e64b9deb5d8bc201401f69fa2a26b45fa38ffb5",
+      "source_revision": "3ccdf1a1cbe3de887af40c2c04df85defb06afdb",
+      "status": "failed"
+    }
+  ]
+}

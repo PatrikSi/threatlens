@@ -1,0 +1,21 @@
+{
+  "baseline_source": "4e14aba581384d1aa0cb455cf25cb219ae578e1999d1d4bf76b32419f973d286",
+  "candidate_source": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+  "compatible": false,
+  "conclusive": false,
+  "incompatible_fields": [
+    "baseline:container:postgres:memory",
+    "candidate:container:postgres:memory"
+  ],
+  "kind": "retained_http_capacity_comparison",
+  "measurement_contract": "retained-http-mixed-v3",
+  "metrics": [],
+  "navigation": {
+    "baseline": "offset",
+    "candidate": "cursor"
+  },
+  "regression_percent": 20,
+  "regressions": [],
+  "schema_version": 1,
+  "scope": "Same-harness/configuration observations; operator must establish the same physical host. Not a production SLA."
+}

@@ -1,0 +1,103 @@
+{
+  "baseline_source": "4e14aba581384d1aa0cb455cf25cb219ae578e1999d1d4bf76b32419f973d286",
+  "candidate_source": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+  "compatible": false,
+  "conclusive": false,
+  "incompatible_fields": [
+    "baseline:identity:status",
+    "baseline:workload:http_errors",
+    "baseline:phase:2:http_errors",
+    "baseline:phase:2:http_summary",
+    "baseline:phase:2:path:statistics",
+    "baseline:phase:2:path:exports",
+    "baseline:workload:http_totals"
+  ],
+  "kind": "retained_http_capacity_comparison",
+  "measurement_contract": "retained-http-mixed-v3",
+  "memory_observations": {
+    "baseline": {
+      "nginx": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 3932160,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 7790592,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      },
+      "postgres": {
+        "configured_limit_bytes": 1073741824,
+        "current_bytes": 930451456,
+        "independently_observed_limit_bytes": 1073741824,
+        "max_boundary_events": 3428,
+        "peak_bytes": 1074094080,
+        "peak_over_configured_bytes": 352256,
+        "pressure_observed": true
+      },
+      "redis": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 5406720,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 8278016,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      }
+    },
+    "candidate": {
+      "nginx": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 4210688,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 10166272,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      },
+      "postgres": {
+        "configured_limit_bytes": 1073741824,
+        "current_bytes": 998850560,
+        "independently_observed_limit_bytes": 1073741824,
+        "max_boundary_events": 3125,
+        "peak_bytes": 1074057216,
+        "peak_over_configured_bytes": 315392,
+        "pressure_observed": true
+      },
+      "redis": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 4919296,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 8634368,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      }
+    }
+  },
+  "memory_reference": "https://docs.kernel.org/6.8/admin-guide/cgroup-v2.html#memory-interface-files",
+  "metrics": [],
+  "navigation": {
+    "baseline": "offset",
+    "candidate": "cursor"
+  },
+  "regression_percent": 20,
+  "regressions": [],
+  "resource_pressure_warnings": [
+    {
+      "code": "memory_pressure_observed",
+      "max_boundary_events": 3428,
+      "peak_over_configured_bytes": 352256,
+      "service": "postgres",
+      "source": "baseline"
+    },
+    {
+      "code": "memory_pressure_observed",
+      "max_boundary_events": 3125,
+      "peak_over_configured_bytes": 315392,
+      "service": "postgres",
+      "source": "candidate"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "Same-harness/configuration observations; operator must establish the same physical host. Not a production SLA."
+}

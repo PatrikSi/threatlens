@@ -1,0 +1,26 @@
+from pathlib import Path
+import json,subprocess,time
+state=Path('/home/patrik/.local/state/threatlens/maintenance-20261220')
+repo=Path('/home/patrik/threatlens')
+progress=[]
+for count,kind,duration,phases in [(100,'candidate',10,'1'),(10000,'baseline',30,'1,5,20'),(10000,'candidate',30,'1,5,20'),(100000,'baseline',30,'1,5,20'),(100000,'candidate',30,'1,5,20')]:
+    artifact=state/f'http-capacity-{count}-{kind}-v3-final.json'
+    executable=state/('venv' if kind=='baseline' else 'venv-candidate')/'bin/python'
+    command=[str(executable),'scripts/operations/qualify_local_topology.py','--output',str(artifact),
+      '--duration-seconds',str(duration),'--target-id',f'maintenance-read-{count}',
+      '--web-image','threatlens-maintenance:web-inventory','--retained-items',str(count),
+      '--reader-phases',phases,'--expected-navigation','offset' if kind=='baseline' else 'cursor','--max-rss-mib','4096','--max-p95-ms','60000']
+    if kind=='baseline':command.extend(['--source-root',str(state/'baseline')])
+    began=time.monotonic()
+    log=artifact.with_suffix('.log')
+    with log.open('w') as stream:
+      result=subprocess.run(['timeout','--signal=TERM','--kill-after=180s','20m',*command],cwd=repo,stdout=stream,stderr=subprocess.STDOUT,check=False)
+    log.chmod(0o600)
+    row={'corpus':count,'kind':kind,'command':command,'exit_code':result.returncode,'elapsed_seconds':round(time.monotonic()-began,3)}
+    if artifact.exists():
+      measured=json.loads(artifact.read_text());row.update(status=measured.get('status'),failure=measured.get('failure'),cleanup=measured.get('cleanup'))
+    progress.append(row);(state/'http-capacity-v3-matrix-progress.json').write_text(json.dumps(progress,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in row.items() if k!='command'}),flush=True)
+    if result.returncode:
+      print('Stopping larger runs: final profile did not qualify; investigate durable evidence.',flush=True)
+      break

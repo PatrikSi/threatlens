@@ -1243,3 +1243,36 @@ findings. No retained database repair, REINDEX, production change or new image
 qualification occurred in this increment. Next: build and independently qualify
 thin infrastructure images retaining upstream server/entrypoint behavior and
 required source/license/provenance materials.
+
+
+## 2026-12-20 — Record retained HTTP outcomes and the observed capacity envelope
+
+Completed the same-harness 10k/100k 1/5/20-reader HTTP matrix and uniform longer
+100k repeats, with actual source/image identities and 271 timestamped scoped
+CPU/network/I/O/memory observations (zero profiler errors). Seven original run
+artifacts retain 5,938 attempts and two HTTP errors: both errors belong to the
+failed 100k baseline at 20 readers in the 60-second profile. All candidate cases
+pass; the final frozen candidate serves 945/945 HTTP 200 responses with complete
+36-item ingestion, 196 classification/IOC stages each, six verified full-text
+exports and 63 matching provider task/receipt/usage rows. All seven owned
+process/container cleanup checks pass; no live campaign resources remain.
+
+The 10k comparison is compatible/conclusive with no provisional latency
+regressions. The 100k 30-second comparison stays inconclusive because the
+baseline has 24 first-reader samples per path; the 60-second comparison rejects
+its failed baseline rather than asserting a clean latency pass. Exact database
+pressure warnings and all diagnostic successes/failures are retained. The final
+candidate's 20-reader p95 is 5.28 seconds in this constrained lab, not a
+production SLA or supported-limit claim. Historical performance uses version
+2.2 source and PostgreSQL 16.14. A detached 7221c501 snapshot with identical
+backend/nginx/harness hashes kept the final candidate stable while main-checkout
+2.3 metadata and separate PostgreSQL 16.16 qualification proceeded.
+
+The factual report and machine-readable raw/derived evidence are under the
+retained HTTP review/evidence paths. Source/runtime/comparator reviews and
+77 focused tests pass; the prior full operations suite passes 200 with one
+explicit host-loss skip. Final independent outcome/evidence review is PENDING:
+initial separate checks verified raw hashes, counts/errors, cleanup, source
+identities and all recomputed comparisons with no mismatch; profiler/privacy/
+reference checks remain for the root agent to resume. No final production
+capacity or exact final-image qualification is implied.

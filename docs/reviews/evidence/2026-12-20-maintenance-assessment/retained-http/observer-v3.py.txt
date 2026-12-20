@@ -1,0 +1,179 @@
+"""Read-only bounded observation of this matrix's exact disposable labels."""
+from datetime import datetime, timezone
+import hashlib,json,math,os,re,subprocess,sys,time
+from pathlib import Path
+from urllib.parse import urlparse
+REPO=Path('/home/patrik/threatlens')
+STATE=Path('/home/patrik/.local/state/threatlens/maintenance-20261220')
+sys.path.insert(0,str(REPO/'scripts/operations'))
+from qualification_runtime import require_local_docker,parse_memory_observation
+os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
+os.nice(10)
+ENV=require_local_docker()
+RAW=STATE/'http-capacity-utilization-v3-observations.jsonl'
+PROGRESS=STATE/'http-capacity-v3-matrix-progress.json'
+AGGREGATE=STATE/'http-capacity-utilization-v3-aggregate.json'
+CASES={str(STATE/f'http-capacity-{count}-{kind}-v3-final.json'):(count,kind) for count in (10000,100000) for kind in ('baseline','candidate')}
+HZ=os.sysconf('SC_CLK_TCK')
+BOOT=next(int(line.split()[1]) for line in Path('/proc/stat').read_text().splitlines() if line.startswith('btime '))
+PREVIOUS_HOST={}
+
+def process_stat(pid):
+    tail=Path(f'/proc/{pid}/stat').read_text().rsplit(')',1)[1].split()
+    return {'pid':int(pid),'parent_pid':int(tail[1]),'creation_boot_ticks':int(tail[19]),
+        'cpu_ticks':int(tail[11])+int(tail[12])}
+
+def host_roles(driver,api_directory,driver_creation):
+    if process_stat(driver)['creation_boot_ticks']!=driver_creation:raise RuntimeError('Owned driver identity changed')
+    now=time.monotonic();roots={'driver':(int(driver),driver_creation)}
+    for pid in Path(f'/proc/{driver}/task/{driver}/children').read_text().split():
+        try:
+            target=Path(f'/proc/{pid}/fd/1').resolve()
+            if target.parent==api_directory and target.stem in {'api','processing','maintenance','notifications','ai','scheduler','exports'}:
+                roots[target.stem]=(int(pid),process_stat(pid)['creation_boot_ticks'])
+        except OSError:continue
+    result={}
+    for role,(root,creation) in roots.items():
+        identities=[];waiting=[(root,int(driver) if role!='driver' else None)];seen=set()
+        while waiting and len(seen)<128:
+            pid,parent=waiting.pop()
+            if pid in seen:continue
+            seen.add(pid)
+            try:
+                observed=process_stat(pid)
+                if parent is not None and observed['parent_pid']!=parent:continue
+                if pid==root and observed['creation_boot_ticks']!=creation:continue
+                observed['creation_utc']=datetime.fromtimestamp(BOOT+observed['creation_boot_ticks']/HZ,timezone.utc).isoformat()
+                identities.append(observed)
+                waiting.extend((int(child),pid) for child in Path(f'/proc/{pid}/task/{pid}/children').read_text().split())
+            except (OSError,ValueError,IndexError):continue
+        # The driver is measured by itself; its descendants have distinct roles.
+        if role=='driver':identities=[row for row in identities if row['pid']==root]
+        ticks={(row['pid'],row['creation_boot_ticks']):row['cpu_ticks'] for row in identities}
+        previous=PREVIOUS_HOST.get((int(driver),role))
+        delta=sum(max(0,value-previous[1][key]) for key,value in ticks.items() if key in previous[1]) if previous else None
+        elapsed=now-previous[0] if previous else None
+        cpu=round(delta/HZ/elapsed*100,3) if elapsed else None
+        result[role]={'root_pid':root,'identities':identities,'cpu_percent':cpu,'interval_seconds':round(elapsed,6) if elapsed else None,
+            'cpu_seconds_delta':delta/HZ if delta is not None else None}
+        PREVIOUS_HOST[(int(driver),role)]=(now,ticks)
+    return result
+
+def docker(*args,timeout=10):
+    p=subprocess.run(['docker',*args],capture_output=True,text=True,timeout=timeout,env=ENV,check=False)
+    if p.returncode:raise RuntimeError('Owned Docker observation failed: '+args[0])
+    return p.stdout.strip()
+
+def locate():
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdecimal():continue
+        try:args=proc.joinpath('cmdline').read_bytes().split(b'\0')
+        except OSError:continue
+        if not args or not args[0].endswith(b'python') or b'--output' not in args:continue
+        value=args[args.index(b'--output')+1].decode()
+        if value not in CASES:continue
+        try:children=proc.joinpath('task',proc.name,'children').read_text().split()
+        except OSError:continue
+        for child in children:
+            try:
+                args=Path(f'/proc/{child}/cmdline').read_bytes().split(b'\0')
+                if not any(a.endswith(b'/qualification_fixture.py') for a in args):continue
+                env=dict(row.decode().split('=',1) for row in Path(f'/proc/{child}/environ').read_bytes().split(b'\0') if row)
+                parsed=urlparse(env['DATABASE_URL'].replace('postgresql+psycopg:','postgresql:'))
+                if parsed.hostname!='127.0.0.1' or parsed.path!='/qualification':raise ValueError('Not an owned loopback fixture')
+                age=float(Path('/proc/uptime').read_text().split()[0])-int(proc.joinpath('stat').read_text().split()[21])/os.sysconf('SC_CLK_TCK')
+                logs=Path(f'/proc/{child}/cwd').resolve()/'api.log'
+                listening='Uvicorn running on' in logs.read_text()[-20000:]
+                return value,parsed.port,round(age,3),listening,int(proc.name),logs.parent,process_stat(proc.name)['creation_boot_ticks']
+            except (OSError,ValueError,KeyError):continue
+    return None
+
+def byte_value(value):
+    match=re.fullmatch(r'([0-9]+(?:\.[0-9]+)?)\s*(B|kB|MB|GB|TB|KiB|MiB|GiB|TiB)',value.strip())
+    if not match:raise ValueError('Unsupported Docker byte unit')
+    scale={'B':1,'kB':1000,'MB':1000**2,'GB':1000**3,'TB':1000**4,'KiB':1024,'MiB':1024**2,'GiB':1024**3,'TiB':1024**4}[match[2]]
+    return int(float(match[1])*scale)
+
+def pair(value):
+    left,right=value.split('/')
+    return byte_value(left),byte_value(right)
+
+def summarize(rows):
+    result={'scope':'Read-only host-role CPU, Docker utilization/IO and cgroup observations of exact matrix-owned labels; no flamegraph or field/production qualification.',
+        'cpu_measurement':'100% represents one CPU; host deltas require the same PID and creation boot ticks. First intervals and processes born/exited between observations are excluded.',
+        'network_attribution':{'postgres':'owned bridge counters','redis':'owned bridge counters','nginx':'unavailable: host-network Docker counters cannot attribute ingress'},
+        'observer_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'observer_cpu_affinity':sorted(os.sched_getaffinity(0)),'max_wall_seconds':3600,'max_samples':720,'nominal_interval_seconds':5,'cases':{}}
+    for row in rows:
+        name=Path(row['artifact']).name
+        case=result['cases'].setdefault(name,{'corpus':row['corpus'],'kind':row['kind'],'first_driver_age_seconds':row['driver_age_seconds'],
+            'first_observation_before_api_listening':not row['api_listening_logged'],'samples':0,'roles':{}})
+        case['samples']+=1
+        case['last_driver_age_seconds']=row['driver_age_seconds']
+        for role,values in row.get('host_roles',{}).items():
+            out=case.setdefault('host_roles',{}).setdefault(role,{'cpu_percent_samples':[],'observed_cpu_seconds':0.0,'process_identities_seen':[]})
+            if values['cpu_percent'] is not None:out['cpu_percent_samples'].append(values['cpu_percent'])
+            if values['cpu_seconds_delta'] is not None:out['observed_cpu_seconds']+=values['cpu_seconds_delta']
+            known=set(out['process_identities_seen'])
+            known.update(f"{process['pid']}:{process['creation_boot_ticks']}" for process in values['identities'])
+            out['process_identities_seen']=sorted(known)
+        for role,values in row['services'].items():
+            out=case['roles'].setdefault(role,{'samples':0,'cpu_percent_samples':[],'network_first_bytes':values['network_bytes'],
+                'block_first_bytes':values['block_bytes'],'peak_cgroup_memory_bytes':0,'oom_max':0,'oom_kill_max':0})
+            out['samples']+=1;out['cpu_percent_samples'].append(values['cpu_percent'])
+            out['network_last_bytes']=values['network_bytes'];out['block_last_bytes']=values['block_bytes']
+            out['peak_cgroup_memory_bytes']=max(out['peak_cgroup_memory_bytes'],values['cgroup_memory']['peak_bytes'])
+            out['oom_max']=max(out['oom_max'],values['cgroup_memory']['events']['oom'])
+            out['oom_kill_max']=max(out['oom_kill_max'],values['cgroup_memory']['events']['oom_kill'])
+    for case in result['cases'].values():
+        for out in case.get('host_roles',{}).values():
+            values=sorted(out['cpu_percent_samples'])
+            out.update(cpu_percent_mean=round(sum(values)/len(values),3) if values else None,
+                cpu_percent_p95=values[math.ceil(len(values)*.95)-1] if values else None,cpu_percent_max=max(values) if values else None)
+        for out in case['roles'].values():
+            values=sorted(out['cpu_percent_samples'])
+            out.update(cpu_percent_mean=round(sum(values)/len(values),3),cpu_percent_p95=values[math.ceil(len(values)*.95)-1],cpu_percent_max=max(values),
+                network_delta_bytes=[b-a for a,b in zip(out['network_first_bytes'],out['network_last_bytes'])],
+                block_delta_bytes=[b-a for a,b in zip(out['block_first_bytes'],out['block_last_bytes'])])
+    return result
+
+rows=[];errors=[];began=time.monotonic()
+with RAW.open('w') as stream:
+    RAW.chmod(0o600)
+    for _ in range(720):
+        if time.monotonic()-began>=3600:break
+        try:
+            found=locate()
+            if found:
+                artifact,port,age,listening,driver,api_directory,creation=found
+                pg=docker('ps','--quiet','--filter','label=threatlens.qualification.run','--filter',f'publish={port}').splitlines()
+                if len(pg)!=1:raise RuntimeError('Owned PostgreSQL port did not resolve uniquely')
+                run=docker('inspect','--format','{{index .Config.Labels "threatlens.qualification.run"}}',pg[0])
+                if not re.fullmatch('[a-f0-9]{32}',run):raise RuntimeError('Owned qualification label is malformed')
+                ids=docker('ps','--quiet','--filter',f'label=threatlens.qualification.run={run}').splitlines()
+                stats=docker('stats','--no-stream','--format','{{json .}}',*ids)
+                services={}
+                for line in stats.splitlines():
+                    value=json.loads(line);identity=value['ID']
+                    role=docker('inspect','--format','{{index .Config.Labels "com.docker.compose.service"}}',identity)
+                    if role not in {'postgres','redis','nginx'}:raise RuntimeError('Unexpected role inside exact owned label')
+                    memory=parse_memory_observation(docker('exec',identity,'cat','/sys/fs/cgroup/memory.current','/sys/fs/cgroup/memory.peak','/sys/fs/cgroup/memory.events',timeout=5))
+                    cpu=float(value['CPUPerc'].removesuffix('%'))
+                    if not math.isfinite(cpu) or cpu<0:raise ValueError('Invalid Docker CPU observation')
+                    services[role]={'cpu_percent':cpu,'network_bytes':pair(value['NetIO']),'block_bytes':pair(value['BlockIO']),
+                        'cgroup_memory':memory,'raw_docker_stats':value}
+                row={'observed_at':datetime.now(timezone.utc).isoformat(),'artifact':artifact,'corpus':CASES[artifact][0],'kind':CASES[artifact][1],
+                    'owned_label':f'threatlens.qualification.run={run}','driver_age_seconds':age,'api_listening_logged':listening,'services':services,
+                    'host_roles':host_roles(driver,api_directory,creation)}
+                rows.append(row);stream.write(json.dumps(row,separators=(',',':'))+'\n');stream.flush()
+                aggregate=summarize(rows);aggregate['observation_errors']=errors
+                AGGREGATE.write_text(json.dumps(aggregate,indent=2,sort_keys=True)+'\n');AGGREGATE.chmod(0o600)
+            if PROGRESS.exists():
+                progress=json.loads(PROGRESS.read_text())
+                if any(row.get('exit_code') for row in progress) or any(row['corpus']==100000 and row['kind']=='candidate' for row in progress):break
+        except (OSError,ValueError,KeyError,RuntimeError,subprocess.SubprocessError) as exc:
+            errors.append({'at':datetime.now(timezone.utc).isoformat(),'type':type(exc).__name__,'message':str(exc)[:160]})
+        time.sleep(5)
+result=summarize(rows);result['observation_errors']=errors
+result['finished_at']=datetime.now(timezone.utc).isoformat();result['raw_sha256']=hashlib.sha256(RAW.read_bytes()).hexdigest()
+AGGREGATE.write_text(json.dumps(result,indent=2,sort_keys=True)+'\n');AGGREGATE.chmod(0o600)
+print(json.dumps({'samples':len(rows),'errors':len(errors),'aggregate':str(AGGREGATE)}))

@@ -1,0 +1,21 @@
+{
+  "committed_source": "7221c5019ee9c26951c660c817362d8f871c0af4",
+  "review_scope": "Separate read-only maintenance_test_review agent; final77 bounded tests and negative probes. Source approval to run declared experiment, not a production-capacity guarantee.",
+  "reviewed_files_sha256": {
+    "backend/scripts/compare_capacity_runs.py": "c674fc12492fd9172fa32460b05ce12048da6d2d18b99f0347b84c6455a7256c",
+    "backend/scripts/topology_capacity_results.py": "c789bf46205cb8ade50abfa12b30d3c0214f6add7ce436c4f58044e8c62b2dee",
+    "backend/tests/capacity/workload_support.py": "93abb59cb9108be654be311babb709624f84ea0d84723ecb8a855aa35a575de9",
+    "backend/tests/unit/test_qualification_schema_binding.py": "f62bba514791ebe3bd82063758ed16650045451d2d4f7ea77fd4b7124ac63f06",
+    "backend/tests/unit/test_topology_capacity_results.py": "d6d9de4b27c92199876ae14256a9863b93f1bd0aea57b2de674b44214ce63753",
+    "scripts/operations/qualification_fixture.py": "098a4b2d03d68c77d3a74e12baae614e9fddda06381ba12a67dd6063421c0f7f",
+    "scripts/operations/qualification_retained_fixture.py": "4f84527a701b0b8445437e81616d658ebb70a13f42a7575f2b1a50be9a86f682",
+    "scripts/operations/qualification_runtime.py": "9bca7840e245bdf41aff3d88ee95da3e367f6aded136ecd03a6dcf18f78d08da",
+    "scripts/operations/qualification_workload.py": "a4d19250ed257a0e138ffd56673cfe4c59d38ca26c0ff4c7e66ce2679733c1fe",
+    "scripts/operations/qualify_local_topology.py": "ad673da1df68cf02f9047bf916747690de28a138c4c7f92607169244d7ab55e9",
+    "tests/operations/test_host_monitor.py": "fbcdb3365b57800710aca560e92809e6f1716195b29655457a45a29c1f07bea8",
+    "tests/operations/test_local_topology_cleanup.py": "80bf6e2776a5282987bfda4f13922ff5cb23520bef0b59125c9ff1aa74485374",
+    "tests/operations/test_retained_capacity.py": "3e710f9886a1f22f9cfa47b95b35c05c25c39b8e5a2a6af6970832b024b2afe5",
+    "tests/operations/test_topology_process_cleanup.py": "540dc808c4ec50b09fd03fd1ab2c1e557f35a812ef49416afbf67634f6f2cf63",
+    "web/browser/server/fixture_server.py": "c3b9fa45d47ead0abc767ad58ba260e8c082f77f4ee7a44a677814f58ca74980"
+  }
+}

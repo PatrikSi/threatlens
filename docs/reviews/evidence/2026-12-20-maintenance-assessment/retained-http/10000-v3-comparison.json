@@ -1,0 +1,315 @@
+{
+  "baseline_source": "4e14aba581384d1aa0cb455cf25cb219ae578e1999d1d4bf76b32419f973d286",
+  "candidate_source": "67323fc80f4468cceee988fb4a152f6e6d4334b7262cce24ed8c2e3db96de6ba",
+  "compatible": true,
+  "conclusive": true,
+  "incompatible_fields": [],
+  "kind": "retained_http_capacity_comparison",
+  "measurement_contract": "retained-http-mixed-v3",
+  "memory_observations": {
+    "baseline": {
+      "nginx": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 4444160,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 7634944,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      },
+      "postgres": {
+        "configured_limit_bytes": 1073741824,
+        "current_bytes": 418684928,
+        "independently_observed_limit_bytes": 1073741824,
+        "max_boundary_events": 0,
+        "peak_bytes": 428302336,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      },
+      "redis": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 5062656,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 9166848,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      }
+    },
+    "candidate": {
+      "nginx": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 3964928,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 7798784,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      },
+      "postgres": {
+        "configured_limit_bytes": 1073741824,
+        "current_bytes": 252416000,
+        "independently_observed_limit_bytes": 1073741824,
+        "max_boundary_events": 0,
+        "peak_bytes": 435503104,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      },
+      "redis": {
+        "configured_limit_bytes": 134217728,
+        "current_bytes": 5840896,
+        "independently_observed_limit_bytes": 134217728,
+        "max_boundary_events": 0,
+        "peak_bytes": 8708096,
+        "peak_over_configured_bytes": 0,
+        "pressure_observed": false
+      }
+    }
+  },
+  "memory_reference": "https://docs.kernel.org/6.8/admin-guide/cgroup-v2.html#memory-interface-files",
+  "metrics": [
+    {
+      "baseline": 49.564,
+      "candidate": 33.336,
+      "delta_percent": -32.742,
+      "metric": "p50_ms",
+      "path": "items",
+      "readers": 1,
+      "sample_counts": [
+        46,
+        48
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 81.01,
+      "candidate": 63.194,
+      "delta_percent": -21.992,
+      "metric": "p95_ms",
+      "path": "items",
+      "readers": 1,
+      "sample_counts": [
+        46,
+        48
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 66.968,
+      "candidate": 64.205,
+      "delta_percent": -4.126,
+      "metric": "p50_ms",
+      "path": "statistics",
+      "readers": 1,
+      "sample_counts": [
+        46,
+        48
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 120.836,
+      "candidate": 96.285,
+      "delta_percent": -20.318,
+      "metric": "p95_ms",
+      "path": "statistics",
+      "readers": 1,
+      "sample_counts": [
+        46,
+        48
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 69.132,
+      "candidate": 68.931,
+      "delta_percent": -0.291,
+      "metric": "p50_ms",
+      "path": "exports",
+      "readers": 1,
+      "sample_counts": [
+        46,
+        47
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 135.197,
+      "candidate": 135.54,
+      "delta_percent": 0.254,
+      "metric": "p95_ms",
+      "path": "exports",
+      "readers": 1,
+      "sample_counts": [
+        46,
+        47
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 60.879,
+      "candidate": 40.941,
+      "delta_percent": -32.75,
+      "metric": "p50_ms",
+      "path": "items",
+      "readers": 5,
+      "sample_counts": [
+        208,
+        217
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 109.254,
+      "candidate": 85.311,
+      "delta_percent": -21.915,
+      "metric": "p95_ms",
+      "path": "items",
+      "readers": 5,
+      "sample_counts": [
+        208,
+        217
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 83.798,
+      "candidate": 77.079,
+      "delta_percent": -8.018,
+      "metric": "p50_ms",
+      "path": "statistics",
+      "readers": 5,
+      "sample_counts": [
+        207,
+        219
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 133.821,
+      "candidate": 127.244,
+      "delta_percent": -4.915,
+      "metric": "p95_ms",
+      "path": "statistics",
+      "readers": 5,
+      "sample_counts": [
+        207,
+        219
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 102.145,
+      "candidate": 104.945,
+      "delta_percent": 2.741,
+      "metric": "p50_ms",
+      "path": "exports",
+      "readers": 5,
+      "sample_counts": [
+        206,
+        217
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 192.673,
+      "candidate": 185.372,
+      "delta_percent": -3.789,
+      "metric": "p95_ms",
+      "path": "exports",
+      "readers": 5,
+      "sample_counts": [
+        206,
+        217
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 411.124,
+      "candidate": 374.925,
+      "delta_percent": -8.805,
+      "metric": "p50_ms",
+      "path": "items",
+      "readers": 20,
+      "sample_counts": [
+        311,
+        315
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 771.348,
+      "candidate": 894.344,
+      "delta_percent": 15.946,
+      "metric": "p95_ms",
+      "path": "items",
+      "readers": 20,
+      "sample_counts": [
+        311,
+        315
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 432.072,
+      "candidate": 434.82,
+      "delta_percent": 0.636,
+      "metric": "p50_ms",
+      "path": "statistics",
+      "readers": 20,
+      "sample_counts": [
+        312,
+        317
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 841.614,
+      "candidate": 880.385,
+      "delta_percent": 4.607,
+      "metric": "p95_ms",
+      "path": "statistics",
+      "readers": 20,
+      "sample_counts": [
+        312,
+        317
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 502.52,
+      "candidate": 501.181,
+      "delta_percent": -0.266,
+      "metric": "p50_ms",
+      "path": "exports",
+      "readers": 20,
+      "sample_counts": [
+        314,
+        318
+      ],
+      "status": "within_guardrail"
+    },
+    {
+      "baseline": 1060.808,
+      "candidate": 983.237,
+      "delta_percent": -7.312,
+      "metric": "p95_ms",
+      "path": "exports",
+      "readers": 20,
+      "sample_counts": [
+        314,
+        318
+      ],
+      "status": "within_guardrail"
+    }
+  ],
+  "navigation": {
+    "baseline": "offset",
+    "candidate": "cursor"
+  },
+  "regression_percent": 20,
+  "regressions": [],
+  "resource_pressure_warnings": [],
+  "schema_version": 1,
+  "scope": "Same-harness/configuration observations; operator must establish the same physical host. Not a production SLA."
+}

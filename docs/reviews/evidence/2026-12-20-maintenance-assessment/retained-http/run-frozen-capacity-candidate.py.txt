@@ -1,0 +1,19 @@
+from pathlib import Path
+import json,subprocess,time
+state=Path('/home/patrik/.local/state/threatlens/maintenance-20261220');repo=Path('/home/patrik/threatlens')
+handoff=json.loads((state/'capacity-60s-boundary-handoff.json').read_text());artifact=state/'http-capacity-100000-candidate-v3-60s-final.json'
+command=[str(state/'venv-candidate/bin/python'),'scripts/operations/qualify_local_topology.py','--output',str(artifact),
+ '--duration-seconds','60','--target-id','maintenance-read-100000-v3-60s','--web-image','threatlens-maintenance:web-inventory',
+ '--retained-items','100000','--reader-phases','1,5,20','--expected-navigation','cursor','--max-rss-mib','4096',
+ '--max-p95-ms','60000','--source-root',handoff['candidate_source_root']]
+began=time.monotonic();log=artifact.with_suffix('.log')
+with log.open('w') as stream:
+ log.chmod(0o600)
+ result=subprocess.run(['timeout','--signal=TERM','--kill-after=180s','20m',*command],cwd=repo,stdout=stream,stderr=subprocess.STDOUT,check=False)
+row={'corpus':100000,'kind':'candidate','command':command,'exit_code':result.returncode,'elapsed_seconds':round(time.monotonic()-began,3)}
+if artifact.exists():
+ measured=json.loads(artifact.read_text());row.update(status=measured.get('status'),failure=measured.get('failure'),cleanup=measured.get('cleanup'))
+p=state/'http-capacity-v3-60s-matrix-progress.json';progress=json.loads(p.read_text());progress.append(row);p.write_text(json.dumps(progress,indent=2)+'\n')
+(state/'http-capacity-v3-60s-candidate-progress.json').write_text(json.dumps([row],indent=2)+'\n')
+print(json.dumps({key:value for key,value in row.items() if key!='command'}),flush=True)
+raise SystemExit(result.returncode)

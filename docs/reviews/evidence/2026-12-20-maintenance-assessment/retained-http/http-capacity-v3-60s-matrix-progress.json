@@ -1,0 +1,61 @@
+[
+  {
+    "corpus": 100000,
+    "kind": "baseline",
+    "exit_code": 1,
+    "exit_status_encoded": 256,
+    "exit_status_source": "Owned unreaped timeout child /proc/PID/stat field52; matching parent and timeout comm",
+    "status": "failed",
+    "failure": {
+      "message": "Mixed workload exceeded HTTP correctness/latency objectives",
+      "type": "RuntimeError"
+    },
+    "cleanup": {
+      "errors": [],
+      "exact_label": "threatlens.qualification.run=277a515bbb6f4255a7d07609e6c6a517",
+      "remaining_container_ids": [],
+      "remaining_process_roles": [],
+      "status": "passed"
+    },
+    "artifact_elapsed_seconds": 353.432376
+  },
+  {
+    "corpus": 100000,
+    "kind": "candidate",
+    "command": [
+      "/home/patrik/.local/state/threatlens/maintenance-20261220/venv-candidate/bin/python",
+      "scripts/operations/qualify_local_topology.py",
+      "--output",
+      "/home/patrik/.local/state/threatlens/maintenance-20261220/http-capacity-100000-candidate-v3-60s-final.json",
+      "--duration-seconds",
+      "60",
+      "--target-id",
+      "maintenance-read-100000-v3-60s",
+      "--web-image",
+      "threatlens-maintenance:web-inventory",
+      "--retained-items",
+      "100000",
+      "--reader-phases",
+      "1,5,20",
+      "--expected-navigation",
+      "cursor",
+      "--max-rss-mib",
+      "4096",
+      "--max-p95-ms",
+      "60000",
+      "--source-root",
+      "/home/patrik/.local/state/threatlens/maintenance-20261220/candidate-100k-60s-frozen-7221c501"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 443.661,
+    "status": "passed",
+    "failure": null,
+    "cleanup": {
+      "errors": [],
+      "exact_label": "threatlens.qualification.run=e40dc4f304624046becb3125cb70d8bf",
+      "remaining_container_ids": [],
+      "remaining_process_roles": [],
+      "status": "passed"
+    }
+  }
+]
