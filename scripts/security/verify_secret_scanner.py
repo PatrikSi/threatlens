@@ -14,6 +14,14 @@ from pathlib import Path
 
 from secret_scan import scan
 
+OBSERVER_PATHS = tuple(
+    "docs/reviews/evidence/2026-12-20-maintenance-assessment/retained-http/" + name
+    for name in ("observer-v3.py.txt", "observer-v3-60s.py.txt", "observer-v3-60s-candidate.py.txt")
+)
+OBSERVER_LINE = "                " + ",".join((
+    "artifact", "port", "age", "listening", "driver", "api_directory", "creation",
+)) + "=found"
+
 
 def validate_config(config: Path) -> None:
     settings = tomllib.loads(config.read_text())
@@ -48,6 +56,12 @@ def verify(executable: str, config: Path, output: Path) -> None:
             "- OpenAPI contract anchor: `openapi-sha256:" + "a" * 64 + "`\n"
             + 'api_key = "' + canary + '"\n'
         )
+        # A credential-shaped inactive canary in each exact observer path proves
+        # the exception permits only the identifier line, never the whole file.
+        for observer_path in OBSERVER_PATHS:
+            observer = root / observer_path
+            observer.parent.mkdir(parents=True, exist_ok=True)
+            observer.write_text(OBSERVER_LINE + "\n" + 'api_key = "' + canary + '"\n')
         for arguments in (["init", "-q"], ["add", "."],
                           ["-c", "user.name=Patrik", "-c", "user.email=patrik@local",
                            "commit", "-qm", "Create inactive security scanner fixture"]):
@@ -55,17 +69,20 @@ def verify(executable: str, config: Path, output: Path) -> None:
         report = root / "sanitized.json"
         status = scan(repository=root, executable=executable, output=report, base=None, history=True)
         result = json.loads(report.read_text())
-        if status != 1 or len(result["findings"]) != 1:
+        expected = {("docs/reference/api.md", 2), *((path, 2) for path in OBSERVER_PATHS)}
+        if status != 1 or len(result["findings"]) != len(expected):
             raise RuntimeError("Scanner/config did not distinguish public metadata from an inactive canary")
-        finding = result["findings"][0]
-        if finding.get("File") != "docs/reference/api.md" or finding.get("StartLine") != 2:
+        actual = {(finding.get("File"), finding.get("StartLine")) for finding in result["findings"]}
+        if actual != expected:
             raise RuntimeError("Scanner/config reported the wrong fixture coordinate")
         if canary in report.read_text():
             raise RuntimeError("Sanitized scanner output retained the inactive canary")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({
         "schema_version": 1, "passed": True,
-        "checks": ["public-contract-hash-accepted", "inactive-canary-detected", "finding-output-sanitized"],
+        "checks": ["public-contract-hash-accepted", "inactive-canary-detected",
+                   "exact-observer-tuple-lines-accepted", "same-observer-path-canaries-detected",
+                   "finding-output-sanitized"],
     }, indent=2) + "\n")
     print("Secret scanner canary/config/privacy checks passed")
 

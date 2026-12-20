@@ -39,6 +39,17 @@ regexes = [
 ]
 
 [[rules.allowlists]]
+description = "Exact identifier-only tuple assignment in three retained observer sources"
+condition = "AND"
+paths = [
+  '''^docs/reviews/evidence/2026-12-20-maintenance-assessment/retained-http/observer-v3\.py\.txt$''',
+  '''^docs/reviews/evidence/2026-12-20-maintenance-assessment/retained-http/observer-v3-60s\.py\.txt$''',
+  '''^docs/reviews/evidence/2026-12-20-maintenance-assessment/retained-http/observer-v3-60s-candidate\.py\.txt$''',
+]
+regexTarget = "line"
+regexes = ['''^\s*artifact\s*,\s*port\s*,\s*age\s*,\s*listening\s*,\s*driver\s*,\s*api_directory\s*,\s*creation\s*=\s*found\s*$''']
+
+[[rules.allowlists]]
 description = "Exact reviewed synthetic fixture or non-secret code identifier"
 condition = "AND"
 paths = ['''^backend/app/services/local_mfa\.py$''']
