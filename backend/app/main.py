@@ -30,6 +30,7 @@ from app.db import session as db_session
 from app.services.export_transport import ExportTransferDeadlineMiddleware
 from app.services.mcp_transport import MCPTransportMiddleware
 from app.core.request_ids import normalize_request_id as _normalize_request_id
+from app.core.response_cache_policy import PrivateResponseCachePolicyMiddleware
 from app.route_registry import API_ROUTERS as API_ROUTERS, mount_api_routes
 from app.services.encrypted_data_inventory import (
     record_startup_encrypted_data_inventory_error,
@@ -197,6 +198,7 @@ async def request_logging_middleware(request: Request, call_next):
 
 app.add_middleware(ExportTransferDeadlineMiddleware)
 app.add_middleware(MCPTransportMiddleware)
+app.add_middleware(PrivateResponseCachePolicyMiddleware)
 
 
 def _request_log_fields(

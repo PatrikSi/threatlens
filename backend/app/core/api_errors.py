@@ -233,6 +233,12 @@ def error_response(
     headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     response_headers = dict(headers or {})
+    # Starlette's unhandled-error boundary is outside user middleware. Apply the
+    # private policy here as well so sanitized 500 responses cannot be cached.
+    for name in tuple(response_headers):
+        if name.lower() == "cache-control":
+            del response_headers[name]
+    response_headers["Cache-Control"] = "no-store"
     response_headers["X-Request-ID"] = request_id
     error_payload: dict[str, Any] = {
         "code": code or error_code_for_status(status_code),

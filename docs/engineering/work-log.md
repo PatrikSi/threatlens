@@ -825,3 +825,19 @@ separate. Separate agents own backend query measurements, frontend loading and
 security hardening; shared manifests/workflows and commits are serialized here.
 Next: refresh compatible dependency graphs, audit isolated candidate environments
 and complete the measured security/performance increments. No release claim.
+
+
+## 2026-12-20 — Apply explicit private API cache policy
+
+Added pure ASGI response-start middleware and the outer unhandled-error fallback
+so backend HTTP responses consistently carry `Cache-Control: no-store`, without
+buffering streaming bodies or changing transfer deadlines. nginx-served public
+immutable assets remain separate. Changed `app/main.py`, `core/api_errors.py`,
+new `core/response_cache_policy.py` and focused unit/integration regressions.
+The exact combined command for `test_response_cache_policy.py`,
+`test_api_cache_policy.py` and `test_api_errors.py` passes 29 tests against an
+owned disposable PostgreSQL fixture; pinned Ruff passes. Full integrated gates
+remain pending. Read-only verification also confirms enabled repository secret
+scanning, push protection, Dependabot alerts/security updates after authorized
+settings updates; validity/non-provider settings remain disabled and need API
+capability investigation. Next: finish dependency graphs and measured probes.
