@@ -1100,3 +1100,37 @@ zero findings. Full unpartitioned backend and corrected capacity trials remain
 active; these c55 images are not the eventual versioned final-source artifacts.
 Private native-stack-tl-maintenance-1a6589f6ed99 evidence binds image IDs, quotas,
 source/helper hashes, commands/outcomes and cleanup.
+
+
+## 2026-12-20 — Freeze reviewed retained HTTP capacity qualification
+
+Extended the existing disposable topology qualifier with 10k/100k retained
+corpora, actual authenticated offset/cursor reads at 1/5/20 paced readers,
+credential-bound processing admission, controlled RSS normalization/upsert and
+article fetching, disjoint full-text exports, and positive provider task/receipt/
+usage evidence. Source/runtime/image/resource fingerprints, raw HTTP attempts,
+DB/broker/retry observations, sampled process RSS, cgroup peaks/OOMs and exact
+process/container cleanup are retained. The wrapper now forwards the mounted
+product schema and verifies actual cursor responses/continuations; required-field
+comparison rejects absent evidence, forged summaries and incomplete background
+work rather than accepting equality between missing fields.
+
+Kept failed fixture/60-second trials and completed legacy-offset observations.
+The 100k baseline at PostgreSQL 0.5 CPU genuinely exhausted its 3+1 API pool; the
+explicit final v3 profile uniformly assigns PostgreSQL 1 CPU, host processes 1 CPU
+and Redis/nginx 0.25 CPU each, unchanged nominal 5.25 GiB guard-plus-container memory
+and 300-second normal-backoff settlement ceilings. Controlled AI is synchronous
+provider-service contention, not Celery AI throughput; native feed polling and
+final application-image/browser qualification remain separate gates.
+
+Independent review approved the exact final 15-file source manifest and replayed
+the original schema/omission/cleanup/export evidence failures. Config-consistent
+Ruff, 72 focused backend cases (45 comparator, 2 mounted-ASGI, 25 legacy contracts)
+and 200 operations tests pass; the one explicitly gated host-loss drill is skipped.
+The v3 small smoke passes 46/46 HTTP 200 with 14 actual cursor continuations, all
+accepted background evidence, and no remaining owned process/container resources.
+The full four-case v3 matrix and separate owned host/container utilization observer
+are active. Final paired outcomes/evidence are pending; this is a reviewed tool
+checkpoint, not a production-capacity claim. Committing these same bytes can
+change recorded Git revision/dirty metadata without changing measured source
+content hashes.

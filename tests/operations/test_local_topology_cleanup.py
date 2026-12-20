@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import shutil
 from types import ModuleType
 import unittest
 from unittest.mock import MagicMock, patch
@@ -164,7 +165,14 @@ class LocalTopologyCleanupTests(unittest.TestCase):
             patches.enter_context(patch.object(qualify_local_topology.platform, "platform", return_value="synthetic Linux"))
             patches.enter_context(patch.object(qualify_local_topology.subprocess, "check_output", side_effect=["a" * 40, ""]))
             patches.enter_context(patch.object(qualify_local_topology.shutil, "copytree"))
-            patches.enter_context(patch.object(qualify_local_topology.shutil, "copy2"))
+            copy_file = shutil.copy2
+            def materialize_config(source, destination):
+                # The CLI fingerprints the actual copied nginx configuration.
+                # Keep its controlled test file while leaving source snapshots mocked.
+                if Path(source).name == "nginx.conf":
+                    return copy_file(source, destination)
+                return None
+            patches.enter_context(patch.object(qualify_local_topology.shutil, "copy2", side_effect=materialize_config))
             patches.enter_context(patch.object(qualify_local_topology, "free_port", side_effect=[17000, 17001]))
             patches.enter_context(patch.object(qualify_local_topology.httpx, "Client"))
             patches.enter_context(patch.object(qualify_local_topology, "wait_http"))

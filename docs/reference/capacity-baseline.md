@@ -121,6 +121,101 @@ fixture provisioning and migrations happen before that timer.
 
 ## Interpreting and extending a baseline
 
+### Retained-corpus authenticated HTTP workload
+
+The existing local topology qualifier also supports a read-focused retained
+corpus, using its real nginx proxy, authenticated API, PostgreSQL, Redis and
+separate processing/export/maintenance/notification/AI consumers:
+
+```bash
+REVIEW_PYTHON=/absolute/path/to/the/review-environment/bin/python
+"$REVIEW_PYTHON" scripts/operations/qualify_local_topology.py \
+  --output /tmp/threatlens-retained-http.json \
+  --target-id local-retained-comparison \
+  --web-image threatlens-web:dev \
+  --retained-items 10000 --article-bytes 2048 \
+  --expected-navigation cursor \
+  --reader-phases 1,5,20 --duration-seconds 30 \
+  --max-rss-mib 4096 --max-p95-ms 60000
+```
+
+Use `--retained-items 100000` for the larger explicit scenario. The duration is
+per reader phase; readers are paced closed-loop with a 150 ms pause after each
+request. `--source-root /path/to/another/checkout` snapshots the other checkout's
+backend/migrations and nginx configuration while keeping the measurement
+harness constant. Use that checkout's appropriate isolated Python environment
+and the same nginx image/runtime constraints for a baseline/candidate pair.
+The image supplies nginx and static files; the measured API and workers run
+from the separately fingerprinted host-source snapshot. This does not qualify
+the final application image or browser rendering.
+
+The corpus has 20 synthetic feeds, with three times a peer's population in the
+first feed. Bodies are bounded repetitive synthetic text; their compression and
+storage do not model arbitrary documents. The qualifier activates enforced
+handling policy through the normal preflight. The retained HTTP contract
+`retained-http-mixed-v3` normalizes controlled loopback RSS with the production
+connector and item-upsert service, then accepts article work through the actual
+authenticated processing recovery API. Classification and IOC work for 40
+additional articles use that same admission API, spread over eight feeds to
+respect the unchanged per-feed dispatch bound. The production dispatcher is
+explicitly awakened every five seconds; the normal missing-article repair grace
+is retained. Warm-up and final settlement each have an explicit 300-second
+ceiling, allowing the normal 60-second and 120-second durable retry backoffs.
+Readiness, complete evidence, empty modeled queues and provider reconciliation are
+still mandatory. Timing settings participate in baseline/candidate compatibility;
+earlier failed 60-second trials remain failures under their original envelope.
+Native feed-poll scheduling and coordinator admission are outside this contract.
+The retained archive starts with current classification and
+completed empty IOC state, avoiding an accidental archive reprocessing backlog.
+Independently checked disjoint full-text exports and deterministic loopback
+provider operations run concurrently, with durable task/receipt/usage
+reconciliation. These controlled connection tests execute synchronously in a
+qualification API thread through the production AI services. They measure
+provider admission/persistence contention; the separate AI consumer and empty
+AI queue do not establish Celery AI throughput. No paid provider or external
+source is used.
+
+Each phase mixes item navigation, overview statistics and export-library reads.
+Where the source supports `/items/library`, navigation uses its count-free
+cursor contract; older sources use the legacy offset contract. The artifact
+records that workflow difference rather than treating the response contracts
+as identical. `--expected-navigation cursor` asserts the source under test has
+that capability; use `offset` for older sources. The outer fixture forwards the
+mounted product's schema, and cursor responses and continuation requests are
+checked through the real authenticated HTTP route. It retains all attempt
+statuses, per-path latency distributions,
+sample counts, background recovery, broker depths/unacknowledged work, durable
+active-fixture work age and bounded retry/lease diagnostics, lock-waiting query
+observations and process RSS. Cgroup memory peaks/OOM counters and the independent
+host observer are also retained. Queue depth covers the exercised default,
+ingest, processing, exports, AI, maintenance and notification queues; other
+lifecycle/report queue families are outside this workload. HTTP response sizes
+are decoded body bytes, rather than isolated network-wire measurements. The
+separate campaign observer can record host-role CPU utilization and Docker CPU,
+network and block-I/O counters without changing the workload. Docker cannot
+attribute nginx host-network traffic, and utilization samples are not flamegraphs.
+Samples below 30 per path are labeled inconclusive for tail comparisons.
+
+In this mode, API/workers/client share one host CPU affinity; Docker quotas
+total another 1.5 CPUs (PostgreSQL 1, Redis/nginx 0.25 each). This explicit 2.5-CPU
+lab envelope follows a retained 0.5-CPU PostgreSQL saturation/pool-timeout trial;
+it is applied uniformly to both sources and corpora. PostgreSQL is capped at
+1 GiB and Redis/nginx at 128 MiB each,
+with swap disabled for those owned containers. The configured process RSS guard
+plus those container limits gives a nominal 5.25 GiB envelope with the command
+above. API/worker processes are sampled and stopped on observed excess, rather
+than placed in a shared memory cgroup; short peaks between samples can be missed.
+The load-driver and observer RSS are outside that guard.
+Container peaks are per-service lifetime maxima, not necessarily simultaneous. The 60-second
+latency argument above is a safety ceiling, not a latency objective or SLA.
+Review actual timings, failure/rejection counts, sample sufficiency and the
+shared-host conditions before drawing conclusions.
+
+Inherited test database, broker and browser-target URLs are rejected. Only
+randomly named owned local services are created; their exact cleanup outcome is
+part of the artifact. The regular topology workload and the older capacity
+profiles keep their separate measurement contracts.
+
 The [2026-09-08 integrated baseline](../reviews/capacity/2026-09-08-integrated-baseline.json)
 at source revision `0209678` passed all provisional budgets. It used 500 retained
 32 KiB articles and a 60-article ingest burst while the three service loops ran.

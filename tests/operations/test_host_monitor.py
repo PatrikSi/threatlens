@@ -174,14 +174,14 @@ class HostMonitorTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 validate_export(body(changed), expected={"a", "b"}, article_chars=9)
 
-    def test_exited_worker_is_a_failed_qualification_not_zero_memory(self):
+    def test_reaped_worker_is_a_failed_qualification_not_zero_memory(self):
         from unittest.mock import Mock
         with tempfile.TemporaryDirectory() as directory:
             topology = DisposableTopology(Path(directory))
             process = Mock()
-            process.poll.return_value = 1
+            process.returncode = 1
             topology.processes["maintenance"] = process
-            with self.assertRaisesRegex(RuntimeError, "exited"):
+            with self.assertRaisesRegex(RuntimeError, "reaped"):
                 topology.memory()
 
     def test_cleanup_attempts_every_owned_resource_after_one_timeout(self):

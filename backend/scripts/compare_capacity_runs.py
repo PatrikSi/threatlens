@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from capacity_results import compare_results
+from topology_capacity_results import CONTRACT, compare_topology_results
 
 
 def main():
@@ -18,9 +19,13 @@ def main():
     if not 0 <= args.regression_percent <= 1000:
         parser.error("regression percent must be between 0 and 1000")
     try:
-        result = compare_results(
-            json.loads(args.baseline.read_text()),
-            json.loads(args.candidate.read_text()),
+        baseline = json.loads(args.baseline.read_text())
+        candidate = json.loads(args.candidate.read_text())
+        compare = compare_topology_results if (
+            baseline.get("measurement_contract") == CONTRACT or candidate.get("measurement_contract") == CONTRACT
+        ) else compare_results
+        result = compare(
+            baseline, candidate,
             regression_percent=args.regression_percent,
         )
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
