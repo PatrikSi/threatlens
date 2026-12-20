@@ -23,14 +23,14 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "10.1.0",
-    "react-router-dom": "7.18.5",
+    "react-router-dom": "7.18.8",
     "remark-gfm": "4.0.1",
-    "tabbable": "6.5.2"
+    "tabbable": "6.5.3"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "1.64.1",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/hast": "3.0.5",
     "@types/node": "22.20.5",
@@ -51,6 +51,10 @@
     "vitest": "4.1.12"
   },
   "overrides": {
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.19"
+  },
+  "packageManager": "npm@11.21.3",
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

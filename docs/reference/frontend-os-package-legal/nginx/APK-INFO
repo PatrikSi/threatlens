@@ -1,18 +1,18 @@
-C:Q17WDBYPWcq5TOzbzlcyM4Qesr/1U=
+C:Q1VvSAfzF0WcTkTgA6y1mNDBWvDSw=
 P:nginx
-V:1.31.7-r1
+V:1.31.11-r1
 A:x86_64
-S:1320265
-I:2926320
+S:1324363
+I:2934512
 T:High performance web server
 U:https://nginx.org/
 L:2-clause BSD-like license
 o:nginx
 m:NGINX Packaging <nginx-packaging@f5.com>
-t:1790895864
+t:1796235707
 k:1
 D:/bin/sh so:libc.musl-x86_64.so.1 so:libcrypto.so.3 so:libpcre2-8.so.0 so:libssl.so.3 so:libz.so.1
-p:nginx-r1.31.7 cmd:nginx-debug=1.31.7-r1 cmd:nginx=1.31.7-r1
+p:nginx-r1.31.11 cmd:nginx-debug=1.31.11-r1 cmd:nginx=1.31.11-r1
 r:nginx-common nginx-initscripts nginx-lua nginx-rtmp
 F:etc
 F:etc/conf.d
@@ -55,10 +55,10 @@ F:usr/lib/nginx/modules
 F:usr/sbin
 R:nginx
 a:0:0:755
-Z:Q1JeyTyOBdFuyMBTBAZcBcAa6JbBE=
+Z:Q1b104hGXvjxu05epqjRP3zLtNpVs=
 R:nginx-debug
 a:0:0:755
-Z:Q1GpjBBxwaDci80Wv0ffSnrOaJPC4=
+Z:Q1BW3SDbWLJKbgWeBlOmCdFopqjAQ=
 F:usr/share
 F:usr/share/licenses
 F:usr/share/licenses/nginx

@@ -1,27 +1,27 @@
-C:Q1+uEH7ZZEHal15Uwm65tS5UC4+zs=
+C:Q1YuoLTkzHCKTXdsG6FYxJK9st96k=
 P:nginx-module-acme
-V:1.31.7.0.4.1-r1
+V:1.31.11.0.4.2-r1
 A:x86_64
-S:2851616
-I:8236461
+S:2842476
+I:8224141
 T:nginx nginx-acme
 U:https://nginx.org/
 L:2-clause BSD-like license
 o:nginx-module-acme
 m:NGINX Packaging <nginx-packaging@f5.com>
-t:1790895919
-D:nginx~1.31.7 nginx-r1.31.7 /bin/sh so:libc.musl-x86_64.so.1 so:libgcc_s.so.1
-p:nginx-module-acme-r1.31.7
+t:1796235761
+D:nginx~1.31.11 nginx-r1.31.11 /bin/sh so:libc.musl-x86_64.so.1 so:libgcc_s.so.1
+p:nginx-module-acme-r1.31.11
 F:usr
 F:usr/lib
 F:usr/lib/nginx
 F:usr/lib/nginx/modules
 R:ngx_http_acme_module-debug.so
 a:0:0:755
-Z:Q13THsmPFsFwihIiqz/UjOCw96/Mg=
+Z:Q1SMaiOjyoP7oCXl9pPShU6hOxdVc=
 R:ngx_http_acme_module.so
 a:0:0:755
-Z:Q1/kmbdduy3rGcpsgtwWxqtVkrI2M=
+Z:Q1BmO0d0R00SbCromtlCU4dXiXUyo=
 F:usr/share
 F:usr/share/licenses
 F:usr/share/licenses/nginx-module-acme

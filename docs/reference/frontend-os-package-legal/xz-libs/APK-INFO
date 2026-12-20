@@ -1,23 +1,23 @@
-C:Q1hQEGWxhighYwF0xmO0WXRGLCluE=
+C:Q1btLXdWB46JxnAGpZblb8wdCnwOg=
 P:xz-libs
-V:5.8.4-r0
+V:5.8.5-r0
 A:x86_64
-S:118503
-I:227192
+S:120375
+I:235384
 T:Library and CLI tools for XZ and LZMA compressed files (libraries)
 U:https://tukaani.org/xz/
 L:GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later
 o:xz
 m:Natanael Copa <ncopa@alpinelinux.org>
-t:1788989067
-c:0c088d609f9fe69eedd6b4c7f4b99cdad847c20a
+t:1796456540
+c:5504df8c8b316d71b6c1aa4eae2d6f9665326536
 D:so:libc.musl-x86_64.so.1
-p:so:liblzma.so.5=5.8.4
+p:so:liblzma.so.5=5.8.5
 F:usr
 F:usr/lib
 R:liblzma.so.5
 a:0:0:777
-Z:Q1X9pwJMdtq931j7KVHl15qz4osNE=
-R:liblzma.so.5.8.4
+Z:Q1V9ptFC3k2iCpeFxOVoHWvscXsAQ=
+R:liblzma.so.5.8.5
 a:0:0:755
-Z:Q1lnKRYel6OxBo9faZojfOYeLmDUY=
+Z:Q1RwOFDVyvMtw23clTZmzcYUwc3CQ=

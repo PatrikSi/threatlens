@@ -1,17 +1,17 @@
-C:Q127L2larp3aBhPa8tp1FXzjMEkrA=
+C:Q1IZui3SC1NIGtImcEtJNW8PLmK2s=
 P:nginx-module-image-filter
-V:1.31.7-r1
+V:1.31.11-r1
 A:x86_64
-S:13611
+S:13591
 I:47905
 T:nginx image filter dynamic module
 U:https://nginx.org/
 L:2-clause BSD-like license
 o:nginx-module-image-filter
 m:NGINX Packaging <nginx-packaging@f5.com>
-t:1790896069
-D:nginx~1.31.7 nginx-r1.31.7 /bin/sh so:libc.musl-x86_64.so.1 so:libgd.so.3
-p:nginx-module-image-filter-r1.31.7
+t:1796235924
+D:nginx~1.31.11 nginx-r1.31.11 /bin/sh so:libc.musl-x86_64.so.1 so:libgd.so.3
+p:nginx-module-image-filter-r1.31.11
 r:nginx-mod-http-image-filter
 F:usr
 F:usr/lib
@@ -19,10 +19,10 @@ F:usr/lib/nginx
 F:usr/lib/nginx/modules
 R:ngx_http_image_filter_module-debug.so
 a:0:0:755
-Z:Q1T5iwfyW64VR0VeI1QhzYwR0EUfM=
+Z:Q168OtWmDwavDEYIQXYldkxc9+/Nk=
 R:ngx_http_image_filter_module.so
 a:0:0:755
-Z:Q1U/TN0Amiih8IoCIBhlBhNtVq6oY=
+Z:Q1KKY6R+AEN8UoDlv/Fp/A4jZMSso=
 F:usr/share
 F:usr/share/licenses
 F:usr/share/licenses/nginx-module-image-filter

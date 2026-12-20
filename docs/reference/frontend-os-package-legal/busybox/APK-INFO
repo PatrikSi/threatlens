@@ -1,23 +1,23 @@
-C:Q1Ka9nTpjodDZNtwcyx2biecwq7Lw=
+C:Q1Knb/XsusgSLK0sxt3DbtcmEK7ms=
 P:busybox
-V:1.37.0-r32
+V:1.37.0-r35
 A:x86_64
-S:504768
+S:505165
 I:813480
 T:Size optimized toolbox of many common UNIX utilities
 U:https://busybox.net/
 L:GPL-2.0-only
 o:busybox
 m:Sören Tempel <soeren+alpine@soeren-tempel.net>
-t:1796118844
-c:b52cea3aa8201f39769a614bd1a3d422eafc8a1c
+t:1797524148
+c:6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c
 D:so:libc.musl-x86_64.so.1
-p:cmd:busybox=1.37.0-r32
+p:cmd:busybox=1.37.0-r35
 r:busybox-initscripts
 F:bin
 R:busybox
 a:0:0:755
-Z:Q1Q89CTyvVGaNL5/O3OuPY6UWyBjQ=
+Z:Q1lmTEzrcEfCozY9k/ja9MKKiERto=
 F:etc
 R:securetty
 Z:Q1DinOf6JRpCRgM6vNqjOexd3oSnU=

@@ -841,3 +841,34 @@ remain pending. Read-only verification also confirms enabled repository secret
 scanning, push protection, Dependabot alerts/security updates after authorized
 settings updates; validity/non-provider settings remain disabled and need API
 capability investigation. Next: finish dependency graphs and measured probes.
+
+
+## 2026-12-20 — Refresh compatible dependency graphs and native inventories
+
+Updated 13 direct runtime families within existing major lines, development/SDK
+patches and the official SDK to 2.4.0. Normal pip resolution produces 92 runtime
+packages; clean installation, pip check and strict lock/environment audits pass
+with zero findings. Focused dependency/AI/report regressions pass 65 cases.
+The current-line Node 22.24.0 and nginx 1.31.11 native images build; Python remains
+3.12.16 with pip 26.3.1 build tooling. Optional runtime-major migrations remain
+separate from compatible maintenance; no active advisory requires those jumps.
+
+Refreshed frontend resolution normally using pinned npm 11.21.3 after reproducing
+an npm 10 Arborist optional-peer resolution crash. No forced/legacy peer resolution
+was used. minimatch 11.0.19 clears its LOW advisory; full npm ci and audit pass
+with zero findings. Playwright 1.66.1, router 7.18.8 and tabbable 6.5.3 are pinned;
+types/lint/build and 24 focused frontend cases pass. Strict peer/install-script
+policies approve only the exact reviewed esbuild 0.28.2 installer. npm 12 was
+investigated but not adopted. Full final SDK/browser/application gates remain pending.
+
+Copied actual runtime/OS inventories and upstream package legal files from frozen,
+dependency-only native image builds; these are not final application qualification.
+Exact Rollup 4.71.1 and nginx 1.31.11 notices and all compliance mirrors are updated;
+nginx notice bytes are unchanged. Package-source/legal metadata remain review
+inputs, not legal clearance. Full final image scans, paired inventory comparison
+and both-platform qualification remain pending. Evidence is under the private
+`maintenance-20261220/` directory; no existing deployment was changed.
+
+Runtime package license labels are unchanged and no new runtime packages were
+introduced. Updated the existing exact-notice whitespace attributes to the new
+Rollup filename, preserving upstream bytes and all other hygiene checks.

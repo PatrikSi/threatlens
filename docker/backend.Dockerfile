@@ -16,7 +16,7 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY requirements.txt requirements-lock.txt /app/
-RUN python -m pip install --no-cache-dir --upgrade pip==26.3 \
+RUN python -m pip install --no-cache-dir --upgrade pip==26.3.1 \
     && python -m pip install --no-cache-dir -r /app/requirements-lock.txt \
     && python -m pip uninstall --yes pip \
     && rm -rf /usr/local/lib/python3.12/ensurepip

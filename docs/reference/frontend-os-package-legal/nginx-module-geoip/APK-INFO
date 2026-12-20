@@ -1,17 +1,17 @@
-C:Q1699L1o819Bg5ZsKIrtCnx1uEYPc=
+C:Q1SmS1Um01yjheLJipLUHoRow4plI=
 P:nginx-module-geoip
-V:1.31.7-r1
+V:1.31.11-r1
 A:x86_64
-S:36626
+S:36737
 I:131569
 T:nginx GeoIP dynamic modules
 U:https://nginx.org/
 L:2-clause BSD-like license
 o:nginx-module-geoip
 m:NGINX Packaging <nginx-packaging@f5.com>
-t:1790896057
-D:nginx~1.31.7 nginx-r1.31.7 /bin/sh so:libGeoIP.so.1 so:libc.musl-x86_64.so.1 so:libmaxminddb.so.0
-p:nginx-module-geoip-r1.31.7
+t:1796235912
+D:nginx~1.31.11 nginx-r1.31.11 /bin/sh so:libGeoIP.so.1 so:libc.musl-x86_64.so.1 so:libmaxminddb.so.0
+p:nginx-module-geoip-r1.31.11
 r:nginx-mod-http-geoip
 F:usr
 F:usr/lib
@@ -19,16 +19,16 @@ F:usr/lib/nginx
 F:usr/lib/nginx/modules
 R:ngx_http_geoip_module-debug.so
 a:0:0:755
-Z:Q1jm25Cu0+D2m6cM4kH3vg6Okg6LY=
+Z:Q1SQkWIqPexTmiB7BQ8FUmyt7d3wc=
 R:ngx_http_geoip_module.so
 a:0:0:755
-Z:Q1d9WF7qz6SXb3ALvUHVouVDNXCis=
+Z:Q1Tcfi7Zp5OrgP1Q+bkLCaPri5uzo=
 R:ngx_stream_geoip_module-debug.so
 a:0:0:755
-Z:Q1LdBd3Fe2J8OE/OATdxneY9k+TYg=
+Z:Q1fIgb4ZcdqjrwiNDhsu03Bv0SUJM=
 R:ngx_stream_geoip_module.so
 a:0:0:755
-Z:Q1xbsopbZEbPzBxgUG46zNikNeLss=
+Z:Q1rKdWNh4hC2OYREJJ9euw6e5CGs8=
 F:usr/share
 F:usr/share/licenses
 F:usr/share/licenses/nginx-module-geoip

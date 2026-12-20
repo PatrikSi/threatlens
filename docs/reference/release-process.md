@@ -199,8 +199,8 @@ exact supplemental files in `docs/licenses/` and both compliance mirrors:
 | --- | --- | --- |
 | `Vite-7.3.8-LICENSE.txt` | [vite 7.3.8](https://registry.npmjs.org/vite/-/vite-7.3.8.tgz) | `a77a1c089806b39ad339535bdf3677f636c91d96693e8ad7b11fe733f650ea64` |
 | `TailwindCSS-4.3.5-MIT.txt` | [tailwindcss 4.3.5](https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz) | `60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985` |
-| `Rollup-4.68.3-LICENSE.txt` | [rollup 4.68.3](https://registry.npmjs.org/rollup/-/rollup-4.68.3.tgz) | `fa1bd040c5bdeefe65b3821cebf474f2733ce65df13089bd151dda1778e62fe8` |
-| `NGINX-1.31.7-BSD-2-Clause.txt` | [nginx 1.31.7](https://nginx.org/download/nginx-1.31.7.tar.gz) | `08845fe39e06b51dad7685c28140ab49577a86e947523e16b536a46caf89ad5c` |
+| `Rollup-4.71.1-LICENSE.txt` | [rollup 4.71.1](https://registry.npmjs.org/rollup/-/rollup-4.71.1.tgz) | `63d64ad3bf0a31ef49103cfff03ad56d42793f00749bff5fd0cdea1c44d5dbb6` |
+| `NGINX-1.31.11-BSD-2-Clause.txt` | [nginx 1.31.11](https://nginx.org/download/nginx-1.31.11.tar.gz) | `08845fe39e06b51dad7685c28140ab49577a86e947523e16b536a46caf89ad5c` |
 
 Vite preload code, Rollup namespace/interop helpers and Tailwind CSS can appear in
 the production bundle even though their packages are build dependencies excluded

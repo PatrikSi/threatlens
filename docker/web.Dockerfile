@@ -1,8 +1,9 @@
-FROM --platform=$BUILDPLATFORM node:22.23.5-alpine AS build
+FROM --platform=$BUILDPLATFORM node:22.24.0-alpine AS build
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN test -f package-lock.json && npm ci
+COPY package.json package-lock.json .npmrc ./
+RUN npm install --global npm@11.21.3 \
+    && test -f package-lock.json && npm ci
 
 COPY . .
 ARG APP_VERSION=2.2.0
@@ -40,7 +41,7 @@ RUN mkdir -p /tmp/frontend-docs \
       --legal-output-dir /tmp/frontend-docs/frontend-runtime-package-legal
 RUN npm run build
 
-FROM nginx:1.31.7-alpine
+FROM nginx:1.31.11-alpine
 RUN apk upgrade --no-cache \
     && apk add --no-cache 'tiff>=4.7.2-r0'
 ARG BUILD_DATE=unknown

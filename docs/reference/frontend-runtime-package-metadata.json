@@ -1,7 +1,7 @@
 [
   {
     "name": "@noble/hashes",
-    "version": "2.4.0",
+    "version": "2.5.1",
     "license": "MIT",
     "description": "Audited & minimal 0-dependency JS implementation of SHA, RIPEMD, BLAKE, HMAC, HKDF, PBKDF & Scrypt",
     "homepage": "https://paulmillr.com/noble/",
@@ -17,14 +17,14 @@
         "kind": "license",
         "file_name": "LICENSE",
         "source_path": "node_modules/@noble/hashes/LICENSE",
-        "artifact_path": "@noble/hashes/2.4.0/LICENSE",
+        "artifact_path": "@noble/hashes/2.5.1/LICENSE",
         "sha256": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec"
       }
     ]
   },
   {
     "name": "@tanstack/query-core",
-    "version": "5.107.1",
+    "version": "5.108.9",
     "license": "MIT",
     "description": "The framework agnostic core that powers TanStack Query",
     "homepage": "https://tanstack.com/query",
@@ -40,14 +40,14 @@
         "kind": "license",
         "file_name": "LICENSE",
         "source_path": "node_modules/@tanstack/query-core/LICENSE",
-        "artifact_path": "@tanstack/query-core/5.107.1/LICENSE",
+        "artifact_path": "@tanstack/query-core/5.108.9/LICENSE",
         "sha256": "a405ee70c632bb938acb7ac5f210e814409b3760ea9d2329d8ed8ffcfd11a0e7"
       }
     ]
   },
   {
     "name": "@tanstack/react-query",
-    "version": "5.107.1",
+    "version": "5.108.9",
     "license": "MIT",
     "description": "Hooks for managing, caching and syncing asynchronous and remote data in React",
     "homepage": "https://tanstack.com/query",
@@ -63,7 +63,7 @@
         "kind": "license",
         "file_name": "LICENSE",
         "source_path": "node_modules/@tanstack/react-query/LICENSE",
-        "artifact_path": "@tanstack/react-query/5.107.1/LICENSE",
+        "artifact_path": "@tanstack/react-query/5.108.9/LICENSE",
         "sha256": "a405ee70c632bb938acb7ac5f210e814409b3760ea9d2329d8ed8ffcfd11a0e7"
       }
     ]
@@ -93,7 +93,7 @@
   },
   {
     "name": "@types/estree",
-    "version": "1.0.10",
+    "version": "1.0.11",
     "license": "MIT",
     "description": "TypeScript definitions for estree",
     "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree",
@@ -109,7 +109,7 @@
         "kind": "license",
         "file_name": "LICENSE",
         "source_path": "node_modules/@types/estree/LICENSE",
-        "artifact_path": "@types/estree/1.0.10/LICENSE",
+        "artifact_path": "@types/estree/1.0.11/LICENSE",
         "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
       }
     ]
@@ -208,7 +208,7 @@
   },
   {
     "name": "@types/react",
-    "version": "19.3.0",
+    "version": "19.3.4",
     "license": "MIT",
     "description": "TypeScript definitions for react",
     "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react",
@@ -224,7 +224,7 @@
         "kind": "license",
         "file_name": "LICENSE",
         "source_path": "node_modules/@types/react/LICENSE",
-        "artifact_path": "@types/react/19.3.0/LICENSE",
+        "artifact_path": "@types/react/19.3.4/LICENSE",
         "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
       }
     ]
@@ -484,7 +484,7 @@
   },
   {
     "name": "csstype",
-    "version": "3.2.3",
+    "version": "3.2.4",
     "license": "MIT",
     "description": "Strict TypeScript and Flow types for style based on MDN data",
     "homepage": null,
@@ -500,7 +500,7 @@
         "kind": "license",
         "file_name": "LICENSE",
         "source_path": "node_modules/csstype/LICENSE",
-        "artifact_path": "csstype/3.2.3/LICENSE",
+        "artifact_path": "csstype/3.2.4/LICENSE",
         "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
       }
     ]
@@ -898,7 +898,7 @@
   },
   {
     "name": "lucide-react",
-    "version": "1.73.0",
+    "version": "1.94.0",
     "license": "ISC",
     "description": "A Lucide icon library package for React applications.",
     "homepage": "https://lucide.dev",
@@ -914,7 +914,7 @@
         "kind": "license",
         "file_name": "LICENSE",
         "source_path": "node_modules/lucide-react/LICENSE",
-        "artifact_path": "lucide-react/1.73.0/LICENSE",
+        "artifact_path": "lucide-react/1.94.0/LICENSE",
         "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
       }
     ]
@@ -944,7 +944,7 @@
   },
   {
     "name": "mdast-util-find-and-replace",
-    "version": "3.0.4",
+    "version": "3.0.5",
     "license": "MIT",
     "description": "mdast utility to find and replace text in a tree",
     "homepage": null,
@@ -960,7 +960,7 @@
         "kind": "license",
         "file_name": "license",
         "source_path": "node_modules/mdast-util-find-and-replace/license",
-        "artifact_path": "mdast-util-find-and-replace/3.0.4/license",
+        "artifact_path": "mdast-util-find-and-replace/3.0.5/license",
         "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
       }
     ]
@@ -1013,7 +1013,7 @@
   },
   {
     "name": "mdast-util-gfm-autolink-literal",
-    "version": "2.1.0",
+    "version": "2.1.2",
     "license": "MIT",
     "description": "mdast extension to parse and serialize GFM autolink literals",
     "homepage": null,
@@ -1029,7 +1029,7 @@
         "kind": "license",
         "file_name": "license",
         "source_path": "node_modules/mdast-util-gfm-autolink-literal/license",
-        "artifact_path": "mdast-util-gfm-autolink-literal/2.1.0/license",
+        "artifact_path": "mdast-util-gfm-autolink-literal/2.1.2/license",
         "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
       }
     ]
@@ -1151,7 +1151,7 @@
   },
   {
     "name": "mdast-util-mdx-jsx",
-    "version": "3.2.1",
+    "version": "3.2.2",
     "license": "MIT",
     "description": "mdast extension to parse and serialize MDX or MDX.js JSX",
     "homepage": null,
@@ -1167,7 +1167,7 @@
         "kind": "license",
         "file_name": "license",
         "source_path": "node_modules/mdast-util-mdx-jsx/license",
-        "artifact_path": "mdast-util-mdx-jsx/3.2.1/license",
+        "artifact_path": "mdast-util-mdx-jsx/3.2.2/license",
         "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
       }
     ]
@@ -1243,7 +1243,7 @@
   },
   {
     "name": "mdast-util-to-markdown",
-    "version": "2.2.3",
+    "version": "2.2.6",
     "license": "MIT",
     "description": "mdast utility to serialize markdown",
     "homepage": null,
@@ -1259,7 +1259,7 @@
         "kind": "license",
         "file_name": "license",
         "source_path": "node_modules/mdast-util-to-markdown/license",
-        "artifact_path": "mdast-util-to-markdown/2.2.3/license",
+        "artifact_path": "mdast-util-to-markdown/2.2.6/license",
         "sha256": "dd1081884a92952802f4803110a6bb543acea9a814c786d58605b4c1219b5ebb"
       }
     ]
@@ -2094,7 +2094,7 @@
   },
   {
     "name": "react-router",
-    "version": "7.18.5",
+    "version": "7.18.8",
     "license": "MIT",
     "description": "Declarative routing for React",
     "homepage": null,
@@ -2110,14 +2110,14 @@
         "kind": "license",
         "file_name": "LICENSE.md",
         "source_path": "node_modules/react-router/LICENSE.md",
-        "artifact_path": "react-router/7.18.5/LICENSE.md",
+        "artifact_path": "react-router/7.18.8/LICENSE.md",
         "sha256": "77c9ee6a9c5d5782fb0c50b50d101189116314c14f7df0a1b0d385fc96a7ba49"
       }
     ]
   },
   {
     "name": "react-router-dom",
-    "version": "7.18.5",
+    "version": "7.18.8",
     "license": "MIT",
     "description": "Declarative routing for React web applications",
     "homepage": null,
@@ -2133,7 +2133,7 @@
         "kind": "license",
         "file_name": "LICENSE.md",
         "source_path": "node_modules/react-router-dom/LICENSE.md",
-        "artifact_path": "react-router-dom/7.18.5/LICENSE.md",
+        "artifact_path": "react-router-dom/7.18.8/LICENSE.md",
         "sha256": "77c9ee6a9c5d5782fb0c50b50d101189116314c14f7df0a1b0d385fc96a7ba49"
       }
     ]
@@ -2301,7 +2301,7 @@
   },
   {
     "name": "stringify-entities",
-    "version": "4.0.4",
+    "version": "4.0.5",
     "license": "MIT",
     "description": "Serialize (encode) HTML character references",
     "homepage": null,
@@ -2317,8 +2317,8 @@
         "kind": "license",
         "file_name": "license",
         "source_path": "node_modules/stringify-entities/license",
-        "artifact_path": "stringify-entities/4.0.4/license",
-        "sha256": "9f084fac69d8cf1e6ce983ba5a3499c7695ed74a26ec625c38f0fd19fddd5e10"
+        "artifact_path": "stringify-entities/4.0.5/license",
+        "sha256": "5d0698266086f217bb11ea0499d33453e401fe479fb9126ad04e625e63d3557b"
       }
     ]
   },
@@ -2347,7 +2347,7 @@
   },
   {
     "name": "tabbable",
-    "version": "6.5.2",
+    "version": "6.5.3",
     "license": "MIT",
     "description": "Returns an array of all tabbable DOM nodes within a containing node.",
     "homepage": "https://github.com/focus-trap/tabbable#readme",
@@ -2363,7 +2363,7 @@
         "kind": "license",
         "file_name": "LICENSE",
         "source_path": "node_modules/tabbable/LICENSE",
-        "artifact_path": "tabbable/6.5.2/LICENSE",
+        "artifact_path": "tabbable/6.5.3/LICENSE",
         "sha256": "8e714750725e75c8b31172ef84c0805f94873f86e3b5cfca8a948553f0778fa1"
       }
     ]

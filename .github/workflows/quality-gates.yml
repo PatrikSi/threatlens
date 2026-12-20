@@ -264,7 +264,9 @@ jobs:
 
       - name: Install frontend dependencies
         working-directory: web
-        run: timeout 10m npm ci
+        run: |
+          timeout 2m npm install --global npm@11.21.3
+          timeout 10m npm ci
 
       - name: Run frontend tests
         working-directory: web
@@ -316,6 +318,7 @@ jobs:
         run: |
           timeout 10m python -m pip install -r backend/requirements-dev.txt
           cd web
+          timeout 2m npm install --global npm@11.21.3
           timeout 10m npm ci
           timeout 5m npx playwright install --with-deps ${{ matrix.browser }}
 

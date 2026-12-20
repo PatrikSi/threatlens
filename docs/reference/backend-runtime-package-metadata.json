@@ -61,7 +61,7 @@
   },
   {
     "name": "annotated-doc",
-    "version": "0.0.6",
+    "version": "0.0.7",
     "license": "MIT",
     "license_source": "license_expression",
     "summary": "Document parameters, class attributes, return types, and variables inline, with Annotated.",
@@ -74,8 +74,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "annotated_doc-0.0.6.dist-info/licenses/LICENSE",
-        "artifact_path": "annotated-doc/0.0.6/annotated_doc-0.0.6.dist-info/licenses/LICENSE",
+        "source_path": "annotated_doc-0.0.7.dist-info/licenses/LICENSE",
+        "artifact_path": "annotated-doc/0.0.7/annotated_doc-0.0.7.dist-info/licenses/LICENSE",
         "sha256": "fff170779a6acbf65abdb405c087f1cee1786691e4a96a4034517e4a504a0cdf"
       }
     ],
@@ -231,7 +231,7 @@
   },
   {
     "name": "Authlib",
-    "version": "1.9.6",
+    "version": "1.9.12",
     "license": "BSD-3-Clause",
     "license_source": "license",
     "summary": "The ultimate Python library in building OAuth and OpenID Connect servers and clients.",
@@ -244,8 +244,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "authlib-1.9.6.dist-info/licenses/LICENSE",
-        "artifact_path": "Authlib/1.9.6/authlib-1.9.6.dist-info/licenses/LICENSE",
+        "source_path": "authlib-1.9.12.dist-info/licenses/LICENSE",
+        "artifact_path": "Authlib/1.9.12/authlib-1.9.12.dist-info/licenses/LICENSE",
         "sha256": "8e1b48518de9c6cd00cb48c7fe5b8023fd90d5552ca12ebe7362a0df30ddbe45"
       }
     ],
@@ -256,46 +256,6 @@
       "Source, https://github.com/authlib/authlib",
       "Donate, https://github.com/sponsors/lepture",
       "Blog, https://blog.authlib.org/"
-    ],
-    "license_classifiers": [
-      "License :: OSI Approved :: BSD License"
-    ],
-    "metadata_license_files": [
-      "LICENSE"
-    ]
-  },
-  {
-    "name": "babel",
-    "version": "2.18.0",
-    "license": "BSD-3-Clause",
-    "license_source": "license",
-    "summary": "Internationalization utilities",
-    "home_page": "https://babel.pocoo.org/",
-    "author": "Armin Ronacher",
-    "metadata_license": "BSD-3-Clause",
-    "license_files": [
-      "LICENSE",
-      "LICENSE.unicode"
-    ],
-    "notice_files": [],
-    "redistribution_files": [
-      {
-        "kind": "license",
-        "file_name": "LICENSE",
-        "source_path": "babel-2.18.0.dist-info/licenses/LICENSE",
-        "artifact_path": "babel/2.18.0/babel-2.18.0.dist-info/licenses/LICENSE",
-        "sha256": "86bad5758c7859ba06251f8f12eee885eca31369923dfb2b87a7c13c3634d870"
-      },
-      {
-        "kind": "license",
-        "file_name": "LICENSE.unicode",
-        "source_path": "babel/locale-data/LICENSE.unicode",
-        "artifact_path": "babel/2.18.0/babel/locale-data/LICENSE.unicode",
-        "sha256": "b4c0ae8ef04f7059f96ce5bbe0467f9fe6f6d81bbe13517701dfeb961fb4d0b6"
-      }
-    ],
-    "project_urls": [
-      "Source, https://github.com/python-babel/babel"
     ],
     "license_classifiers": [
       "License :: OSI Approved :: BSD License"
@@ -437,7 +397,7 @@
   },
   {
     "name": "certifi",
-    "version": "2026.10.23",
+    "version": "2026.11.20",
     "license": "MPL-2.0",
     "license_source": "license",
     "summary": "Python package for providing Mozilla's CA Bundle.",
@@ -452,8 +412,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "certifi-2026.10.23.dist-info/licenses/LICENSE",
-        "artifact_path": "certifi/2026.10.23/certifi-2026.10.23.dist-info/licenses/LICENSE",
+        "source_path": "certifi-2026.11.20.dist-info/licenses/LICENSE",
+        "artifact_path": "certifi/2026.11.20/certifi-2026.11.20.dist-info/licenses/LICENSE",
         "sha256": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7"
       }
     ],
@@ -536,7 +496,7 @@
   },
   {
     "name": "charset-normalizer",
-    "version": "3.5.2",
+    "version": "3.5.3",
     "license": "MIT",
     "license_source": "license",
     "summary": "The Real First Universal Charset Detector. Open, modern and actively maintained alternative to Chardet.",
@@ -549,8 +509,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "charset_normalizer-3.5.2.dist-info/licenses/LICENSE",
-        "artifact_path": "charset-normalizer/3.5.2/charset_normalizer-3.5.2.dist-info/licenses/LICENSE",
+        "source_path": "charset_normalizer-3.5.3.dist-info/licenses/LICENSE",
+        "artifact_path": "charset-normalizer/3.5.3/charset_normalizer-3.5.3.dist-info/licenses/LICENSE",
         "sha256": "6d0d41bfe170ac6c7dc248c9a63e254d0fb45a60d50a8257d0af92c6e249b887"
       }
     ],
@@ -689,10 +649,11 @@
   },
   {
     "name": "courlan",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "license": "Apache-2.0",
     "license_source": "license_expression",
-    "summary": "Clean, filter and sample URLs to optimize data collection \u2013 includes spam, content type and language filters.",
+    "summary": "Filter, clean, and sample URLs for web crawling, with spam, content type, and language filters.",
+    "author": "Adrien Barbaresi",
     "metadata_license_expression": "Apache-2.0",
     "license_files": [
       "LICENSE"
@@ -702,13 +663,14 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "courlan-1.4.0.dist-info/licenses/LICENSE",
-        "artifact_path": "courlan/1.4.0/courlan-1.4.0.dist-info/licenses/LICENSE",
+        "source_path": "courlan-1.5.0.dist-info/licenses/LICENSE",
+        "artifact_path": "courlan/1.5.0/courlan-1.5.0.dist-info/licenses/LICENSE",
         "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
       }
     ],
     "project_urls": [
       "Homepage, https://github.com/adbar/courlan",
+      "Documentation, https://courlan.readthedocs.io/en/latest/",
       "Blog, https://adrien.barbaresi.eu/blog/",
       "Tracker, https://github.com/adbar/courlan/issues"
     ],
@@ -833,7 +795,7 @@
   },
   {
     "name": "dateparser",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "license": "BSD-3-Clause",
     "license_source": "license_expression",
     "summary": "Date parsing library designed to parse dates from HTML pages",
@@ -846,15 +808,15 @@
       {
         "kind": "authors",
         "file_name": "AUTHORS.rst",
-        "source_path": "dateparser-1.5.0.dist-info/licenses/AUTHORS.rst",
-        "artifact_path": "dateparser/1.5.0/dateparser-1.5.0.dist-info/licenses/AUTHORS.rst",
+        "source_path": "dateparser-1.5.1.dist-info/licenses/AUTHORS.rst",
+        "artifact_path": "dateparser/1.5.1/dateparser-1.5.1.dist-info/licenses/AUTHORS.rst",
         "sha256": "c7261e4f6006295aec1d8c683b180313c5e648aed536d24da85cf0db924b1368"
       },
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "dateparser-1.5.0.dist-info/licenses/LICENSE",
-        "artifact_path": "dateparser/1.5.0/dateparser-1.5.0.dist-info/licenses/LICENSE",
+        "source_path": "dateparser-1.5.1.dist-info/licenses/LICENSE",
+        "artifact_path": "dateparser/1.5.1/dateparser-1.5.1.dist-info/licenses/LICENSE",
         "sha256": "b75db655bb7a42a8e8561d0db873158bb9dab9d468af244000f02d7dd83e97f4"
       }
     ],
@@ -960,7 +922,7 @@
   },
   {
     "name": "fastapi",
-    "version": "0.163.0",
+    "version": "0.168.3",
     "license": "MIT",
     "license_source": "license_expression",
     "summary": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
@@ -973,8 +935,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "fastapi-0.163.0.dist-info/licenses/LICENSE",
-        "artifact_path": "fastapi/0.163.0/fastapi-0.163.0.dist-info/licenses/LICENSE",
+        "source_path": "fastapi-0.168.3.dist-info/licenses/LICENSE",
+        "artifact_path": "fastapi/0.168.3/fastapi-0.168.3.dist-info/licenses/LICENSE",
         "sha256": "4ec89ffc81485b97fec584b2d4a961032eeffe834453894fd9c1274906cc744e"
       }
     ],
@@ -1042,46 +1004,6 @@
     ],
     "metadata_license_files": [
       "LICENSE"
-    ]
-  },
-  {
-    "name": "greenlet",
-    "version": "3.5.6",
-    "license": "MIT AND PSF-2.0",
-    "license_source": "license_expression",
-    "summary": "Lightweight in-process concurrent programming",
-    "metadata_license_expression": "MIT AND PSF-2.0",
-    "license_files": [
-      "LICENSE",
-      "LICENSE.PSF"
-    ],
-    "notice_files": [],
-    "redistribution_files": [
-      {
-        "kind": "license",
-        "file_name": "LICENSE",
-        "source_path": "greenlet-3.5.6.dist-info/licenses/LICENSE",
-        "artifact_path": "greenlet/3.5.6/greenlet-3.5.6.dist-info/licenses/LICENSE",
-        "sha256": "769831d6e5dfaf2c20802faccff1fafb4c2025dd8f6253dfa47fcad59d4d0979"
-      },
-      {
-        "kind": "license",
-        "file_name": "LICENSE.PSF",
-        "source_path": "greenlet-3.5.6.dist-info/licenses/LICENSE.PSF",
-        "artifact_path": "greenlet/3.5.6/greenlet-3.5.6.dist-info/licenses/LICENSE.PSF",
-        "sha256": "e5ff3c23c110e494cd7d736c10fd96d462457bafeca310840db6527298c7d46b"
-      }
-    ],
-    "project_urls": [
-      "Homepage, https://greenlet.readthedocs.io",
-      "Documentation, https://greenlet.readthedocs.io",
-      "Repository, https://github.com/python-greenlet/greenlet",
-      "Issues, https://github.com/python-greenlet/greenlet/issues",
-      "Changelog, https://greenlet.readthedocs.io/en/latest/changes.html"
-    ],
-    "metadata_license_files": [
-      "LICENSE",
-      "LICENSE.PSF"
     ]
   },
   {
@@ -1177,7 +1099,7 @@
   },
   {
     "name": "httpcore2",
-    "version": "2.16.0",
+    "version": "2.18.1",
     "license": "BSD-3-Clause",
     "license_source": "license_expression",
     "summary": "A minimal low-level HTTP client.",
@@ -1190,8 +1112,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE.md",
-        "source_path": "httpcore2-2.16.0.dist-info/licenses/LICENSE.md",
-        "artifact_path": "httpcore2/2.16.0/httpcore2-2.16.0.dist-info/licenses/LICENSE.md",
+        "source_path": "httpcore2-2.18.1.dist-info/licenses/LICENSE.md",
+        "artifact_path": "httpcore2/2.18.1/httpcore2-2.18.1.dist-info/licenses/LICENSE.md",
         "sha256": "c4df125c807b0613501e943a5c92496dd11d2c16604ce396097a8dde396304d9"
       }
     ],
@@ -1254,37 +1176,7 @@
   },
   {
     "name": "httpx",
-    "version": "0.28.1",
-    "license": "BSD-3-Clause",
-    "license_source": "license",
-    "summary": "The next generation HTTP client.",
-    "metadata_license": "BSD-3-Clause",
-    "license_files": [
-      "LICENSE.md"
-    ],
-    "notice_files": [],
-    "redistribution_files": [
-      {
-        "kind": "license",
-        "file_name": "LICENSE.md",
-        "source_path": "httpx-0.28.1.dist-info/licenses/LICENSE.md",
-        "artifact_path": "httpx/0.28.1/httpx-0.28.1.dist-info/licenses/LICENSE.md",
-        "sha256": "4ec59d544f12b5f539a3a716fd321ac58ccd8030b465221f2c880200cdf28d8d"
-      }
-    ],
-    "project_urls": [
-      "Changelog, https://github.com/encode/httpx/blob/master/CHANGELOG.md",
-      "Documentation, https://www.python-httpx.org",
-      "Homepage, https://github.com/encode/httpx",
-      "Source, https://github.com/encode/httpx"
-    ],
-    "license_classifiers": [
-      "License :: OSI Approved :: BSD License"
-    ]
-  },
-  {
-    "name": "httpx2",
-    "version": "2.16.0",
+    "version": "0.29.0",
     "license": "BSD-3-Clause",
     "license_source": "license_expression",
     "summary": "The next generation HTTP client.",
@@ -1297,8 +1189,41 @@
       {
         "kind": "license",
         "file_name": "LICENSE.md",
-        "source_path": "httpx2-2.16.0.dist-info/licenses/LICENSE.md",
-        "artifact_path": "httpx2/2.16.0/httpx2-2.16.0.dist-info/licenses/LICENSE.md",
+        "source_path": "httpx-0.29.0.dist-info/licenses/LICENSE.md",
+        "artifact_path": "httpx/0.29.0/httpx-0.29.0.dist-info/licenses/LICENSE.md",
+        "sha256": "4ec59d544f12b5f539a3a716fd321ac58ccd8030b465221f2c880200cdf28d8d"
+      }
+    ],
+    "project_urls": [
+      "Changelog, https://github.com/encode/httpx/blob/master/CHANGELOG.md",
+      "Documentation, https://www.python-httpx.org",
+      "Homepage, https://github.com/encode/httpx",
+      "Source, https://github.com/encode/httpx"
+    ],
+    "license_classifiers": [
+      "License :: OSI Approved :: BSD License"
+    ],
+    "metadata_license_files": [
+      "LICENSE.md"
+    ]
+  },
+  {
+    "name": "httpx2",
+    "version": "2.18.1",
+    "license": "BSD-3-Clause",
+    "license_source": "license_expression",
+    "summary": "The next generation HTTP client.",
+    "metadata_license_expression": "BSD-3-Clause",
+    "license_files": [
+      "LICENSE.md"
+    ],
+    "notice_files": [],
+    "redistribution_files": [
+      {
+        "kind": "license",
+        "file_name": "LICENSE.md",
+        "source_path": "httpx2-2.18.1.dist-info/licenses/LICENSE.md",
+        "artifact_path": "httpx2/2.18.1/httpx2-2.18.1.dist-info/licenses/LICENSE.md",
         "sha256": "7e7d6dbaf7fe160d39fd6e84fd02c33cab96bcbea34d36998d545bceb4a19c30"
       }
     ],
@@ -1316,7 +1241,7 @@
   },
   {
     "name": "idna",
-    "version": "3.20",
+    "version": "3.22",
     "license": "BSD-3-Clause",
     "license_source": "license_expression",
     "summary": "Internationalized Domain Names in Applications (IDNA)",
@@ -1329,8 +1254,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE.md",
-        "source_path": "idna-3.20.dist-info/licenses/LICENSE.md",
-        "artifact_path": "idna/3.20/idna-3.20.dist-info/licenses/LICENSE.md",
+        "source_path": "idna-3.22.dist-info/licenses/LICENSE.md",
+        "artifact_path": "idna/3.22/idna-3.22.dist-info/licenses/LICENSE.md",
         "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04"
       }
     ],
@@ -1377,35 +1302,6 @@
     ]
   },
   {
-    "name": "jusText",
-    "version": "3.0.2",
-    "license": "BSD-2-Clause",
-    "license_source": "license",
-    "summary": "Heuristic based boilerplate removal tool",
-    "home_page": "https://github.com/miso-belica/jusText",
-    "author": "Jan Pomik\u00e1lek",
-    "metadata_license": "The BSD 2-Clause License",
-    "license_files": [
-      "LICENSE.rst"
-    ],
-    "notice_files": [],
-    "redistribution_files": [
-      {
-        "kind": "license",
-        "file_name": "LICENSE.rst",
-        "source_path": "justext-3.0.2.dist-info/LICENSE.rst",
-        "artifact_path": "jusText/3.0.2/justext-3.0.2.dist-info/LICENSE.rst",
-        "sha256": "d71c0b2234fd22e9f295986ed8f22cf425b7a4c269248d214eb8bda2a32e7179"
-      }
-    ],
-    "license_classifiers": [
-      "License :: OSI Approved :: BSD License"
-    ],
-    "metadata_license_files": [
-      "LICENSE.rst"
-    ]
-  },
-  {
     "name": "kombu",
     "version": "5.7.0",
     "license": "BSD-3-Clause",
@@ -1436,7 +1332,7 @@
   },
   {
     "name": "lxml",
-    "version": "6.1.3",
+    "version": "6.2.1",
     "license": "BSD-3-Clause",
     "license_source": "license",
     "summary": "Powerful and Pythonic XML processing library combining libxml2/libxslt with the ElementTree API.",
@@ -1452,15 +1348,15 @@
       {
         "kind": "license",
         "file_name": "LICENSE.txt",
-        "source_path": "lxml-6.1.3.dist-info/licenses/LICENSE.txt",
-        "artifact_path": "lxml/6.1.3/lxml-6.1.3.dist-info/licenses/LICENSE.txt",
+        "source_path": "lxml-6.2.1.dist-info/licenses/LICENSE.txt",
+        "artifact_path": "lxml/6.2.1/lxml-6.2.1.dist-info/licenses/LICENSE.txt",
         "sha256": "8fc2b568133516e46845d2147917adeee1648e70ae9ab5ed6c5417afef4ce855"
       },
       {
         "kind": "license",
         "file_name": "LICENSES.txt",
-        "source_path": "lxml-6.1.3.dist-info/licenses/LICENSES.txt",
-        "artifact_path": "lxml/6.1.3/lxml-6.1.3.dist-info/licenses/LICENSES.txt",
+        "source_path": "lxml-6.2.1.dist-info/licenses/LICENSES.txt",
+        "artifact_path": "lxml/6.2.1/lxml-6.2.1.dist-info/licenses/LICENSES.txt",
         "sha256": "388fa99f3bde4447cd5a4cbb114037be026854db6cfe89e112691c1d8abdcf3c"
       }
     ],
@@ -1475,7 +1371,7 @@
   },
   {
     "name": "lxml_html_clean",
-    "version": "0.4.7",
+    "version": "0.4.8",
     "license": "BSD-3-Clause",
     "license_source": "license",
     "summary": "HTML cleaner from lxml project",
@@ -1490,8 +1386,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE.txt",
-        "source_path": "lxml_html_clean-0.4.7.dist-info/licenses/LICENSE.txt",
-        "artifact_path": "lxml_html_clean/0.4.7/lxml_html_clean-0.4.7.dist-info/licenses/LICENSE.txt",
+        "source_path": "lxml_html_clean-0.4.8.dist-info/licenses/LICENSE.txt",
+        "artifact_path": "lxml_html_clean/0.4.8/lxml_html_clean-0.4.8.dist-info/licenses/LICENSE.txt",
         "sha256": "69edb445c1335a8312d4c09271847e9956d84f0d9f724d125340cc3fad767b2a"
       }
     ],
@@ -1533,7 +1429,7 @@
   },
   {
     "name": "markdown-it-py",
-    "version": "4.3.0",
+    "version": "4.4.0",
     "license": "MIT",
     "license_source": "classifier",
     "summary": "Python port of markdown-it. Markdown parsing, done right!",
@@ -1546,15 +1442,15 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "markdown_it_py-4.3.0.dist-info/licenses/LICENSE",
-        "artifact_path": "markdown-it-py/4.3.0/markdown_it_py-4.3.0.dist-info/licenses/LICENSE",
+        "source_path": "markdown_it_py-4.4.0.dist-info/licenses/LICENSE",
+        "artifact_path": "markdown-it-py/4.4.0/markdown_it_py-4.4.0.dist-info/licenses/LICENSE",
         "sha256": "4a2260d6e2cd0f5a151a1e86dbfe7d3ed552b1e2beabf9941c1ba5c49cbce484"
       },
       {
         "kind": "license",
         "file_name": "LICENSE.markdown-it",
-        "source_path": "markdown_it_py-4.3.0.dist-info/licenses/LICENSE.markdown-it",
-        "artifact_path": "markdown-it-py/4.3.0/markdown_it_py-4.3.0.dist-info/licenses/LICENSE.markdown-it",
+        "source_path": "markdown_it_py-4.4.0.dist-info/licenses/LICENSE.markdown-it",
+        "artifact_path": "markdown-it-py/4.4.0/markdown_it_py-4.4.0.dist-info/licenses/LICENSE.markdown-it",
         "sha256": "792c48c5a849a15fdf9e37e8bcf9e6d1dd13b32b46c642a748a0a46a9919d473"
       }
     ],
@@ -1629,7 +1525,7 @@
   },
   {
     "name": "opentelemetry-api",
-    "version": "1.45.2",
+    "version": "1.46.2",
     "license": "Apache-2.0",
     "license_source": "license_expression",
     "summary": "OpenTelemetry Python API",
@@ -1642,8 +1538,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "opentelemetry_api-1.45.2.dist-info/licenses/LICENSE",
-        "artifact_path": "opentelemetry-api/1.45.2/opentelemetry_api-1.45.2.dist-info/licenses/LICENSE",
+        "source_path": "opentelemetry_api-1.46.2.dist-info/licenses/LICENSE",
+        "artifact_path": "opentelemetry-api/1.46.2/opentelemetry_api-1.46.2.dist-info/licenses/LICENSE",
         "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
       }
     ],
@@ -1776,7 +1672,7 @@
   },
   {
     "name": "psycopg",
-    "version": "3.3.9",
+    "version": "3.3.10",
     "license": "LGPL-3.0-only",
     "license_source": "license_expression",
     "summary": "PostgreSQL database adapter for Python",
@@ -1789,8 +1685,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE.txt",
-        "source_path": "psycopg-3.3.9.dist-info/licenses/LICENSE.txt",
-        "artifact_path": "psycopg/3.3.9/psycopg-3.3.9.dist-info/licenses/LICENSE.txt",
+        "source_path": "psycopg-3.3.10.dist-info/licenses/LICENSE.txt",
+        "artifact_path": "psycopg/3.3.10/psycopg-3.3.10.dist-info/licenses/LICENSE.txt",
         "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
       }
     ],
@@ -1808,7 +1704,7 @@
   },
   {
     "name": "psycopg-binary",
-    "version": "3.3.9",
+    "version": "3.3.10",
     "license": "LGPL-3.0-only",
     "license_source": "license_expression",
     "summary": "PostgreSQL database adapter for Python -- C optimisation distribution",
@@ -1821,8 +1717,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE.txt",
-        "source_path": "psycopg_binary-3.3.9.dist-info/licenses/LICENSE.txt",
-        "artifact_path": "psycopg-binary/3.3.9/psycopg_binary-3.3.9.dist-info/licenses/LICENSE.txt",
+        "source_path": "psycopg_binary-3.3.10.dist-info/licenses/LICENSE.txt",
+        "artifact_path": "psycopg-binary/3.3.10/psycopg_binary-3.3.10.dist-info/licenses/LICENSE.txt",
         "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
       }
     ],
@@ -1840,7 +1736,7 @@
   },
   {
     "name": "pwdlib",
-    "version": "0.4.0",
+    "version": "0.4.2",
     "license": "MIT",
     "license_source": "classifier",
     "summary": "Modern password hashing for Python",
@@ -1852,8 +1748,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "pwdlib-0.4.0.dist-info/licenses/LICENSE",
-        "artifact_path": "pwdlib/0.4.0/pwdlib-0.4.0.dist-info/licenses/LICENSE",
+        "source_path": "pwdlib-0.4.2.dist-info/licenses/LICENSE",
+        "artifact_path": "pwdlib/0.4.2/pwdlib-0.4.2.dist-info/licenses/LICENSE",
         "sha256": "4b353b77f50408bc458ae73b4faf520387c199a37d8e4fd8459321da2e51a5c6"
       }
     ],
@@ -1897,7 +1793,7 @@
   },
   {
     "name": "pydantic",
-    "version": "2.14.3",
+    "version": "2.14.4",
     "license": "MIT",
     "license_source": "license_expression",
     "summary": "Data validation using Python type hints",
@@ -1910,8 +1806,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "pydantic-2.14.3.dist-info/licenses/LICENSE",
-        "artifact_path": "pydantic/2.14.3/pydantic-2.14.3.dist-info/licenses/LICENSE",
+        "source_path": "pydantic-2.14.4.dist-info/licenses/LICENSE",
+        "artifact_path": "pydantic/2.14.4/pydantic-2.14.4.dist-info/licenses/LICENSE",
         "sha256": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3"
       }
     ],
@@ -1928,7 +1824,7 @@
   },
   {
     "name": "pydantic_core",
-    "version": "2.50.4",
+    "version": "2.50.5",
     "license": "MIT",
     "license_source": "license_expression",
     "summary": "Core functionality for Pydantic validation and serialization",
@@ -1942,8 +1838,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "pydantic_core-2.50.4.dist-info/licenses/LICENSE",
-        "artifact_path": "pydantic_core/2.50.4/pydantic_core-2.50.4.dist-info/licenses/LICENSE",
+        "source_path": "pydantic_core-2.50.5.dist-info/licenses/LICENSE",
+        "artifact_path": "pydantic_core/2.50.5/pydantic_core-2.50.5.dist-info/licenses/LICENSE",
         "sha256": "2afdd30d54b4d62b6f488a6bcc1546e84ec5061f13f4209c03d012348783795a"
       }
     ],
@@ -1958,7 +1854,7 @@
   },
   {
     "name": "pydantic-settings",
-    "version": "2.16.3",
+    "version": "2.16.4",
     "license": "MIT",
     "license_source": "license_expression",
     "summary": "Settings management using Pydantic",
@@ -1971,8 +1867,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "pydantic_settings-2.16.3.dist-info/licenses/LICENSE",
-        "artifact_path": "pydantic-settings/2.16.3/pydantic_settings-2.16.3.dist-info/licenses/LICENSE",
+        "source_path": "pydantic_settings-2.16.4.dist-info/licenses/LICENSE",
+        "artifact_path": "pydantic-settings/2.16.4/pydantic_settings-2.16.4.dist-info/licenses/LICENSE",
         "sha256": "eb355a753e020346d33d83bf9769135b89fc610568ac531a01c295bcee7fd998"
       }
     ],
@@ -2057,7 +1953,7 @@
   },
   {
     "name": "PyOTP",
-    "version": "2.11.2",
+    "version": "2.12.5",
     "license": "MIT",
     "license_source": "license_expression",
     "summary": "Python One Time Password Library",
@@ -2071,8 +1967,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "pyotp-2.11.2.dist-info/licenses/LICENSE",
-        "artifact_path": "PyOTP/2.11.2/pyotp-2.11.2.dist-info/licenses/LICENSE",
+        "source_path": "pyotp-2.12.5.dist-info/licenses/LICENSE",
+        "artifact_path": "PyOTP/2.12.5/pyotp-2.12.5.dist-info/licenses/LICENSE",
         "sha256": "be5964e73ece3de8302aba92ab0a6a258fc0f2e2c03c23ee481fdf6685f7de8c"
       }
     ],
@@ -2150,7 +2046,7 @@
   },
   {
     "name": "python-multipart",
-    "version": "0.0.33",
+    "version": "0.0.37",
     "license": "Apache-2.0",
     "license_source": "license_expression",
     "summary": "A streaming multipart parser for Python",
@@ -2163,15 +2059,15 @@
       {
         "kind": "license",
         "file_name": "LICENSE.txt",
-        "source_path": "python_multipart-0.0.33.dist-info/licenses/LICENSE.txt",
-        "artifact_path": "python-multipart/0.0.33/python_multipart-0.0.33.dist-info/licenses/LICENSE.txt",
+        "source_path": "python_multipart-0.0.37.dist-info/licenses/LICENSE.txt",
+        "artifact_path": "python-multipart/0.0.37/python_multipart-0.0.37.dist-info/licenses/LICENSE.txt",
         "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
       }
     ],
     "project_urls": [
       "Homepage, https://github.com/Kludex/python-multipart",
       "Documentation, https://kludex.github.io/python-multipart/",
-      "Changelog, https://github.com/Kludex/python-multipart/blob/master/CHANGELOG.md",
+      "Changelog, https://github.com/Kludex/python-multipart/releases",
       "Source, https://github.com/Kludex/python-multipart"
     ],
     "license_classifiers": [
@@ -2216,7 +2112,7 @@
   },
   {
     "name": "PyYAML",
-    "version": "6.0.3",
+    "version": "6.0.5",
     "license": "MIT",
     "license_source": "license",
     "summary": "YAML parser and emitter for Python",
@@ -2231,8 +2127,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "pyyaml-6.0.3.dist-info/licenses/LICENSE",
-        "artifact_path": "PyYAML/6.0.3/pyyaml-6.0.3.dist-info/licenses/LICENSE",
+        "source_path": "pyyaml-6.0.5.dist-info/licenses/LICENSE",
+        "artifact_path": "PyYAML/6.0.5/pyyaml-6.0.5.dist-info/licenses/LICENSE",
         "sha256": "8d3928f9dc4490fd635707cb88eb26bd764102a7282954307d3e5167a577e8a4"
       }
     ],
@@ -2332,7 +2228,7 @@
   },
   {
     "name": "regex",
-    "version": "2026.11.9",
+    "version": "2026.12.19",
     "license": "Apache-2.0 AND CNRI-Python",
     "license_source": "license_expression",
     "summary": "Alternative regular expression module, to replace re.",
@@ -2345,8 +2241,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE.txt",
-        "source_path": "regex-2026.11.9.dist-info/licenses/LICENSE.txt",
-        "artifact_path": "regex/2026.11.9/regex-2026.11.9.dist-info/licenses/LICENSE.txt",
+        "source_path": "regex-2026.12.19.dist-info/licenses/LICENSE.txt",
+        "artifact_path": "regex/2026.12.19/regex-2026.12.19.dist-info/licenses/LICENSE.txt",
         "sha256": "bff55ef4cdcc8c14ce259f8e8ab60e264418440d6335f4dc138273fbd506144d"
       }
     ],
@@ -2506,7 +2402,7 @@
   },
   {
     "name": "soupsieve",
-    "version": "4.1.1",
+    "version": "4.1.6",
     "license": "MIT",
     "license_source": "license_expression",
     "summary": "A modern CSS selector implementation for Beautiful Soup.",
@@ -2519,8 +2415,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE.md",
-        "source_path": "soupsieve-4.1.1.dist-info/licenses/LICENSE.md",
-        "artifact_path": "soupsieve/4.1.1/soupsieve-4.1.1.dist-info/licenses/LICENSE.md",
+        "source_path": "soupsieve-4.1.6.dist-info/licenses/LICENSE.md",
+        "artifact_path": "soupsieve/4.1.6/soupsieve-4.1.6.dist-info/licenses/LICENSE.md",
         "sha256": "76a0acdb98c3a63681e20b6f096699ef8cad5fb35d56eef8387e0fa71d797a9a"
       }
     ],
@@ -2536,13 +2432,11 @@
   },
   {
     "name": "SQLAlchemy",
-    "version": "2.0.57",
+    "version": "2.1.10",
     "license": "MIT",
-    "license_source": "license",
+    "license_source": "license_expression",
     "summary": "Database Abstraction Library",
-    "home_page": "https://www.sqlalchemy.org",
-    "author": "Mike Bayer",
-    "metadata_license": "MIT",
+    "metadata_license_expression": "MIT",
     "license_files": [
       "LICENSE"
     ],
@@ -2551,21 +2445,25 @@
       {
         "kind": "authors",
         "file_name": "AUTHORS",
-        "source_path": "sqlalchemy-2.0.57.dist-info/licenses/AUTHORS",
-        "artifact_path": "SQLAlchemy/2.0.57/sqlalchemy-2.0.57.dist-info/licenses/AUTHORS",
+        "source_path": "sqlalchemy-2.1.10.dist-info/licenses/AUTHORS",
+        "artifact_path": "SQLAlchemy/2.1.10/sqlalchemy-2.1.10.dist-info/licenses/AUTHORS",
         "sha256": "dc1db0b5d17455adc37b693ff8e409c9a80f603e441695825518c36f786c963e"
       },
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "sqlalchemy-2.0.57.dist-info/licenses/LICENSE",
-        "artifact_path": "SQLAlchemy/2.0.57/sqlalchemy-2.0.57.dist-info/licenses/LICENSE",
+        "source_path": "sqlalchemy-2.1.10.dist-info/licenses/LICENSE",
+        "artifact_path": "SQLAlchemy/2.1.10/sqlalchemy-2.1.10.dist-info/licenses/LICENSE",
         "sha256": "e862bb5b904fb5513c3e14288d7a25a12eb0ecc7847a0a965d310e9a955e7cb9"
       }
     ],
     "project_urls": [
+      "Homepage, https://www.sqlalchemy.org",
       "Documentation, https://docs.sqlalchemy.org",
-      "Issue Tracker, https://github.com/sqlalchemy/sqlalchemy/"
+      "Changelog, https://docs.sqlalchemy.org/latest/changelog/index.html",
+      "Source Code, https://github.com/sqlalchemy/sqlalchemy",
+      "Issue Tracker, https://github.com/sqlalchemy/sqlalchemy/issues",
+      "Discussions, https://github.com/sqlalchemy/sqlalchemy/discussions"
     ],
     "metadata_license_files": [
       "LICENSE",
@@ -2574,7 +2472,7 @@
   },
   {
     "name": "starlette",
-    "version": "1.10.0",
+    "version": "1.11.2",
     "license": "BSD-3-Clause",
     "license_source": "license_expression",
     "summary": "The little ASGI library that shines.",
@@ -2587,15 +2485,15 @@
       {
         "kind": "license",
         "file_name": "LICENSE.md",
-        "source_path": "starlette-1.10.0.dist-info/licenses/LICENSE.md",
-        "artifact_path": "starlette/1.10.0/starlette-1.10.0.dist-info/licenses/LICENSE.md",
+        "source_path": "starlette-1.11.2.dist-info/licenses/LICENSE.md",
+        "artifact_path": "starlette/1.11.2/starlette-1.11.2.dist-info/licenses/LICENSE.md",
         "sha256": "dcb95677a02240243187e964f941847d19b17821cf99e5afae684fab328c19bf"
       }
     ],
     "project_urls": [
       "Homepage, https://github.com/Kludex/starlette",
       "Documentation, https://starlette.dev/",
-      "Changelog, https://starlette.dev/release-notes/",
+      "Changelog, https://github.com/Kludex/starlette/releases",
       "Funding, https://github.com/sponsors/Kludex",
       "Source, https://github.com/Kludex/starlette"
     ],
@@ -2666,65 +2564,8 @@
     ]
   },
   {
-    "name": "tld",
-    "version": "0.13.2",
-    "license": "MPL-1.1 OR GPL-2.0-only OR LGPL-2.1-or-later",
-    "license_source": "license_expression",
-    "summary": "Extract the top-level domain (TLD) from the URL given.",
-    "metadata_license_expression": "MPL-1.1 OR GPL-2.0-only OR LGPL-2.1-or-later",
-    "license_files": [
-      "LICENSE.rst",
-      "LICENSE_GPL2.0.txt",
-      "LICENSE_LGPL_2.1.txt",
-      "LICENSE_MPL_1.1.txt"
-    ],
-    "notice_files": [],
-    "redistribution_files": [
-      {
-        "kind": "license",
-        "file_name": "LICENSE.rst",
-        "source_path": "tld-0.13.2.dist-info/licenses/LICENSE.rst",
-        "artifact_path": "tld/0.13.2/tld-0.13.2.dist-info/licenses/LICENSE.rst",
-        "sha256": "38e859c063ef83eb1c68d28ab67ffad56e056398c453e4c2968d56de2ea8e777"
-      },
-      {
-        "kind": "license",
-        "file_name": "LICENSE_GPL2.0.txt",
-        "source_path": "tld-0.13.2.dist-info/licenses/LICENSE_GPL2.0.txt",
-        "artifact_path": "tld/0.13.2/tld-0.13.2.dist-info/licenses/LICENSE_GPL2.0.txt",
-        "sha256": "df0f0b30b87a86746921a95164387878646d6aa0683a7b211fa8a40e114d6111"
-      },
-      {
-        "kind": "license",
-        "file_name": "LICENSE_LGPL_2.1.txt",
-        "source_path": "tld-0.13.2.dist-info/licenses/LICENSE_LGPL_2.1.txt",
-        "artifact_path": "tld/0.13.2/tld-0.13.2.dist-info/licenses/LICENSE_LGPL_2.1.txt",
-        "sha256": "96131738ed6ddc1cde3e1482a125a227b5a5b4988131b0b4bc275cfe373664d8"
-      },
-      {
-        "kind": "license",
-        "file_name": "LICENSE_MPL_1.1.txt",
-        "source_path": "tld-0.13.2.dist-info/licenses/LICENSE_MPL_1.1.txt",
-        "artifact_path": "tld/0.13.2/tld-0.13.2.dist-info/licenses/LICENSE_MPL_1.1.txt",
-        "sha256": "3ea07a3dffe4f0b5ef7a92a3f474198dfdf7daca596c8bdbbcf184ae20443a8c"
-      }
-    ],
-    "project_urls": [
-      "Bug Tracker, https://github.com/barseghyanartur/tld/issues",
-      "Documentation, https://tld.readthedocs.io/",
-      "Source Code, https://github.com/barseghyanartur/tld/",
-      "Changelog, https://tld.readthedocs.io/en/latest/changelog.html"
-    ],
-    "metadata_license_files": [
-      "LICENSE.rst",
-      "LICENSE_GPL2.0.txt",
-      "LICENSE_LGPL_2.1.txt",
-      "LICENSE_MPL_1.1.txt"
-    ]
-  },
-  {
     "name": "trafilatura",
-    "version": "2.3.1",
+    "version": "2.4.0",
     "license": "Apache-2.0",
     "license_source": "license_expression",
     "summary": "Python & Command-line tool to gather text and metadata on the Web: Crawling, scraping, extraction, output as CSV, JSON, HTML, MD, TXT, XML.",
@@ -2738,8 +2579,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "trafilatura-2.3.1.dist-info/licenses/LICENSE",
-        "artifact_path": "trafilatura/2.3.1/trafilatura-2.3.1.dist-info/licenses/LICENSE",
+        "source_path": "trafilatura-2.4.0.dist-info/licenses/LICENSE",
+        "artifact_path": "trafilatura/2.4.0/trafilatura-2.4.0.dist-info/licenses/LICENSE",
         "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
       }
     ],
@@ -2874,7 +2715,7 @@
   },
   {
     "name": "urllib3",
-    "version": "2.8.0",
+    "version": "2.8.1",
     "license": "MIT",
     "license_source": "license_expression",
     "summary": "HTTP library with thread-safe connection pooling, file post, and more.",
@@ -2887,8 +2728,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE.txt",
-        "source_path": "urllib3-2.8.0.dist-info/licenses/LICENSE.txt",
-        "artifact_path": "urllib3/2.8.0/urllib3-2.8.0.dist-info/licenses/LICENSE.txt",
+        "source_path": "urllib3-2.8.1.dist-info/licenses/LICENSE.txt",
+        "artifact_path": "urllib3/2.8.1/urllib3-2.8.1.dist-info/licenses/LICENSE.txt",
         "sha256": "130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686"
       }
     ],
@@ -2905,7 +2746,7 @@
   },
   {
     "name": "uvicorn",
-    "version": "0.54.0",
+    "version": "0.58.0",
     "license": "BSD-3-Clause",
     "license_source": "license_expression",
     "summary": "The lightning-fast ASGI server.",
@@ -2918,13 +2759,13 @@
       {
         "kind": "license",
         "file_name": "LICENSE.md",
-        "source_path": "uvicorn-0.54.0.dist-info/licenses/LICENSE.md",
-        "artifact_path": "uvicorn/0.54.0/uvicorn-0.54.0.dist-info/licenses/LICENSE.md",
+        "source_path": "uvicorn-0.58.0.dist-info/licenses/LICENSE.md",
+        "artifact_path": "uvicorn/0.58.0/uvicorn-0.58.0.dist-info/licenses/LICENSE.md",
         "sha256": "efe1acf3e62fb99c288b0ec73e5a773b7268ef4320fe757ea994214e4b63c371"
       }
     ],
     "project_urls": [
-      "Changelog, https://uvicorn.dev/release-notes",
+      "Changelog, https://github.com/Kludex/uvicorn/releases",
       "Funding, https://github.com/sponsors/Kludex",
       "Homepage, https://uvicorn.dev/",
       "Source, https://github.com/Kludex/uvicorn"
@@ -2935,7 +2776,7 @@
   },
   {
     "name": "uvloop",
-    "version": "0.23.0",
+    "version": "0.24.0",
     "license": "MIT",
     "license_source": "license",
     "summary": "Fast implementation of asyncio event loop on top of libuv",
@@ -2949,15 +2790,15 @@
       {
         "kind": "license",
         "file_name": "LICENSE-APACHE",
-        "source_path": "uvloop-0.23.0.dist-info/licenses/LICENSE-APACHE",
-        "artifact_path": "uvloop/0.23.0/uvloop-0.23.0.dist-info/licenses/LICENSE-APACHE",
+        "source_path": "uvloop-0.24.0.dist-info/licenses/LICENSE-APACHE",
+        "artifact_path": "uvloop/0.24.0/uvloop-0.24.0.dist-info/licenses/LICENSE-APACHE",
         "sha256": "377025287798f9dcd819e1f826fa5fc5e2f382528691ab0528c5cf8c8c282c27"
       },
       {
         "kind": "license",
         "file_name": "LICENSE-MIT",
-        "source_path": "uvloop-0.23.0.dist-info/licenses/LICENSE-MIT",
-        "artifact_path": "uvloop/0.23.0/uvloop-0.23.0.dist-info/licenses/LICENSE-MIT",
+        "source_path": "uvloop-0.24.0.dist-info/licenses/LICENSE-MIT",
+        "artifact_path": "uvloop/0.24.0/uvloop-0.24.0.dist-info/licenses/LICENSE-MIT",
         "sha256": "6dd4c399f26de043d77a2ad7e31db4cb5bf08ea8368b0a42d6e158635cc8ab62"
       }
     ],
@@ -3039,7 +2880,7 @@
   },
   {
     "name": "wcwidth",
-    "version": "0.9.4",
+    "version": "0.9.6",
     "license": "MIT",
     "license_source": "classifier",
     "summary": "Measures the displayed width of unicode strings in a terminal",
@@ -3051,8 +2892,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE",
-        "source_path": "wcwidth-0.9.4.dist-info/licenses/LICENSE",
-        "artifact_path": "wcwidth/0.9.4/wcwidth-0.9.4.dist-info/licenses/LICENSE",
+        "source_path": "wcwidth-0.9.6.dist-info/licenses/LICENSE",
+        "artifact_path": "wcwidth/0.9.6/wcwidth-0.9.6.dist-info/licenses/LICENSE",
         "sha256": "70b98a95a2144eb70af8017fa8c6d95ce247e40867436e8bc649e137fe13d21a"
       }
     ],
