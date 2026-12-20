@@ -1199,7 +1199,7 @@
   "post_review_interpretation": {
     "automation_readiness": "Four median readiness flags (+418 to484ms) have native median LCP changes0 to8ms and no recorded long tasks; expect polling overhead is supported but target appearance was not instrumented.",
     "cpu_tail": "12-panel cold worst-sample total519\u2192777ms/max136\u2192271ms; durations include navigation plus theme smoke, with no start times. Five samples cannot resolve attribution or stability.",
-    "layout_shift": "Research-detail CLS p95~0.3365 in both revisions exceeds the proposed0.1 objective. Bounded source/fixture diagnosis is in progress; no CLS-budget pass claimed.",
+    "layout_shift": "Original paired research-detail CLS~0.3365 was a real header/composer shift. Narrow fix independently passes four native navigations at0.0400\u20130.04016; post-version broad candidate comparison pending.",
     "claim": "Paired public transfer reductions are supported. No general readiness/paint/CPU improvement or field-vitals qualification is claimed."
   },
   "post_review_tests": {
@@ -1207,5 +1207,31 @@
     "independent_negative_cases_passed": 15,
     "independent_summary_fields_verified": 352,
     "independent_review_sha256": "769fe42296b80b5e5783a69b91c36c72ea4f2d263cd2d22325667bd1e5a57dc5"
+  },
+  "research_layout_fix": {
+    "source_manifest": "research-layout-final-source.json",
+    "source_files": [
+      "web/src/pages/ResearchPage.tsx",
+      "web/src/pages/ResearchPage.dom.test.tsx",
+      "web/browser/research-layout.performance.ts"
+    ],
+    "before_cls_range": [
+      0.11450139,
+      0.33661958
+    ],
+    "independent_after_cls": [
+      0.040158893,
+      0.04,
+      0.040072721,
+      0.04
+    ],
+    "independent_dom_cases_passed": 26,
+    "affected_three_engine_interactions_passed": 12,
+    "native_regression_navigations": 4,
+    "frontend_total_tests_passed": 1824,
+    "frontend_test_files": 217,
+    "authority_review_sha256": "189ee1eeae930d6cebba4070907d9946a123a435d294775e627ffd6fe7af243b",
+    "browser_review_sha256": "84e19c48ffc6f78c937e8b8de22ca479d87655975346ffa7566d3eb57a92ef2b",
+    "qualification": "Actual fixed-viewport production-bundle synthetic regression, not field CLS; prior paired measurements remain historical and post-version assets must be remeasured."
   }
 }

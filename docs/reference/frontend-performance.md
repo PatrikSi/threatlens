@@ -45,12 +45,12 @@ THREATLENS_PERFORMANCE_DIST=/path/to/baseline/dist \
 THREATLENS_PERFORMANCE_COMPRESSION=false \
 THREATLENS_PERFORMANCE_SAMPLES=5 \
 THREATLENS_PERFORMANCE_OUTPUT=/path/to/baseline.json \
-npm run test:performance
+npm run test:performance -- browser/loading.performance.ts
 
 THREATLENS_PERFORMANCE_COMPRESSION=true \
 THREATLENS_PERFORMANCE_SAMPLES=5 \
 THREATLENS_PERFORMANCE_OUTPUT=/path/to/candidate.json \
-npm run test:performance
+npm run test:performance -- browser/loading.performance.ts
 
 node scripts/compare_loading_measurements.mjs \
   /path/to/baseline.json /path/to/candidate.json /path/to/comparison.json
@@ -101,11 +101,28 @@ or establish a stable regression from five samples. Empty task arrays mean no
 recorded events; the original harness did not record supported entry types.
 The fixed comparison browser produced actual task events in both revisions.
 
-Research-detail observed CLS is about 0.3365 in both revisions, above the proposed
-0.1 objective. A bounded diagnostic is investigating layout versus fixture effects;
-this checkpoint does not claim that objective passes. None of these qualifications
-invalidates deterministic compressed-byte savings. Original evidence and the
-reviewed post-processing output remain separately hash-bound.
+Research-detail observed CLS was about 0.3365 in both revisions. A bounded
+native source trace established two product shifts: delayed back navigation and
+saved findings inserted above the visible question form. The fix renders the
+static back link immediately and reveals the initial form after the saved run
+settles, retaining its exact DOM/draft through later refetches. Independent
+four-navigation verification records CLS 0.0400–0.04016, below the 0.1 synthetic
+budget. The remaining shift is the footer moving as content loads. This is a
+fixed-viewport lab regression, not field/device-class qualification.
+
+CI's Chromium job builds actual production assets and runs this bounded check:
+
+```bash
+THREATLENS_PERFORMANCE_COMPRESSION=true \
+  npm run test:performance -- browser/research-layout.performance.ts
+```
+
+Native layout-shift support is required; unavailable observations cannot become
+zero-valued passes. For baseline/candidate byte comparisons, select only
+`browser/loading.performance.ts` so an older baseline can be measured without
+being required to pass the newer layout regression. The original captured
+baseline and reviewed post-processing output remain separately hash-bound;
+post-version candidate assets require their own comparison.
 
 ## Actual nginx transport checks
 

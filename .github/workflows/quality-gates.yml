@@ -406,6 +406,18 @@ jobs:
       - name: Run real-server AI provider and statistics workflows
         run: timeout 5m python web/browser/server/run.py --project=${{ matrix.browser }} --ai-providers --grep 'real AI provider settings|real statistics combines'
 
+      - name: Build production assets for native layout regression
+        if: matrix.browser == 'chromium'
+        working-directory: web
+        run: timeout 5m npm run build
+
+      - name: Verify initial research layout against production assets
+        if: matrix.browser == 'chromium'
+        working-directory: web
+        env:
+          THREATLENS_PERFORMANCE_COMPRESSION: 'true'
+        run: timeout 2m npm run test:performance -- browser/research-layout.performance.ts
+
       - name: Retain browser evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

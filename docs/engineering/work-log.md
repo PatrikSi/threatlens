@@ -1161,3 +1161,36 @@ Final independent performance report SHA256
 769fe42296b80b5e5783a69b91c36c72ea4f2d263cd2d22325667bd1e5a57dc5.
 Next: complete CLS diagnosis and corrected cursor-bound capacity/full backend
 runs, then bind final versioned source/images and release-gate evidence.
+
+
+## 2026-12-20 — Stabilize research detail and complete backend gates
+
+Native source tracing established the pre-existing research-detail CLS defect:
+late back navigation and saved findings displaced the visible composer. The
+three-file fix shows static navigation immediately and settles the first saved
+run before revealing the form, then preserves its DOM/draft during subsequent
+reads. Existing session/permission/capability/lease checks remain authoritative.
+Four delayed/authority regressions raise the frontend total to 1,824 tests in
+217 files; lint/build/browser TypeScript/dist/budgets pass. Added a production-
+bundle native Chromium layout regression to CI. Separate security review ran
+26 DOM cases; separate browser review passed 12 affected interactions across all
+three engines and four actual native navigations at CLS 0.0400–0.04016 (before
+0.1145–0.3366). Unrelated cases from the earlier 228-case pass were not rerun.
+Both independent review hashes and exact source/artifacts are in the frontend
+summary. Final versioned assets still need their own byte comparison/image pass.
+
+The complete unpartitioned backend run finished: 5,276 passed, five explicit
+skips, zero failures, 2,392.57s; overall coverage 87.24%, reporting 87.54% and
+all unchanged critical floors pass. All backend application/migration sources
+are unchanged from its initial fa0fc893 revision. Forty subsequently added
+benchmark-tool tests pass in the independently reviewed 72-case supplement;
+final current collection/CI union proof remains to be recorded. SDK skips are
+covered by the separate actual 119+2 SDK pass. Both explicit capacity skips now
+have successful owned smoke and real worker-death/broker-recovery harness runs,
+with cleanup verified. Non-destructive recovery tests pass 127 cases with four
+explicit opt-in qualifications skipped; this is not a disaster-recovery pass.
+Operations pass 200 cases with the explicit host-loss qualification skipped.
+Native worker recovery ran on a different allowed host CPU from the paired
+capacity lane; all tests used owned disposable fixtures. Remaining work: finish
+the four paired capacity trials, prepare version metadata and qualify the exact
+final image/asset pair and final independent gate review.

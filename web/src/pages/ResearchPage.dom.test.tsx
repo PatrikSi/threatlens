@@ -207,6 +207,118 @@ afterEach(() => {
 })
 
 describe('native research workflow', () => {
+  it('settles the initial saved run before revealing the composer and keeps it during later reads', async () => {
+    let resolveSession!: (session: ResearchSessionDetail) => void
+    let resolveRun!: (run: ResearchRun) => void
+    const pendingSession = new Promise<ResearchSessionDetail>((resolve) => {
+      resolveSession = resolve
+    })
+    let pendingRun = new Promise<ResearchRun>((resolve) => {
+      resolveRun = resolve
+    })
+    const original = mocks.apiFetch.getMockImplementation()!
+    mocks.apiFetch.mockImplementation((path: string, options?: RequestInit) => {
+      if (path === `/research/sessions/${sessionId}`) return pendingSession
+      if (path === `/research/runs/${runId}`) return pendingRun
+      return original(path, options)
+    })
+    await renderAt(`/research/${sessionId}`)
+    expect(document.querySelector('a[href="/research"]')?.textContent).toBe('All research sessions')
+    expect(document.querySelector('textarea')).toBeNull()
+    await act(async () => resolveSession(savedSession()))
+    await flush(3)
+    expect(text()).toContain('Loading saved research…')
+    expect(document.querySelector('select')).not.toBeNull()
+    expect(document.querySelector('textarea')).toBeNull()
+    await act(async () => resolveRun(baseRun))
+    await flush(3)
+    const question = field<HTMLTextAreaElement>('Research question')
+    const findings = document.getElementById('research-run-heading')!
+    expect(findings.compareDocumentPosition(question) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    act(() => setValue(question, 'Keep this unsent question'))
+    pendingRun = new Promise<ResearchRun>((resolve) => {
+      resolveRun = resolve
+    })
+    act(() => button('Refresh saved status')!.click())
+    await flush(3)
+    expect(field<HTMLTextAreaElement>('Research question')).toBe(question)
+    expect(question.value).toBe('Keep this unsent question')
+    await act(async () => resolveRun({ ...baseRun, revision: 2 }))
+    await flush(3)
+    expect(field<HTMLTextAreaElement>('Research question')).toBe(question)
+    expect(question.value).toBe('Keep this unsent question')
+    expect(mutations()).toHaveLength(0)
+  })
+
+  it.each(['empty', 'error'] as const)(
+    'reveals the composer for an initially %s session without waiting indefinitely',
+    async (state) => {
+      if (state === 'empty') storedRun = null
+      else {
+        const original = mocks.apiFetch.getMockImplementation()!
+        mocks.apiFetch.mockImplementation((path: string, options?: RequestInit) =>
+          path === `/research/runs/${runId}`
+            ? Promise.reject(new ApiError('Saved run temporarily unavailable', 503, path))
+            : original(path, options),
+        )
+      }
+      await renderAt(`/research/${sessionId}`)
+      expect(field<HTMLTextAreaElement>('Research question')).toBeDefined()
+      expect(text()).toContain(
+        state === 'empty' ? 'This session has no research runs yet.' : 'Saved run temporarily unavailable',
+      )
+      expect(mutations()).toHaveLength(0)
+    },
+  )
+
+  it('keeps revealed composer eligibility behind session authority and resets initial reveal for another session', async () => {
+    const router = await renderAt(`/research/${sessionId}`)
+    expect(field<HTMLTextAreaElement>('Research question')).toBeDefined()
+    const original = mocks.apiFetch.getMockImplementation()!
+    let denied = true
+    mocks.apiFetch.mockImplementation((path: string, options?: RequestInit) =>
+      path === `/research/sessions/${sessionId}` && denied
+        ? Promise.reject(new ApiError('Session access withdrawn', 403, path))
+        : original(path, options),
+    )
+    await act(async () => {
+      await client!.invalidateQueries({ queryKey: ['research', 'session', sessionId] })
+    })
+    await flush(3)
+    expect(document.querySelector('textarea')).toBeNull()
+    expect(text()).not.toContain('Sensitive synthesis')
+    denied = false
+    act(() => button('Retry session')!.click())
+    await flush(5)
+    expect(field<HTMLTextAreaElement>('Research question')).toBeDefined()
+
+    const otherSessionId = 'another-session'
+    const otherRunId = 'another-run'
+    let resolveOtherRun!: (run: ResearchRun) => void
+    const pendingOtherRun = new Promise<ResearchRun>((resolve) => {
+      resolveOtherRun = resolve
+    })
+    const otherRun = { ...baseRun, id: otherRunId, session_id: otherSessionId }
+    mocks.apiFetch.mockImplementation((path: string, options?: RequestInit) => {
+      if (path === `/research/sessions/${otherSessionId}`)
+        return Promise.resolve({ ...savedSession(), id: otherSessionId, runs: [otherRun] })
+      if (path === `/research/runs/${otherRunId}`) return pendingOtherRun
+      return original(path, options)
+    })
+    await act(async () => {
+      await router.navigate(`/research/${otherSessionId}`)
+    })
+    await flush(3)
+    expect(text()).toContain('Loading saved research…')
+    expect(document.querySelector('textarea')).toBeNull()
+    await act(async () => resolveOtherRun(otherRun))
+    await flush(3)
+    expect(field<HTMLTextAreaElement>('Research question').value).toBe('')
+    expect(mutations()).toHaveLength(0)
+  })
+
   it('loads saved research without any implicit model or tool mutation', async () => {
     await renderAt(`/research/${sessionId}`)
     expect(text()).toContain('Sensitive synthesis')

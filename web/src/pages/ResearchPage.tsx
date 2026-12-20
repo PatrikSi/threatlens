@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { resolveApiErrorMessage } from '../api/errors'
@@ -171,10 +172,17 @@ function ResearchLibraryWorkspace() {
 
 function ResearchSessionWorkspace({ sessionId }: { sessionId: string }) {
   const controller = useResearchController(sessionId)
+  const initialRunSettled = Boolean(
+    controller.session && (!controller.selectedRunId || !controller.runQuery.isLoading),
+  )
+  const [composerRevealed, setComposerRevealed] = useState(false)
+  useEffect(() => {
+    if (initialRunSettled) setComposerRevealed(true)
+  }, [initialRunSettled])
   return (
     <div className="space-y-4">
       {controller.discardDialog}
-      <ResearchHeader controller={controller} />
+      <ResearchHeader controller={controller} sessionWorkspace />
       <ResearchFeedback controller={controller} />
       <ResearchStopFallback controller={controller} />
       {controller.sessionQuery.isLoading && (
@@ -207,7 +215,9 @@ function ResearchSessionWorkspace({ sessionId }: { sessionId: string }) {
       {controller.session && (
         <>
           <ResearchSessionView controller={controller} />
-          <ResearchComposer controller={controller} />
+          {/* Avoid moving an already-visible form below the initial saved findings. Once
+              revealed, keep it mounted through later run reads to preserve the draft and focus. */}
+          {(composerRevealed || initialRunSettled) && <ResearchComposer controller={controller} />}
         </>
       )}
     </div>
@@ -277,10 +287,16 @@ function ResearchStopFallback({ controller }: { controller: ResearchController }
   )
 }
 
-function ResearchHeader({ controller }: { controller: ResearchController }) {
+function ResearchHeader({
+  controller,
+  sessionWorkspace = false,
+}: {
+  controller: ResearchController
+  sessionWorkspace?: boolean
+}) {
   return (
     <header className={PANEL}>
-      {controller.session && (
+      {sessionWorkspace && (
         <Link
           to="/research"
           className="text-xs font-semibold text-cyan-900 underline dark:text-cyan-200"
