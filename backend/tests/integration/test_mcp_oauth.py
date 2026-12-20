@@ -124,7 +124,7 @@ def test_oauth_pkce_is_single_use_and_tokens_have_only_mcp_audience(
         ("code_verifier", "y" * 43),
         ("resource", "https://elsewhere.example/mcp"),
         ("redirect_uri", "http://127.0.0.1:8124/callback"),
-        ("client_id", str(uuid.uuid4())),
+        pytest.param("client_id", str(uuid.uuid4()), id="client-id-mismatch"),
     ],
 )
 def test_oauth_exchange_rejects_binding_mismatches(client, oauth_env, field, value):

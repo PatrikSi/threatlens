@@ -66,25 +66,45 @@ def test_external_actions_use_immutable_commits():
 
 
 def test_every_image_scan_selects_a_safe_cli_and_preserves_failure_gates():
-    scans = [
-        step for step in workflow_steps()
-        if step.get("uses", "").startswith("aquasecurity/trivy-action@")
-    ]
+    scans = []
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        for job in yaml.safe_load(path.read_text()).get("jobs", {}).values():
+            steps = job.get("steps", [])
+            for index, step in enumerate(steps):
+                if step.get("uses", "").startswith("aquasecurity/trivy-action@"):
+                    scans.append((step, steps[index + 1:]))
     assert len(scans) >= 3
-    for step in scans:
+    blocking = 0
+    for step, following in scans:
         options = step["with"]
         version = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", options.get("version", ""))
         assert version, "Select the CLI explicitly; the action's bundled default can be vulnerable."
         assert tuple(map(int, version.groups())) >= (0, 76, 2)
+        if options.get("format") in {"json", "spdx-json"}:
+            # Inventory/SBOM capture retains every severity; its subsequent
+            # validator, tested with vulnerable fixtures, owns the failure gate.
+            validators = [s.get("run", "") for s in following
+                          if "scripts/security/image_inventory.py" in s.get("run", "")]
+            assert validators, "A report-only scan must feed a mandatory policy gate."
+            assert any(options["output"] in script for script in validators)
+            assert str(options["exit-code"]) == "0"
+            assert options["scanners"] == "vuln", "Raw vulnerability evidence must not capture secret scanner matches."
+            if options["format"] == "json":
+                assert set(options["severity"].split(",")) == {"UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"}
+                assert options["ignore-unfixed"] is False
+                assert options.get("trivyignores") == ""
+            continue
+        blocking += 1
         assert str(options["exit-code"]) == "1"
         assert set(options["severity"].split(",")) == {"HIGH", "CRITICAL"}
         assert options["ignore-unfixed"] is True
+    assert blocking >= 3, "Keep the existing pre-promotion blocking image scans."
 
 
 def test_registry_attestations_do_not_require_optional_storage_permissions():
     attestations = [
         step for step in workflow_steps()
-        if step.get("uses", "").startswith("actions/attest-build-provenance@")
+        if step.get("uses", "").startswith(("actions/attest-build-provenance@", "actions/attest@"))
     ]
     assert attestations
     for step in attestations:

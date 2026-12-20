@@ -48,3 +48,43 @@ The SDK tests read their expected version from `requirements-mcp-test.txt`.
 A missing SDK remains optional in the ordinary backend environment; the dedicated
 interoperability job explicitly imports it first and an installed wrong version
 fails qualification. Retain the protocol and authenticated HTTP results separately.
+
+
+## Complete test selection and CI feedback
+
+Ordinary `python -m pytest` still executes the complete suite in its existing
+order. CI uses three isolated jobs: unit tests, then two service lanes assigned
+by a stable hash of each test module path. Every case in a module stays together;
+non-unit tests outside the current integration/capacity directories are included
+automatically. Each job owns its PostgreSQL/Redis fixtures. Do not supply shared
+application test URLs to concurrent jobs.
+
+To reproduce a lane from `backend/`:
+
+```bash
+python -m pytest -p scripts.test_partition --partition=services-a \
+  --partition-manifest=/private/evidence/services-a.json \
+  --junitxml=/private/evidence/services-a.xml --durations=25 \
+  --cov=app --cov-branch --cov-fail-under=0
+```
+
+Retain separate coverage data for every job. The aggregate job first requires
+every lane to pass, then proves identical full collections, matching workflow
+revision, no overlap and an exact selection union using
+`scripts/check_test_partitions.py`. It combines exactly the three coverage data
+files and enforces the unchanged 79% overall floor and all critical-module
+floors. Per-lane zero coverage thresholds cannot satisfy the aggregate gate.
+Use stable explicit pytest IDs when parameters contain random fixture values;
+collection differences must fail rather than be normalized away. Module-level
+collection skips may appear in multiple lane XML reports; do not sum them into a
+unique-suite skip count. The legacy `services` union remains available locally
+for comparing older two-lane evidence.
+
+The December 20 clean local category run recorded 3,496 unit passes in 670.22s
+and 1,773 service passes in 1,900.98s, with all combined coverage floors passing
+(87.24% overall). That 31m40s service run motivated splitting its CI work, whose
+existing per-step limit remains 25 minutes. These are local category timings,
+not hosted three-lane speed measurements. The final collection includes seven
+subsequent comparator cases: 5,280 selected nodes, split 3,505/907/868, proven
+by fresh identical collection manifests. A complete unpartitioned run remains
+required for release qualification and cross-module order regressions.

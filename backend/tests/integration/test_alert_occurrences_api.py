@@ -83,9 +83,9 @@ def _seed_occurrence(db_session, user, *, suffix: str, state: str = "new"):
     [
         ("/alerts/matches", "viewer"),
         ("/alerts/occurrences", "viewer"),
-        (f"/alerts/occurrences/{uuid.uuid4()}/activity", "viewer"),
+        pytest.param(f"/alerts/occurrences/{uuid.uuid4()}/activity", "viewer", id="occurrence-activity-viewer"),
         ("/alerts/occurrences/evaluations", "admin"),
-        (f"/alerts/occurrences/evaluations/{uuid.uuid4()}/activity", "admin"),
+        pytest.param(f"/alerts/occurrences/evaluations/{uuid.uuid4()}/activity", "admin", id="evaluation-activity-admin"),
     ],
 )
 def test_alert_pages_reject_database_overflow_values(

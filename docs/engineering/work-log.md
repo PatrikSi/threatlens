@@ -970,3 +970,22 @@ found no remaining material issue. Actual checks: 24 security-operation cases,
 canary/history and real registry/native inventory subjects. Hosted publication,
 registry attestations and ARM64 execution are not claimed. Next: commit the
 reviewed test partitioning and run the authenticated matrix on final images.
+
+
+## 2026-12-20 — Preserve complete coverage while splitting CI feedback
+
+Added deterministic unit/services-a/services-b pytest lanes and exact collection
+union validation; retained complete ordinary local pytest behavior and all
+overall/critical coverage floors. Independent review passed 18 contract tests,
+24 related security-operation tests and actionlint. Fresh actual collection
+proof covers all 5,280 current nodes (3,505/907/868); synthetic execution also
+proves legacy two-lane compatibility and rejects corrupt/mismatched evidence.
+Three random parameter display IDs discovered by the first real collection
+comparison now have stable explicit IDs; that failed comparison is retained.
+
+Full local category runs passed 3,496 unit and 1,773 service cases, with combined
+87.24% branch-aware coverage and all critical floors. Seven comparator cases
+added afterward pass separately. The complete final unpartitioned run is now
+active; no hosted timing improvement or unique aggregate skip count is claimed.
+Source review is the same final B3/D3 manifest recorded above. Next: finish the
+complete run and image/browser/capacity qualification on the final source.
