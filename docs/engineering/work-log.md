@@ -1044,3 +1044,26 @@ Private summary browser-final/qualification-summary.json has SHA256
 975bb49c4b73b41d8e19719852262117f31a4ebd9a9f99a402a06d2fc9997fd7;
 its complete evidence manifest covers 107 files. Final image, full-suite and
 corrected cursor-bound capacity acceptance remain in progress.
+
+
+## 2026-12-20 — Verify complete owned process-family shutdown
+
+Independent capacity review found a parent-exit cleanup gap. Applied the
+failure-mode-and-resilience-review workflow to the disposable supervisor: retain
+unreaped leader ownership through final group escalation, adopt/reap orphaned
+children under scoped/restored subreaper state, verify absent groups, reject
+role overwrite and record remaining roles on failure. Existing sampled cgroup
+memory/OOM observations remain. No production service or global host setting
+was changed. The scope is ordinary same-group Celery descendants; daemonized
+new-session escape is outside this trusted synthetic workload.
+
+Four real process regressions pass, including a stubborn child after parent
+exit, memory-triggered teardown, an unrelated sibling, cleanup-error evidence
+and nested setting restoration in a fresh process. The original frozen runtime
+fails the child regression; its test fixture safely kills and reaps that child.
+Ruff with the tracked backend configuration passes. Separate independent review
+verified the final runtime SHA256 9bca7840e245bdf41aff3d88ee95da3e367f6aded136ecd03a6dcf18f78d08da
+and tests SHA256 540dc808c4ec50b09fd03fd1ab2c1e557f35a812ef49416afbf67634f6f2cf63,
+including additional prior-setting/restore-failure checks, with no material
+finding. Comparator/schema discovery and legacy cleanup fixture fixes are still
+required before the final cursor-bound capacity trials.
