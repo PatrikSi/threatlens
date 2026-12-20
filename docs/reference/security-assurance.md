@@ -166,3 +166,27 @@ Generic DAST tooling is supplementary. An unauthenticated spider cannot substitu
 for actor, credential, policy and worker-boundary checks. Any future ZAP job must
 demonstrate authenticated route coverage and retain only sanitized findings in
 the same bounded disposable environment before it becomes a required gate.
+
+## ZAP evaluation — December 20, 2026
+
+The evaluated supplementary route is ZAP's Automation Framework, with JSON or
+browser authentication, cookie/session handling and a scoped OpenAPI import.
+The current official [authentication guidance](https://www.zaproxy.org/docs/desktop/addons/automation-framework/authentication/)
+requires correctly configured authentication verification; its statistics can
+prove the scan stayed logged in. [OpenAPI support](https://www.zaproxy.org/docs/desktop/addons/openapi-support/)
+allows a target/context/user override and respects excluded endpoints, but its
+message limit is soft when redirects occur. The
+[session header integration](https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-header/)
+can derive headers from login JSON, which could model ThreatLens's CSRF header.
+
+Decision: require the actual actor/proxy regression lane in this increment;
+do not add an unauthenticated spider and label it authenticated coverage. A
+supplementary ZAP job would need a digest-pinned reviewed image/add-on set, a
+verified logged-in identity before and after each read-only import, an explicit
+route/method allowlist, owned synthetic IDs and no outbound provider/connector
+access. Mutation and worker-triggering endpoints need separate bounded fixtures;
+all raw messages/cookies must remain private and public findings sanitized.
+These tool capabilities were evaluated from primary documentation; no ZAP scan
+or exhaustive ASVS/penetration-test certification is claimed. Existing negative
+security tests and the synthetic proxy matrix remain the implemented recurring
+gates, with their actual scope and independent review recorded separately.
