@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 
-_DEFAULT_VERSION = "2.2.0"
+_DEFAULT_VERSION = "2.3.0"
 
 
 def _candidate_version_files() -> tuple[Path, ...]:

@@ -4,8 +4,8 @@ This file is generated from the live FastAPI OpenAPI schema. Do not edit it by h
 
 ## Published Contract
 
-- Schema version: `2.2.0`
-- OpenAPI contract anchor: `openapi-sha256:77d0cc7993f2a76c0d2fd2d50060cbc4a7dcf89b5b0f7a0acb5e4f0b0b3205d5`
+- Schema version: `2.3.0`
+- OpenAPI contract anchor: `openapi-sha256:2e75840a1eeb803d5a10363009613aae7c8508af0a1bc70c5b907605bd3ad69b`
 - API service base path: `/v1`
 - Web proxy base path: `/api/v1`
 - Bundled web proxy publishes only `/api/v1/*` plus `/api/openapi.json`.

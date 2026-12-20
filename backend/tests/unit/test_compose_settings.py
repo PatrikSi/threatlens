@@ -110,9 +110,11 @@ def test_source_build_version_ignores_runtime_app_version_override():
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
     assert "${APP_VERSION" not in compose_text
-    assert compose_text.count(
-        f"APP_VERSION: ${{THREATLENS_BUILD_VERSION:-{version}}}"
-    ) == 2
+    services = yaml.safe_load(compose_text)["services"]
+    for service in ("api", "web", "db", "redis"):
+        assert services[service]["build"]["args"]["APP_VERSION"] == (
+            f"${{THREATLENS_BUILD_VERSION:-{version}}}"
+        )
 
 
 def test_ai_worker_consumes_the_versioned_report_queue():

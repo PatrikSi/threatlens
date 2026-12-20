@@ -9,8 +9,8 @@
       "identifier": "Apache-2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
-    "version": "2.2.0",
-    "x-threatlens-contract-sha256": "77d0cc7993f2a76c0d2fd2d50060cbc4a7dcf89b5b0f7a0acb5e4f0b0b3205d5"
+    "version": "2.3.0",
+    "x-threatlens-contract-sha256": "2e75840a1eeb803d5a10363009613aae7c8508af0a1bc70c5b907605bd3ad69b"
   },
   "servers": [
     {
