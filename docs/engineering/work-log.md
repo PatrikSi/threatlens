@@ -769,3 +769,44 @@ diff checks pass. All six export formats additionally pass with branch coverage
 in a fresh bounded fixture (22.14 seconds, zero skips/failures/errors). The full hosted suite, image scans/smoke and promotion remain
 required on the follow-up commit. Raw before/after, server logs, cgroup samples
 and XML remain under the publication evidence directory above.
+
+## 2026-12-20 — Maintenance assessment and next-push plan
+
+Reviewed application `f7e1f5897e7ef3dc5f665bd191aedf7fdd647eda`, version 2.2.0;
+read-only GitHub checks confirm matching remote `main` and the successful
+December 3 publication run `47156799733`. This supplies the current closure
+pointer for the historical pending-hosted-gate checkpoints above.
+
+Added `docs/reviews/2026-12-20-maintenance-assessment-and-plan.md` and its
+`docs/reviews/evidence/2026-12-20-maintenance-assessment/summary.json` ledger.
+Separate agents assessed dependencies, security and performance; the coordinator
+assessed technical debt and assembled the four-workstream implementation plan.
+The final plan hash is
+`4d3878c738f25dd9018d1ab10557aed215747846103cb9b2be3c5e31ac0ef0e2`.
+Independent final security/performance plan reviews confirm that exact file;
+dependency review also found no factual errors. These are assessment/plan
+reviews, not implementation or release approvals.
+
+Actual checks: strict tracked Python runtime audit passed for 96 packages with
+zero findings; frontend production lock audit passed with zero findings; full
+frontend lock audit exited 1 for one LOW, development-only minimatch advisory.
+The existing drifted Python environment audit exited 1 with 178 advisory/package
+findings across 20 packages; it does not describe published images. Both grouped
+dependency PRs fail installation due to verified compatibility conflicts.
+Repository secret scanning/push protection/security-update settings are disabled;
+the ten open CodeQL alerts all have existing triage dispositions. Current image
+OS vulnerability state remains unmeasured.
+
+Source-size checks pass for 1,057 production files; Ruff checks pass. JSON,
+15 local document links/line anchors, 13 source/input hashes and diff whitespace
+checks pass. No application/full-suite tests, active security campaign or new
+performance measurements were run. The plan records source-verified query,
+polling, compression and cache-policy opportunities separately from unmeasured
+benefits and proposed targets. Raw audit/metadata evidence is retained privately
+under `/home/patrik/.local/state/threatlens/assessment-20261220-f7e1f589/`.
+
+No product package, application version, repository setting or deployment changed.
+Existing `backend/uv.lock`, `backups/`, environments and remotes are preserved.
+Next executable step: A1, create and audit a clean isolated pinned development/
+test environment; then address the frontend advisory and dependency batch
+conflicts before the planned security and measured performance increments.

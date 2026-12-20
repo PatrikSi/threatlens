@@ -1,0 +1,265 @@
+{
+  "assessment_date": "2026-12-20",
+  "application_version": "2.2.0",
+  "reviewed_application_revision": "f7e1f5897e7ef3dc5f665bd191aedf7fdd647eda",
+  "mode": "assessment and planning; no product changes or active campaigns",
+  "inputs_sha256": {
+    "VERSION": "c4a2383a03bdb6739d16a0e24058e4b9c7da4e63d203e0be2f448868cc03c530",
+    "backend/requirements-lock.txt": "9ffbcb1e4072f2206a137c0251cb2bba156cd47ddcc434f04c0cc926cd0d6e06",
+    "backend/requirements-dev.txt": "516fe6b3a4ba092433f98a05925139bced6abb47722eceba9289e9a59e907177",
+    "backend/requirements-mcp-test.txt": "46c9360a83762df820c158f39991b38581f6ed4ea1f9e78fcfd0154fea770ebd",
+    "backend/pyproject.toml": "c4431f1e763da6f6b8649311febb687777073e9c579b48ef5de9d129b326e6fd",
+    "web/package.json": "3894dbebfca1f29f3166e553bfe9f9b1dc06f09fc79606a8e784bcd870846b6e",
+    "web/package-lock.json": "002083c0050125372013dde4837648aaa35303584d8bd9ee831badf4a7f9f182",
+    "web/.audit-ci.jsonc": "3d3374afa76b1944692f20ab2b27b6b45fd134ec62bb5c45380e501c85d4b342",
+    "docker/backend.Dockerfile": "2843d8414dbedc8be89c4f7cf09dde866ced8bf70e97f011cbc19629d95085dc",
+    "docker/web.Dockerfile": "fbf4c2227ed6e708f80a12e684f154c005b69f924e833d2cf31fb578724eceaf",
+    ".github/workflows/quality-gates.yml": "e8d2f3086cbf16d5728293625375090521c02bd777a94b90c2d722177c890ef1",
+    ".github/workflows/publish-images.yml": "73e4417407e8e71d4fe559b291a74f9bad0708d2ae3a1fc6c39e974d2c7d2599",
+    "docs/reviews/2026-12-20-maintenance-assessment-and-plan.md": "4d3878c738f25dd9018d1ab10557aed215747846103cb9b2be3c5e31ac0ef0e2"
+  },
+  "dependency_audits": [
+    {
+      "label": "npm-all",
+      "exit_code": 1,
+      "command": [
+        "/home/patrik/.local/lib/node-v22.23.0-linux-x64/bin/node",
+        "/home/patrik/.local/lib/node-v22.23.0-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+        "audit",
+        "--json",
+        "--package-lock-only",
+        "--ignore-scripts"
+      ],
+      "cwd": "web",
+      "counts": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 1,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 1
+        },
+        "dependencies": {
+          "prod": 115,
+          "dev": 357,
+          "optional": 82,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 471
+        }
+      },
+      "packages": [
+        "minimatch"
+      ],
+      "error": null
+    },
+    {
+      "label": "npm-production",
+      "exit_code": 0,
+      "command": [
+        "/home/patrik/.local/lib/node-v22.23.0-linux-x64/bin/node",
+        "/home/patrik/.local/lib/node-v22.23.0-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+        "audit",
+        "--json",
+        "--package-lock-only",
+        "--ignore-scripts",
+        "--omit=dev"
+      ],
+      "cwd": "web",
+      "counts": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 115,
+          "dev": 357,
+          "optional": 82,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 471
+        }
+      },
+      "packages": [],
+      "error": null
+    },
+    {
+      "label": "pip-runtime",
+      "exit_code": 0,
+      "command": [
+        "backend/.venv/bin/pip-audit",
+        "--strict",
+        "--no-deps",
+        "--disable-pip",
+        "-r",
+        "backend/requirements-lock.txt",
+        "--format",
+        "json",
+        "--progress-spinner",
+        "off"
+      ],
+      "cwd": ".",
+      "packages": 96,
+      "vulnerable_packages": 0
+    }
+  ],
+  "installed_development_environment_audit": {
+    "command": [
+      "backend/.venv/bin/pip-audit",
+      "--strict",
+      "--format",
+      "json",
+      "--output",
+      "/tmp/threatlens-dependency-assessment-dec20/pip-installed-recheck.json",
+      "--progress-spinner",
+      "off"
+    ],
+    "exit_code": 1,
+    "tool": "pip-audit2.10.1",
+    "stderr": "Found 178 known vulnerabilities in 20 packages",
+    "dependencies": 128,
+    "vulnerable_packages": 20,
+    "findings": 178,
+    "interpretation": "Existing environment differs from tracked pins; findings do not establish vulnerabilities in published runtime images."
+  },
+  "confirmed_frontend_advisory": {
+    "id": "GHSA-3924-r96c-gp9w",
+    "url": "https://github.com/advisories/GHSA-3924-r96c-gp9w",
+    "package": "minimatch",
+    "locked": "11.0.8",
+    "dev": true,
+    "severity": "low",
+    "fixed": "11.0.10",
+    "registry_latest": "11.0.19"
+  },
+  "live_dependency_pull_requests": [
+    {
+      "number": 54,
+      "updates": 47,
+      "url": "https://github.com/PatrikSi/threatlens/pull/54",
+      "blocking_check": "Install backend dependencies",
+      "conflict": "python-dateutil4.0.0 conflicts with Celery5.7.0 required2.9.0.post0",
+      "job": "https://github.com/PatrikSi/threatlens/actions/runs/50487206635/job/155781733895"
+    },
+    {
+      "number": 50,
+      "updates": 20,
+      "url": "https://github.com/PatrikSi/threatlens/pull/50",
+      "blocking_check": "Install frontend dependencies",
+      "conflict": "TypeScript7.0.2 exceeds typescript-eslint8.75.0 supported >=4.8.4 <6.1.0",
+      "job": "https://github.com/PatrikSi/threatlens/actions/runs/48973840034/job/150630566470"
+    },
+    {
+      "number": 53,
+      "update": "nginx1.31.7-alpine to1.31.11-alpine",
+      "url": "https://github.com/PatrikSi/threatlens/pull/53"
+    },
+    {
+      "number": 52,
+      "update": "Node22.23.5-alpine to26.15.0-alpine; optional major runtime migration",
+      "url": "https://github.com/PatrikSi/threatlens/pull/52"
+    },
+    {
+      "number": 48,
+      "update": "Python3.12.16-slim-bookworm to3.15.3-slim-bookworm; optional major/minor runtime migration",
+      "url": "https://github.com/PatrikSi/threatlens/pull/48"
+    }
+  ],
+  "repository_metadata": {
+    "security_and_analysis": {
+      "secret_scanning": {
+        "status": "disabled"
+      },
+      "secret_scanning_push_protection": {
+        "status": "disabled"
+      },
+      "dependabot_security_updates": {
+        "status": "disabled"
+      },
+      "secret_scanning_non_provider_patterns": {
+        "status": "disabled"
+      },
+      "secret_scanning_validity_checks": {
+        "status": "disabled"
+      }
+    },
+    "open_codeql_alert_count": 10,
+    "codeql_interpretation": "All ten open alert numbers have existing triage dispositions. Revalidate current flows; these are not ten newly confirmed vulnerabilities.",
+    "historical_dispositions": "docs/reviews/evidence/2026-10-09-final-review/security-triage.json",
+    "dependabot_alerts_api": "HTTP403; response says alerts disabled and mentions permission caveat. Complete alert inventory unavailable."
+  },
+  "static_checks": [
+    {
+      "command": "python3 scripts/check-source-size.py",
+      "exit_code": 0,
+      "result": "1057 production files passed"
+    },
+    {
+      "command": ".venv/bin/python -m ruff check app tests scripts --statistics",
+      "cwd": "backend",
+      "tool": "ruff0.15.22",
+      "interpreter": "Python3.12.3",
+      "exit_code": 0,
+      "qualification": "Existing development environment; not a fresh pinned environment."
+    },
+    {
+      "check": "AST/source inventory",
+      "backend_python_files": 656,
+      "backend_modules_at_least_1000_lines": 27,
+      "hotspot_function_lines": {
+        "run_ai_json_request": 400,
+        "generate_report": 227
+      },
+      "qualification": "Size and responsibility indicators, not confirmed defects."
+    }
+  ],
+  "performance_findings": {
+    "status": "source-verified opportunities; runtime benefit unmeasured",
+    "no_explicit_static_compression": "web/nginx/nginx.conf:11",
+    "report_library_poll_interval_ms": 10000,
+    "article_list_exact_count_and_offset": "backend/app/api/routes/items.py:256",
+    "stats_overview_direct_queries": 6,
+    "stats_overview_optional_top_domain_queries": 1,
+    "stats_query_count_excludes": "authorization and dependency queries",
+    "statistics_application_result_cache": "not implemented",
+    "current_browser_vitals_baseline": "not measured",
+    "local_dist": "November15 historical build; excluded as2.2.0 performance evidence"
+  },
+  "published_baseline": {
+    "revision": "f7e1f5897e7ef3dc5f665bd191aedf7fdd647eda",
+    "workflow_conclusion": "success",
+    "workflow_url": "https://github.com/PatrikSi/threatlens/actions/runs/47156799733",
+    "qualification": "Historical December3 publication, not fresh image or performance qualification."
+  },
+  "independent_plan_review": {
+    "plan_sha256": "4d3878c738f25dd9018d1ab10557aed215747846103cb9b2be3c5e31ac0ef0e2",
+    "dependency": "Separate agent reviewed dependencies and evidence; no factual corrections.",
+    "security": "Separate agent confirmed actual final plan hash; no material security corrections.",
+    "performance": "Separate agent confirmed actual final plan hash after optional seventh-query correction; no remaining material findings in scope.",
+    "qualification": "Plan/source review only; implementation and final release reviews remain future gates."
+  },
+  "primary_references_checked": [
+    "https://github.com/advisories/GHSA-3924-r96c-gp9w",
+    "https://web.dev/articles/vitals",
+    "https://asvs.owasp.org/",
+    "https://nodejs.org/en/about/previous-releases"
+  ],
+  "limits": [
+    "No fresh container OS scan performed",
+    "No clean resolved dev/MCP SDK environment recreated",
+    "Hosted Dependabot alerts endpoint returned403: disabled; permission caveat admin:repo_hook also shown",
+    "No packages upgraded or tests run",
+    "Original npm invocation unavailable on PATH; retried successfully with existing absolute Node/npm paths",
+    "No application tests/full CI rerun for this docs-only assessment.",
+    "No active security scan, browser timing or sustained performance campaign performed.",
+    "Production workload, ingress, hardware and real remote provider performance not qualified.",
+    "Repository settings and open pull requests were read, not modified."
+  ],
+  "raw_evidence_storage": "/home/patrik/.local/state/threatlens/assessment-20261220-f7e1f589",
+  "next_executable_step": "A1: create a clean isolated pinned development/test environment and audit it; preserve existing environment until replacement is verified."
+}
