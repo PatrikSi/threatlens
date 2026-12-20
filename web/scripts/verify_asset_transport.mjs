@@ -7,9 +7,10 @@ import { writeFile } from 'node:fs/promises'
 const [target, output] = process.argv.slice(2)
 assert.ok(target, 'Usage: node scripts/verify_asset_transport.mjs http://127.0.0.1:PORT [OUTPUT.json]')
 const base = new URL(target)
-assert.ok(base.protocol === 'http:' && ['127.0.0.1', '[::1]'].includes(base.hostname)
+assert.ok(base.protocol === 'http:' && base.port && Number(base.port) > 0
+  && ['127.0.0.1', '[::1]'].includes(base.hostname)
   && base.pathname === '/' && !base.username && !base.password && !base.search && !base.hash,
-'Asset transport probes require an explicit isolated loopback HTTP origin')
+'Asset transport probes require an explicit isolated loopback HTTP origin on a non-default port')
 
 function read(path, encoding, uploadControl = false, extraHeaders = {}) {
   return new Promise((resolve, reject) => {

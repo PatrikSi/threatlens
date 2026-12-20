@@ -1306,3 +1306,34 @@ baked research remain next. The vendor-unfixed libxml2 advisory, Redis license
 choice and corresponding-source/publication obligations remain explicit; neither
 an integrity check nor a scanner result supplies legal clearance. No publication,
 deployment or retained database repair was performed.
+
+
+## 2026-12-20 — Qualify exact infrastructure state transitions
+
+Added `scripts/verify_infrastructure_images.py` and its negative operation tests,
+ADR0010, and explicit non-default loopback port enforcement in the public asset
+probe. The helper pins observed Docker image IDs, verifies actual container
+identity, exact selected server versions and ordered retained data, and exercises
+stock → maintained → stock PostgreSQL and Redis packaging transitions. A maintained
+PostgreSQL update survives rollback and a real dump/restore. Redis adopts legacy
+root-owned AOF files, retains old/new queued data across restart/rollback, denies
+anonymous access and drops root/capabilities. Its write fence uses SET/LPUSH/WAITAOF
+on the same connection. No published service, existing volume or external model
+provider is used.
+
+Validation: 11 operation tests and 14 subtests, configured Ruff, Python compilation,
+Node syntax and four rejected asset-probe origins pass. The independent final
+review verified helper SHA256 d6d953913b0d8e3e90fb455e772fa655cd1800672fbd2dda00e9ce783f2bbbc0
+and actual fenced r2 evidence e5ce2772767a75a598b78060666e6948e5d80b9b72245ff36d82d199268e8725:
+eight native AMD64 cases and exact owned cleanup pass. Earlier pilots and the
+separate-connection fence correction remain distinguishable in private evidence.
+The complete 2.3.0 backend run separately passed 5,321 tests with five explicit
+skips on patched stock PostgreSQL16.16/Redis7.4.12; coverage gates passed overall
+87.23%, reporting87.54%. The 13 version/Compose contracts passed after semantic
+all-four build-argument validation replaced the brittle literal-count assertion.
+
+This increment qualifies local r2 packaging, not hosted/ARM64 execution, final
+published subjects, power-loss recovery or production capacity. Next: build all
+four images from the committed clean source and run the complete owned stack,
+exact-subject inventories and final workflow review. Redis publication obligations
+and vendor-unfixed OS findings remain visible; no deployment or push occurred.
