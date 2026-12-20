@@ -925,3 +925,18 @@ SDK tests derive their pin from the tracked manifest and reject an installed
 wrong version. Actual isolated SDK 2.4 results are 119 protocol and two authenticated
 HTTP cases, zero skips/failures; previous version-mismatch skips were not passes.
 The dedicated CI job now requires the SDK import before running interoperability.
+
+
+## 2026-12-20 — Replace the legacy backend OS base after actual scanning
+
+The full native Bookworm scan retained 383 OS advisory/package matches, including
+two CRITICAL and 77 HIGH, all without distro-fixed versions. Compared the same Python
+3.12.16/application dependencies on supported Debian13/Trixie: 202 total matches,
+zero CRITICAL and 51 HIGH and no fixable findings. The web image has zero findings. Debian's
+primary trackers confirm Trixie fixes the SQLite critical match and the old zlib
+match concerns unbuilt MiniZip code. Selected the newer supported runtime base;
+actual native build/API-worker imports pass, and copied its real OS/runtime
+inventories and legal files. Remaining vendor-unfixed findings are retained,
+not waived or called zero vulnerabilities. Final application-image runtime
+qualification and hosted/both-platform gates are still pending. Raw comparisons,
+source references and exact image identities live in private maintenance evidence.
