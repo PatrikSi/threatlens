@@ -71,14 +71,41 @@ qualify overall INP across real analyst workflows. The readiness timer includes 
 overhead. Warm reloads use a fresh document in the same browser context, retaining
 HTTP asset cache; they are distinct from in-app React Query cache measurements.
 The comparison rejects changed browser/runtime/resource ceilings, incomplete or
-duplicate samples and different scenario sets. It flags p95 changes exceeding
-20 percent plus 150 ms for review. Small sample sizes do not establish an SLA,
+duplicate samples and different scenario sets. It flags median/p95 readiness and native LCP changes exceeding
+20 percent plus 150 ms for review, long-task tails exceeding 20 percent plus
+100 ms, and observed CLS above 0.1. Missing toolchain/resource/native observations
+cannot silently qualify as equal zeros; explicitly unavailable LCP stays null
+and requires review. Both cache states need complete unique sample indices. Small sample sizes do not establish an SLA,
 field Web Vitals or backend capacity, and the artifact explicitly records
 `production_qualified: false`.
 
 Use the existing [capacity tooling](capacity-baseline.md) for database, queue,
 worker, corpus-size and concurrent-reader qualification. This browser fixture
 does not substitute for those workloads or a real-server browser test.
+
+## Independent measurement review
+
+The original p95-only comparison reported zero flags. Reprocessing the same
+unchanged 80+80 navigation samples with median/native summaries exposes seven
+scenario/cache review flags. Four readiness medians increase 418–484 ms, while
+native median LCP changes only 0–8 ms and those windows contain no recorded long
+tasks. The pinned automation uses progressively slower expectation polling;
+that supports polling overhead as an inference. The exact target-visible time
+was not instrumented, so no general readiness improvement is claimed.
+
+The 12-panel cold worst-sample long-task total increases 519→777 ms and maximum
+136→271 ms, while its median total falls 412→344 ms and the warm tail improves.
+Existing samples include navigation followed by two theme-toggle smoke clicks
+without task start times. They cannot attribute this outlier to initial rendering
+or establish a stable regression from five samples. Empty task arrays mean no
+recorded events; the original harness did not record supported entry types.
+The fixed comparison browser produced actual task events in both revisions.
+
+Research-detail observed CLS is about 0.3365 in both revisions, above the proposed
+0.1 objective. A bounded diagnostic is investigating layout versus fixture effects;
+this checkpoint does not claim that objective passes. None of these qualifications
+invalidates deterministic compressed-byte savings. Original evidence and the
+reviewed post-processing output remain separately hash-bound.
 
 ## Actual nginx transport checks
 

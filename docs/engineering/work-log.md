@@ -1134,3 +1134,30 @@ are active. Final paired outcomes/evidence are pending; this is a reviewed tool
 checkpoint, not a production-capacity claim. Committing these same bytes can
 change recorded Git revision/dirty metadata without changing measured source
 content hashes.
+
+
+## 2026-12-20 — Expose native and median frontend measurement limits
+
+Independent performance review verified all 160 actual navigations, identical
+harness/toolchain/caps, 43 sidecars and five unchanged fonts. It found the
+p95-only summary omitted median/CPU/layout review signals. Corrected only the
+postprocessor and its CLI regression tests: require complete bounded resource/
+toolchain/native/sample evidence, retain explicit null LCP, report median and
+native LCP/CLS/long-task metrics, and flag median/tail/CPU/CLS review reasons.
+The experiment inputs, application, asset bytes and raw samples are unchanged.
+
+Seven Node cases pass; independent review additionally passed 15 malformed-input
+cases and recomputed all 352 metric fields/reasons. Actual unchanged samples
+still prove cold transfer61.35–64.08% and warm93.78–99.65% reductions. Seven
+scenario/cache groups now require explicit review: four readiness medians have
+418–484ms increases with only0–8ms native median LCP change/no recorded long
+tasks; expect polling overhead is supported but unproven. A12-panel cold CPU
+outlier includes post-load theme clicks and cannot be attributed from five
+samples. Research-detail CLS~0.3365 in both revisions exceeds0.1 and is assigned
+for bounded source/fixture diagnosis. No universal latency or CLS-budget pass
+is claimed. Original and reviewed outputs remain separately hash-bound.
+
+Final independent performance report SHA256
+769fe42296b80b5e5783a69b91c36c72ea4f2d263cd2d22325667bd1e5a57dc5.
+Next: complete CLS diagnosis and corrected cursor-bound capacity/full backend
+runs, then bind final versioned source/images and release-gate evidence.
