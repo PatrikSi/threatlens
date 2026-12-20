@@ -810,3 +810,18 @@ Existing `backend/uv.lock`, `backups/`, environments and remotes are preserved.
 Next executable step: A1, create and audit a clean isolated pinned development/
 test environment; then address the frontend advisory and dependency batch
 conflicts before the planned security and measured performance increments.
+
+
+## 2026-12-20 — Start the maintenance implementation
+
+Working branch `maintenance/2026-12-20`, base `7c89d076`. Preserved user files,
+existing environments and deployments. Frozen baseline worktree and a new pinned
+review environment live under the private maintenance evidence directory. Clean
+installation and pip check pass. Added a non-mutating dependency-drift diagnostic,
+its operator guide and six meaningful include/conflict/missing-version tests;
+all six tests and pinned Ruff pass. Baseline development pin diagnostic passes.
+Dependabot now groups only compatible patch/minor updates, leaving majors
+separate. Separate agents own backend query measurements, frontend loading and
+security hardening; shared manifests/workflows and commits are serialized here.
+Next: refresh compatible dependency graphs, audit isolated candidate environments
+and complete the measured security/performance increments. No release claim.
