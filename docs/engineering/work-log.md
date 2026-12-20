@@ -1013,3 +1013,15 @@ transfer 61–64% and warm transfer 94–99%, with no declared latency regressio
 flags. Five samples per scenario are not field-vitals/SLA qualification. Final
 Playwright 1.66.1 browser/server lanes and complete source images are still active
 or pending. No runtime font bytes or embedded legal notices changed.
+
+
+## 2026-12-20 — Validate synthetic proxy fixture inputs
+
+The actual user-create schema rejects special-use `.test` domains, so corrected
+the new security probe's synthetic addresses to reserved `example.com` addresses.
+Direct `UserCreateRequest` validation proves the old inputs reject and the new
+inputs accept; no email/provider is contacted. The 24 security-operation cases
+and root Ruff pass. Actual full proxy execution remains a required gate. The
+first native stack trial failed worker health under deliberately reduced local
+CPU quotas and cleaned all owned resources; it is retained as a failed trial,
+not an image pass. Resource/startup diagnosis and another bounded run follow.

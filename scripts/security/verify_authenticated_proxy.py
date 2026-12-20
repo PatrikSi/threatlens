@@ -121,7 +121,7 @@ def verify(origin: str, email: str, password: str, output: Path) -> None:
 
         actors = {}
         for role in ("analyst", "viewer"):
-            account_email = f"security-{role}-{secrets.token_hex(6)}@example.test"
+            account_email = f"security-{role}-{secrets.token_hex(6)}@example.com"
             account_password = secrets.token_urlsafe(32)
             _, account = check(f"create-{role}", admin, "/users", 201, method="POST", payload={
                 "email": account_email, "password": account_password, "role": role,
@@ -143,7 +143,7 @@ def verify(origin: str, email: str, password: str, output: Path) -> None:
 
         viewer, account, _, _ = actors["viewer"]
         check("viewer-user-create-denied", viewer, "/users", 403, method="POST", payload={
-            "email": f"security-denied-{secrets.token_hex(6)}@example.test",
+            "email": f"security-denied-{secrets.token_hex(6)}@example.com",
             "password": secrets.token_urlsafe(32), "role": "admin",
         })
         check("withdraw-viewer-access", admin, f"/users/{account['id']}", 200, method="PUT", payload={
