@@ -21,13 +21,19 @@ TODAY = date(2026, 12, 20)
 class ImageInventoryTests(unittest.TestCase):
     def setUp(self):
         self.scan = {"ArtifactName": IMAGE, "ArtifactType": "container_image",
-                     "Metadata": {"ImageConfig": {"os": "linux", "architecture": "amd64"}}, "Results": [{
+                     "Metadata": {"RepoDigests": [IMAGE], "ImageConfig": {"os": "linux", "architecture": "amd64",
+                         "config": {"Labels": {"org.opencontainers.image.title": "ThreatLens Backend"}}}}, "Results": [{
             "Target": "synthetic", "Vulnerabilities": [{
                 "VulnerabilityID": "CVE-2026-0001", "PkgName": "synthetic-package",
                 "InstalledVersion": "1.0", "FixedVersion": "1.1", "Severity": "HIGH",
             }],
         }]}
-        self.sbom = {"spdxVersion": "SPDX-2.3", "name": IMAGE, "packages": [{"name": "synthetic-package"}]}
+        self.purl = "pkg:oci/threatlens-backend@sha256:" + "a" * 64 + "?arch=amd64&repository_url=ghcr.io%2Fpatriksi%2Fthreatlens-backend"
+        self.sbom = {"spdxVersion": "SPDX-2.3", "name": IMAGE, "packages": [
+            {"name": "synthetic-package"}, {"name": IMAGE, "externalRefs": [
+                {"referenceType": "purl", "referenceLocator": self.purl},
+            ]},
+        ]}
         self.policy = {"schema_version": 1, "exceptions": []}
 
     def inventory(self):
@@ -104,7 +110,7 @@ class ImageInventoryTests(unittest.TestCase):
 
     def test_cyclonedx_and_empty_scan_are_supported(self):
         self.sbom = {"bomFormat": "CycloneDX", "specVersion": "1.6", "components": [{"name": "fixture"}],
-                     "metadata": {"component": {"name": IMAGE}}}
+                     "metadata": {"component": {"name": IMAGE, "purl": self.purl}}}
         self.scan["Results"] = []
         result = self.inventory()
         self.assertEqual(result["findings"], [])
@@ -119,7 +125,11 @@ class ImageInventoryTests(unittest.TestCase):
         self.exception(disposition="not_affected")
         web = IMAGE.replace("threatlens-backend", "threatlens-web")
         self.scan["ArtifactName"] = web
+        self.scan["Metadata"]["RepoDigests"] = [web]
+        self.scan["Metadata"]["ImageConfig"]["config"]["Labels"]["org.opencontainers.image.title"] = "ThreatLens Web"
         self.sbom["name"] = web
+        self.sbom["packages"][-1]["name"] = web
+        self.sbom["packages"][-1]["externalRefs"][0]["referenceLocator"] = self.purl.replace("threatlens-backend", "threatlens-web")
         result = images.inventory(self.scan, self.sbom, self.policy, image=web,
                                   platform="linux/amd64", today=TODAY)
         self.assertEqual(result["blocking_findings"], 1)
@@ -171,6 +181,57 @@ class ImageInventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Local qualification"):
             images.inventory(self.scan, self.sbom, self.policy, image=IMAGE,
                              platform="linux/amd64", today=TODAY, local_image_id="sha256:" + "c" * 64)
+
+    def test_infrastructure_has_real_first_party_identity_and_component_label(self):
+        for component, title in (("postgres", "ThreatLens PostgreSQL"), ("redis", "ThreatLens Redis")):
+            with self.subTest(component=component):
+                scan, sbom = deepcopy(self.scan), deepcopy(self.sbom)
+                image = IMAGE.replace("backend", component)
+                scan["ArtifactName"] = sbom["name"] = image
+                scan["Metadata"]["RepoDigests"] = [image]
+                scan["Metadata"]["ImageConfig"]["config"]["Labels"] = {
+                    "org.opencontainers.image.title": title, "io.threatlens.component": component,
+                }
+                sbom["packages"][-1]["name"] = image
+                sbom["packages"][-1]["externalRefs"][0]["referenceLocator"] = self.purl.replace("backend", component)
+                result = images.inventory(scan, sbom, self.policy, image=image, platform="linux/amd64", today=TODAY)
+                self.assertEqual(result["subject"]["kind"], "first_party_infrastructure_platform_digest")
+                scan["Metadata"]["ImageConfig"]["config"]["Labels"].pop("io.threatlens.component")
+                with self.assertRaisesRegex(ValueError, "first-party"):
+                    images.inventory(scan, sbom, self.policy, image=image, platform="linux/amd64", today=TODAY)
+
+    def test_registry_sbom_and_scan_cannot_borrow_another_arch_repository_or_digest(self):
+        for wrong in ("arch", "repository", "digest", "metadata_digest"):
+            with self.subTest(wrong=wrong):
+                scan, sbom = deepcopy(self.scan), deepcopy(self.sbom)
+                if wrong == "metadata_digest":
+                    scan["Metadata"]["RepoDigests"] = [IMAGE.replace("a" * 64, "b" * 64)]
+                else:
+                    original, replacement = {"arch": ("arch=amd64", "arch=arm64"),
+                        "repository": ("patriksi%2Fthreatlens-backend", "another%2Fthreatlens-backend"),
+                        "digest": ("a" * 64, "b" * 64)}[wrong]
+                    sbom["packages"][-1]["externalRefs"][0]["referenceLocator"] = self.purl.replace(original, replacement)
+                with self.assertRaises(ValueError):
+                    images.inventory(scan, sbom, self.policy, image=IMAGE, platform="linux/amd64", today=TODAY)
+
+    def test_upstream_requires_explicit_mode_and_cannot_borrow_first_party_disposition(self):
+        image = "docker.io/library/postgres@sha256:" + "a" * 64
+        self.scan["ArtifactName"] = self.sbom["name"] = image
+        self.scan["Metadata"]["RepoDigests"] = [image]
+        self.scan["Metadata"]["ImageConfig"]["config"]["Labels"] = {}
+        self.sbom["packages"][-1] = {"name": image, "externalRefs": [{"referenceType": "purl",
+            "referenceLocator": "pkg:oci/postgres@sha256:" + "a" * 64 + "?arch=amd64&repository_url=docker.io%2Flibrary%2Fpostgres"}]}
+        with self.assertRaises(ValueError):
+            images.inventory(self.scan, self.sbom, self.policy, image=image, platform="linux/amd64", today=TODAY)
+        self.exception(image_component="postgres")
+        result = images.inventory(self.scan, self.sbom, self.policy, image=image, platform="linux/amd64",
+                                  today=TODAY, upstream_component="postgres")
+        self.assertEqual(result["subject"]["kind"], "upstream_platform_digest")
+        self.assertEqual(result["blocking_findings"], 1)
+        self.scan["Metadata"]["ImageConfig"]["config"]["Labels"] = {"org.opencontainers.image.title": "ThreatLens PostgreSQL"}
+        with self.assertRaisesRegex(ValueError, "relabeled"):
+            images.inventory(self.scan, self.sbom, self.policy, image=image, platform="linux/amd64",
+                             today=TODAY, upstream_component="postgres")
 
 
 class SecretScanTests(unittest.TestCase):

@@ -28,15 +28,36 @@ jobs:
       packages: read
 
   security:
-    name: Required secret scanning
+    name: Required supply-chain security
     uses: ./.github/workflows/security-assurance.yml
     permissions:
       contents: read
       packages: read
 
+  distribution-readiness:
+    name: Required infrastructure distribution disposition
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require actual owner review before any platform image push
+        run: >-
+          python3 scripts/security/check_distribution_readiness.py
+          --output security-results/distribution-readiness.json
+      - name: Retain the publication disposition including pending failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: infrastructure-distribution-${{ github.sha }}
+          path: security-results/distribution-readiness.json
+          if-no-files-found: warn
+          retention-days: 30
+
   build:
     name: Build and scan ${{ matrix.name }} (${{ matrix.platform }})
-    needs: [quality, security]
+    needs: [quality, security, distribution-readiness]
     runs-on: ubuntu-latest
     timeout-minutes: 50
     permissions:
@@ -45,7 +66,7 @@ jobs:
       attestations: write
       id-token: write
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - name: backend
@@ -70,6 +91,30 @@ jobs:
             image: threatlens-web
             context: ./web
             dockerfile: ./docker/web.Dockerfile
+            platform: linux/arm64
+            platform-slug: linux-arm64
+          - name: postgres
+            image: threatlens-postgres
+            context: ./docker/infrastructure
+            dockerfile: ./docker/postgres.Dockerfile
+            platform: linux/amd64
+            platform-slug: linux-amd64
+          - name: postgres
+            image: threatlens-postgres
+            context: ./docker/infrastructure
+            dockerfile: ./docker/postgres.Dockerfile
+            platform: linux/arm64
+            platform-slug: linux-arm64
+          - name: redis
+            image: threatlens-redis
+            context: ./docker/infrastructure
+            dockerfile: ./docker/redis.Dockerfile
+            platform: linux/amd64
+            platform-slug: linux-amd64
+          - name: redis
+            image: threatlens-redis
+            context: ./docker/infrastructure
+            dockerfile: ./docker/redis.Dockerfile
             platform: linux/arm64
             platform-slug: linux-arm64
 
@@ -138,6 +183,7 @@ jobs:
           version: v0.76.2
           image-ref: ${{ env.REGISTRY_IMAGE }}@${{ steps.build.outputs.digest }}
           format: table
+          scanners: vuln
           exit-code: "1"
           ignore-unfixed: true
           severity: HIGH,CRITICAL
@@ -145,32 +191,17 @@ jobs:
       - name: Capture the complete platform vulnerability inventory
         id: full_inventory
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          version: v0.76.2
-          image-ref: ${{ env.REGISTRY_IMAGE }}@${{ steps.build.outputs.digest }}
-          trivyignores: ''
-          format: json
-          scanners: vuln
-          output: image-security/scan.json
-          exit-code: '0'
-          ignore-unfixed: false
-          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-
-      - name: Generate the exact platform SPDX inventory
-        id: sbom_inventory
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          version: v0.76.2
-          image-ref: ${{ env.REGISTRY_IMAGE }}@${{ steps.build.outputs.digest }}
-          format: spdx-json
-          scanners: vuln
-          output: image-security/sbom.spdx.json
-          exit-code: '0'
+        env:
+          EXACT_IMAGE: ${{ env.REGISTRY_IMAGE }}@${{ steps.build.outputs.digest }}
+          EXACT_PLATFORM: ${{ matrix.platform }}
+          REGISTRY_USERNAME: ${{ github.actor }}
+          REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python3 scripts/security/capture_image_evidence.py
+          --image "$EXACT_IMAGE" --platform "$EXACT_PLATFORM" --output image-security
 
       - name: Validate complete image evidence before promotion
-        if: ${{ !cancelled() && steps.full_inventory.outcome == 'success' && steps.sbom_inventory.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.full_inventory.outcome == 'success' }}
         env:
           EXACT_IMAGE: ${{ env.REGISTRY_IMAGE }}@${{ steps.build.outputs.digest }}
           EXACT_PLATFORM: ${{ matrix.platform }}
@@ -187,6 +218,23 @@ jobs:
         with:
           name: image-security-${{ matrix.name }}-${{ matrix.platform-slug }}
           path: image-security/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Verify the exact infrastructure source and notice materials
+        if: matrix.name == 'postgres' || matrix.name == 'redis'
+        run: >-
+          timeout 8m python3 scripts/export_infrastructure_materials.py
+          --image "${REGISTRY_IMAGE}@${{ steps.build.outputs.digest }}"
+          --component "${{ matrix.name }}" --platform "${{ matrix.platform }}"
+          --version "$APP_VERSION" --revision "$VCS_REF" --output infrastructure-materials
+
+      - name: Retain exact infrastructure source and notice materials
+        if: always() && (matrix.name == 'postgres' || matrix.name == 'redis')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: infrastructure-materials-${{ matrix.name }}-${{ matrix.platform-slug }}
+          path: infrastructure-materials/
           if-no-files-found: warn
           retention-days: 30
 
@@ -223,10 +271,10 @@ jobs:
           retention-days: 1
 
   smoke:
-    name: Smoke-test release image pair (${{ matrix.platform }})
+    name: Smoke-test four-family release set (${{ matrix.platform }})
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     permissions:
       contents: read
       packages: read
@@ -288,6 +336,8 @@ jobs:
         run: |
           backend_ref="${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-backend@$(cat image-digests/backend-${{ matrix.platform-slug }}.txt)"
           web_ref="${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-web@$(cat image-digests/web-${{ matrix.platform-slug }}.txt)"
+          postgres_ref="${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-postgres@$(cat image-digests/postgres-${{ matrix.platform-slug }}.txt)"
+          redis_ref="${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-redis@$(cat image-digests/redis-${{ matrix.platform-slug }}.txt)"
           cat > "$RUNNER_TEMP/release-images.yml" <<EOF
           x-smoke-worker-health: &smoke-worker-health
             interval: 90s
@@ -296,6 +346,14 @@ jobs:
             start_period: 120s
 
           services:
+            db:
+              image: ${postgres_ref}
+              platform: ${{ matrix.platform }}
+              pull_policy: always
+            redis:
+              image: ${redis_ref}
+              platform: ${{ matrix.platform }}
+              pull_policy: always
             api: &backend-image
               image: ${backend_ref}
               platform: ${{ matrix.platform }}
@@ -333,7 +391,7 @@ jobs:
           EOF
           timeout 1m docker compose -f docker-compose.yml -f "$RUNNER_TEMP/release-images.yml" config --quiet
 
-      - name: Pull and start exact image pair
+      - name: Pull and start the exact four-family image set
         run: |
           timeout 10m docker compose -f docker-compose.yml -f "$RUNNER_TEMP/release-images.yml" pull
           timeout 10m docker compose -f docker-compose.yml -f "$RUNNER_TEMP/release-images.yml" up -d --wait --wait-timeout 480
@@ -383,6 +441,27 @@ jobs:
           ADMIN_EMAIL: ${{ env.BOOTSTRAP_ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ env.BOOTSTRAP_ADMIN_PASSWORD }}
         run: timeout 1m python3 scripts/verify_bootstrap_login.py --base-url http://localhost:3000
+
+      - name: Verify retained infrastructure transitions and rollback on the requested architecture
+        run: |
+          python3 scripts/security/write_execution_context.py --platform "${{ matrix.platform }}" --output infrastructure-evidence/execution-context.json
+          upstream_postgres="$(python3 -c 'import json; print(json.load(open("docker/infrastructure/sources.lock.json"))["components"]["postgres"]["upstream_image"])')"
+          upstream_redis="$(python3 -c 'import json; print(json.load(open("docker/infrastructure/sources.lock.json"))["components"]["redis"]["upstream_image"])')"
+          timeout 15m python3 scripts/verify_infrastructure_images.py \
+            --postgres-image "${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-postgres@$(cat image-digests/postgres-${{ matrix.platform-slug }}.txt)" \
+            --redis-image "${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-redis@$(cat image-digests/redis-${{ matrix.platform-slug }}.txt)" \
+            --upstream-postgres-image "$upstream_postgres" --upstream-redis-image "$upstream_redis" \
+            --platform "${{ matrix.platform }}" --expected-version "$(cat VERSION)" \
+            --expected-revision "$GITHUB_SHA" --evidence-dir infrastructure-evidence
+
+      - name: Retain actual infrastructure transition evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: published-infrastructure-${{ matrix.platform-slug }}
+          path: infrastructure-evidence/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Verify authenticated private proxy boundaries
         env:
@@ -462,84 +541,54 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Assemble and promote verified manifests
+      - name: Download all eight complete image-security records
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-security-*
+          path: image-security
+
+      - name: Prepare the complete read-only recovery snapshot
+        env:
+          REGISTRY_USERNAME: ${{ github.actor }}
+          REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python3 scripts/security/promote_images.py --prepare-only
+          --digests image-digests --evidence image-security
+          --output promoted-digests --commit "$GITHUB_SHA"
+          --version "$(tr -d '[:space:]' < VERSION)"
+          --ref-type "$GITHUB_REF_TYPE" --ref-name "$GITHUB_REF_NAME"
+
+      - name: Persist recovery snapshot remotely before any registry mutation
+        id: recovery_snapshot
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: four-family-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: promoted-digests/recovery-plan.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Assemble and promote the qualified four-family release set
         id: promote
-        run: |
-          app_version="$(tr -d '[:space:]' < VERSION)"
-          if ! [[ "$app_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "VERSION must use X.Y.Z format, got: $app_version" >&2
-            exit 1
-          fi
-          if [[ "${GITHUB_REF_TYPE:-}" == "tag" && "${GITHUB_REF_NAME}" != "v${app_version}" ]]; then
-            echo "Release tag ${GITHUB_REF_NAME} does not match VERSION ${app_version}" >&2
-            exit 1
-          fi
+        env:
+          REGISTRY_USERNAME: ${{ github.actor }}
+          REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          timeout 15m python3 scripts/security/promote_images.py
+          --digests image-digests --evidence image-security
+          --output promoted-digests --commit "$GITHUB_SHA"
+          --version "$(tr -d '[:space:]' < VERSION)"
+          --ref-type "$GITHUB_REF_TYPE" --ref-name "$GITHUB_REF_NAME"
+          --plan promoted-digests/recovery-plan.json
+          --recovery-artifact-id '${{ steps.recovery_snapshot.outputs.artifact-id }}'
 
-          backend_image="${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-backend"
-          web_image="${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-web"
-          backend_sources=(
-            "${backend_image}@$(cat image-digests/backend-linux-amd64.txt)"
-            "${backend_image}@$(cat image-digests/backend-linux-arm64.txt)"
-          )
-          web_sources=(
-            "${web_image}@$(cat image-digests/web-linux-amd64.txt)"
-            "${web_image}@$(cat image-digests/web-linux-arm64.txt)"
-          )
-          short_sha="${GITHUB_SHA:0:7}"
-          backend_immutable=(
-            --tag "${backend_image}:sha-${GITHUB_SHA}"
-            --tag "${backend_image}:sha-${short_sha}"
-          )
-          web_immutable=(
-            --tag "${web_image}:sha-${GITHUB_SHA}"
-            --tag "${web_image}:sha-${short_sha}"
-          )
-          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
-            backend_immutable+=(--tag "${backend_image}:${GITHUB_REF_NAME}" --tag "${backend_image}:${app_version}")
-            web_immutable+=(--tag "${web_image}:${GITHUB_REF_NAME}" --tag "${web_image}:${app_version}")
-          fi
-
-          timeout 5m docker buildx imagetools create "${backend_immutable[@]}" "${backend_sources[@]}"
-          timeout 5m docker buildx imagetools create "${web_immutable[@]}" "${web_sources[@]}"
-
-          backend_sha_ref="${backend_image}:sha-${GITHUB_SHA}"
-          web_sha_ref="${web_image}:sha-${GITHUB_SHA}"
-          timeout 2m docker buildx imagetools inspect --raw "$backend_sha_ref" | jq -e '[.manifests[].platform.architecture] | sort == ["amd64", "arm64"]'
-          timeout 2m docker buildx imagetools inspect --raw "$web_sha_ref" | jq -e '[.manifests[].platform.architecture] | sort == ["amd64", "arm64"]'
-          backend_digest="$(timeout 2m docker buildx imagetools inspect "$backend_sha_ref" | awk '$1 == "Digest:" {print $2; exit}')"
-          web_digest="$(timeout 2m docker buildx imagetools inspect "$web_sha_ref" | awk '$1 == "Digest:" {print $2; exit}')"
-          test "$backend_digest" != ""
-          test "$web_digest" != ""
-
-          update_alias_pair() {
-            local alias="$1"
-            local previous_backend=""
-            previous_backend="$(timeout 2m docker buildx imagetools inspect "${backend_image}:${alias}" 2>/dev/null | awk '$1 == "Digest:" {print $2; exit}' || true)"
-            timeout 5m docker buildx imagetools create --tag "${backend_image}:${alias}" "${backend_image}@${backend_digest}"
-            if ! timeout 5m docker buildx imagetools create --tag "${web_image}:${alias}" "${web_image}@${web_digest}"; then
-              if [[ -n "$previous_backend" ]]; then
-                echo "Web alias update failed; restoring backend:${alias} to ${previous_backend}" >&2
-                timeout 5m docker buildx imagetools create --tag "${backend_image}:${alias}" "${backend_image}@${previous_backend}"
-              fi
-              return 1
-            fi
-          }
-
-          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
-            update_alias_pair "${app_version%.*}"
-            update_alias_pair latest
-          elif [[ "${GITHUB_REF}" == "refs/heads/main" ]]; then
-            update_alias_pair main
-            update_alias_pair latest
-          fi
-
-          mkdir -p promoted-digests
-          printf '%s\n' "$backend_digest" > promoted-digests/threatlens-backend.txt
-          printf '%s\n' "$web_digest" > promoted-digests/threatlens-web.txt
-          {
-            echo "backend-digest=${backend_digest}"
-            echo "web-digest=${web_digest}"
-          } >> "$GITHUB_OUTPUT"
+      - name: Retain promotion and verified rollback evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: four-family-promotion-${{ github.sha }}
+          path: promoted-digests/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Generate backend manifest attestation
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -557,12 +606,30 @@ jobs:
           subject-digest: ${{ steps.promote.outputs.web-digest }}
           push-to-registry: true
 
+      - name: Generate PostgreSQL wrapper manifest attestation
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          create-storage-record: false
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAMESPACE }}/threatlens-postgres
+          subject-digest: ${{ steps.promote.outputs.postgres-digest }}
+          push-to-registry: true
+
+      - name: Generate Redis wrapper manifest attestation
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          create-storage-record: false
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAMESPACE }}/threatlens-redis
+          subject-digest: ${{ steps.promote.outputs.redis-digest }}
+          push-to-registry: true
+
       - name: Upload promoted image digests
         if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: promoted-image-digests
-          path: promoted-digests/*.txt
+          path: |
+            promoted-digests/*.txt
+            promoted-digests/release-set.json
           if-no-files-found: error
           retention-days: 7
 
@@ -584,6 +651,18 @@ jobs:
           name: promoted-image-digests
           path: image-digests
 
+      - name: Download the four verified infrastructure source and notice exports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: infrastructure-materials-*
+          path: infrastructure-materials
+
+      - name: Bind durable source assets to the exact qualified release set
+        run: >-
+          python3 scripts/package_infrastructure_materials.py
+          --exports infrastructure-materials --release-set image-digests/release-set.json
+          --output release-materials --version "$(cat VERSION)" --revision "$GITHUB_SHA"
+
       - name: Write release notes
         run: |
           app_version="$(tr -d '[:space:]' < VERSION)"
@@ -598,6 +677,8 @@ jobs:
           )"
           backend_digest="$(cat image-digests/threatlens-backend.txt)"
           web_digest="$(cat image-digests/threatlens-web.txt)"
+          postgres_digest="$(cat image-digests/threatlens-postgres.txt)"
+          redis_digest="$(cat image-digests/threatlens-redis.txt)"
 
           cat > release-notes.md <<EOF
           ## ThreatLens ${GITHUB_REF_NAME}
@@ -608,11 +689,20 @@ jobs:
           - ghcr.io/patriksi/threatlens-backend:${GITHUB_REF_NAME}
           - ghcr.io/patriksi/threatlens-web:${app_version}
           - ghcr.io/patriksi/threatlens-web:${GITHUB_REF_NAME}
+          - ghcr.io/patriksi/threatlens-postgres:${app_version}
+          - ghcr.io/patriksi/threatlens-postgres:${GITHUB_REF_NAME}
+          - ghcr.io/patriksi/threatlens-redis:${app_version}
+          - ghcr.io/patriksi/threatlens-redis:${GITHUB_REF_NAME}
 
           Image digests:
 
           - backend: ${backend_digest}
           - web: ${web_digest}
+          - postgres: ${postgres_digest}
+          - redis: ${redis_digest}
+
+          Use the four immutable references recorded in release-set.json as one deployable set.
+          Mutable aliases are not an atomic cross-repository release pointer.
 
           OpenAPI contract:
 
@@ -627,11 +717,17 @@ jobs:
           writer before running the dedicated migration service; mixed old/new API and worker
           processes are unsupported. Use the same environment and Compose selection for every command.
 
-          Pinned Compose upgrade (after configuration and any required cutover):
+          Before infrastructure replacement, complete the retained-data/index/collation assessment
+          in docs/reference/postgresql-minor-upgrades.md. Redis source/notices and corresponding-source
+          obligations remain subject to the actual distribution/service model; release ownership must
+          complete that review before external distribution. Image scans are not legal clearance.
+
+          Pinned Compose upgrade (after configuration, infrastructure review and any required cutover):
 
               export THREATLENS_IMAGE_TAG=${app_version}
               docker compose pull
               docker compose stop --timeout 300 api beat worker worker-ai worker-exports worker-maintenance worker-notifications
+              docker compose up -d --wait --no-deps db redis
               docker compose run --rm migrate
               docker compose up -d --wait
               docker compose ps
@@ -646,3 +742,4 @@ jobs:
           else
             timeout 2m gh release create "${GITHUB_REF_NAME}" --title "ThreatLens ${GITHUB_REF_NAME}" --notes-file release-notes.md --latest --verify-tag
           fi
+          timeout 3m gh release upload "${GITHUB_REF_NAME}" release-materials/* --clobber

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "sources_lock_sha256": "b5ab213f3766ebe3ebcc5e720f36040303be8e6104d718c1a8f53b0fb2f6b3d8",
+  "disposition": "pending",
+  "delivery_model": "public-oci-images-via-ghcr",
+  "owner": null,
+  "reviewer": null,
+  "reviewed": null,
+  "license_basis": null,
+  "evidence": [],
+  "source_delivery_references": [],
+  "note": "No external distribution disposition has been granted. Local builds and tests remain allowed; actual owner/reviewer evidence and source-delivery determination are required before publication."
+}

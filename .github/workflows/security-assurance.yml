@@ -28,6 +28,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  evidence-tools:
+    name: Four-family security evidence and release controls
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install only the existing pinned operations YAML dependency
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+          pin = next(line for line in Path('backend/requirements-lock.txt').read_text().splitlines()
+                     if line.startswith('PyYAML=='))
+          subprocess.run([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:',
+                          '--constraint', 'backend/requirements-lock.txt', pin], check=True, timeout=120)
+          PY
+      - name: Test actual subject guards, failed evidence and four-family rollback controls
+        run: python3 -m unittest discover -s tests/operations -p 'test_security_*.py' -v
+
   secrets:
     name: Secret scanning with sanitized evidence
     runs-on: ubuntu-latest
@@ -135,7 +158,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        image: [backend, web]
+        image: [backend, web, postgres, redis]
         arch: [amd64, arm64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -152,56 +175,25 @@ jobs:
           IMAGE_TAG: ${{ inputs.image_tag || 'main' }}
           IMAGE_COMPONENT: ${{ matrix.image }}
           IMAGE_ARCH: ${{ matrix.arch }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-          import re
-          import subprocess
-          tag = os.environ["IMAGE_TAG"]
-          if not re.fullmatch(r"(?:main|latest|sha-[a-f0-9]{7,40}|v?[0-9]+\.[0-9]+\.[0-9]+)", tag):
-              raise SystemExit("Unsupported published image tag")
-          image = "ghcr.io/patriksi/threatlens-" + os.environ["IMAGE_COMPONENT"]
-          manifest = json.loads(subprocess.check_output(
-              ["docker", "buildx", "imagetools", "inspect", "--raw", image + ":" + tag], timeout=60))
-          matches = [row["digest"] for row in manifest.get("manifests", [])
-                     if row.get("platform", {}).get("os") == "linux"
-                     and row.get("platform", {}).get("architecture") == os.environ["IMAGE_ARCH"]]
-          if len(matches) != 1 or not re.fullmatch(r"sha256:[a-f0-9]{64}", matches[0]):
-              raise SystemExit("Published image does not identify exactly one requested platform")
-          Path("security-results").mkdir()
-          Path("security-results/published-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write("image=" + image + "@" + matches[0] + "\n")
-          PY
-      - name: Retain every severity and unfixed finding
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        env:
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_USERNAME: ${{ github.actor }}
+          REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python3 scripts/security/resolve_image_subject.py
+          --component "$IMAGE_COMPONENT" --tag "$IMAGE_TAG" --platform "linux/$IMAGE_ARCH"
+          --output security-results/published-subject.json
+      - name: Install pinned complete-inventory scanner
+        uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514 # v0.2.6
         with:
           version: v0.76.2
-          image-ref: ${{ steps.subject.outputs.image }}
-          trivyignores: ''
-          format: json
-          scanners: vuln
-          output: security-results/scan.json
-          exit-code: '0'
-          ignore-unfixed: false
-          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-      - name: Generate the exact subject SPDX inventory
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      - name: Retain every severity and unfixed finding with exact subject SPDX
         env:
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          version: v0.76.2
-          image-ref: ${{ steps.subject.outputs.image }}
-          format: spdx-json
-          scanners: vuln
-          output: security-results/sbom.spdx.json
-          exit-code: '0'
+          EXACT_IMAGE: ${{ steps.subject.outputs.image }}
+          IMAGE_ARCH: ${{ matrix.arch }}
+          REGISTRY_USERNAME: ${{ github.actor }}
+          REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python3 scripts/security/capture_image_evidence.py
+          --image "$EXACT_IMAGE" --platform "linux/$IMAGE_ARCH" --output security-results
       - name: Validate subject, inventory and current dispositions
         env:
           EXACT_IMAGE: ${{ steps.subject.outputs.image }}

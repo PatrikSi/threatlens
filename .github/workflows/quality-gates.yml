@@ -536,7 +536,7 @@ jobs:
           runtime = Path("backend/requirements-lock.txt").read_text().splitlines()
           development = Path("backend/requirements-dev.txt").read_text().splitlines()
           dependencies = [next(line for line in runtime if line.startswith(name + "=="))
-                          for name in ("cryptography", "SQLAlchemy")]
+                          for name in ("cryptography", "SQLAlchemy", "PyYAML")]
           dependencies.extend(next(line for line in development if line.startswith(name + "=="))
                               for name in ("pip", "pytest"))
           subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=:all:",
@@ -732,11 +732,11 @@ jobs:
               "docker", "compose", "-f", "docker-compose.yml", "-f",
               "docker-compose.build.yml", "config", "--services",
           ], text=True).splitlines()
-          # Qualify every application process on the target architecture while
-          # PostgreSQL and Redis remain native infrastructure on the runner.
+          # Qualify every process, including both infrastructure images, on
+          # the requested architecture. ARM64 execution here uses hosted QEMU.
           services = {
               name: {"platform": os.environ["THREATLENS_SMOKE_PLATFORM"]}
-              for name in service_names if name not in {"db", "redis"}
+              for name in service_names
           }
           if os.environ["THREATLENS_SMOKE_ARCH"] == "arm64":
               # Match exact-image publication's QEMU startup allowance. Native
@@ -757,6 +757,7 @@ jobs:
           PY
 
       - name: Build and start stack
+        id: build_stack
         env:
           BUILD_DATE: 1970-01-01T00:00:00Z
           VCS_REF: ${{ github.sha }}
@@ -774,6 +775,8 @@ jobs:
         run: |
           test "$(docker image inspect threatlens-backend:dev --format '{{.Architecture}}')" = "$THREATLENS_SMOKE_ARCH"
           test "$(docker image inspect threatlens-web:dev --format '{{.Architecture}}')" = "$THREATLENS_SMOKE_ARCH"
+          test "$(docker image inspect threatlens-postgres:dev --format '{{.Architecture}}')" = "$THREATLENS_SMOKE_ARCH"
+          test "$(docker image inspect threatlens-redis:dev --format '{{.Architecture}}')" = "$THREATLENS_SMOKE_ARCH"
           readiness_url="http://localhost:3000/api/v1/health"
           for attempt in {1..24}; do
             if readiness="$(curl --fail --silent --show-error --connect-timeout 5 --max-time 10 "$readiness_url" 2>&1)"; then
@@ -799,6 +802,26 @@ jobs:
         run: >-
           timeout 4m python3 scripts/verify_web_image_startup.py
           --image threatlens-web:dev --platform linux/${{ matrix.arch }}
+
+      - name: Verify retained infrastructure transitions and rollback on the requested architecture
+        run: |
+          python3 scripts/security/write_execution_context.py --platform "$THREATLENS_SMOKE_PLATFORM" --output infrastructure-evidence/execution-context.json
+          upstream_postgres="$(python3 -c 'import json; print(json.load(open("docker/infrastructure/sources.lock.json"))["components"]["postgres"]["upstream_image"])')"
+          upstream_redis="$(python3 -c 'import json; print(json.load(open("docker/infrastructure/sources.lock.json"))["components"]["redis"]["upstream_image"])')"
+          timeout 15m python3 scripts/verify_infrastructure_images.py \
+            --postgres-image threatlens-postgres:dev --redis-image threatlens-redis:dev \
+            --upstream-postgres-image "$upstream_postgres" --upstream-redis-image "$upstream_redis" \
+            --platform "$THREATLENS_SMOKE_PLATFORM" --expected-version "$(cat VERSION)" \
+            --expected-revision "$GITHUB_SHA" --evidence-dir infrastructure-evidence
+
+      - name: Retain actual local infrastructure transition evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: local-infrastructure-${{ matrix.arch }}
+          path: infrastructure-evidence/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Verify access logs omit sensitive query values
         run: >-
@@ -865,7 +888,7 @@ jobs:
           timeout 10m python3 scripts/verify_research_workflow.py
           --backend-image threatlens-backend:dev
           --image-source --expected-version "$(cat VERSION)"
-          --postgres-image postgres:16.16 --redis-image redis:7.4.12-alpine
+          --postgres-image threatlens-postgres:dev --redis-image threatlens-redis:dev
           --evidence-dir research-workflow-evidence
 
       - name: Retain research workflow qualification evidence
@@ -896,6 +919,28 @@ jobs:
           exit-code: "1"
           ignore-unfixed: true
           severity: HIGH,CRITICAL
+
+      - name: Install pinned full-inventory scanner
+        if: ${{ !cancelled() && steps.build_stack.outcome == 'success' }}
+        uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514 # v0.2.6
+        with:
+          version: v0.76.2
+
+      - name: Capture and gate all four actual local image inventories
+        if: ${{ !cancelled() && steps.build_stack.outcome == 'success' }}
+        run: >-
+          timeout 15m python3 scripts/security/collect_local_image_inventory.py
+          --tag "$THREATLENS_DEV_IMAGE_TAG" --platform "$THREATLENS_SMOKE_PLATFORM"
+          --output image-security
+
+      - name: Retain every local image inventory including failed gates
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: local-four-family-image-security-${{ matrix.arch }}
+          path: image-security/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Show container logs after failure
         if: failure()
