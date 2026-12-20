@@ -1,0 +1,8 @@
+redis-7.4.12/LICENSE.txt
+redis-7.4.12/REDISCONTRIBUTIONS.txt
+redis-7.4.12/deps/fpconv/LICENSE.txt
+redis-7.4.12/deps/hdr_histogram/COPYING.txt
+redis-7.4.12/deps/hdr_histogram/LICENSE.txt
+redis-7.4.12/deps/hiredis/COPYING
+redis-7.4.12/deps/jemalloc/COPYING
+redis-7.4.12/deps/lua/COPYRIGHT

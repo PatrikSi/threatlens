@@ -40,6 +40,21 @@ updates:
       - /docker
     schedule:
       interval: weekly
+    # Infrastructure FROM pins now live in docker/*.Dockerfile. Keep their
+    # retained-data and licensing major-upgrade review separate from patches.
+    groups:
+      infrastructure-compatible:
+        patterns:
+          - "*postgres"
+          - "*redis"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "*postgres"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "*redis"
+        update-types: ["version-update:semver-major"]
 
   # Compose service images are a separate ecosystem from Dockerfile FROM pins.
   # Database/broker major upgrades require a retained-data compatibility review.

@@ -1276,3 +1276,33 @@ initial separate checks verified raw hashes, counts/errors, cleanup, source
 identities and all recomputed comparisons with no mismatch; profiler/privacy/
 reference checks remain for the root agent to resume. No final production
 capacity or exact final-image qualification is implied.
+
+## 2026-12-20 — Package release-paired PostgreSQL and Redis images
+
+Added narrow infrastructure Docker build contexts with immutable official
+multi-platform base/toolchain pins, exact source checksums, upstream recipes,
+license texts and verifiable source/provenance inventories. PostgreSQL retains
+16.16/Trixie and rebuilds unchanged gosu 1.20 with Go 1.27.5. Redis retains
+7.4.12/Alpine 3.22 and upgrades stable APK packages. Four builders share release
+identity; the production manifest stays image-only and release-pairs all images.
+The Redis start wrapper preserves authentication/AOF, writes a private escaped
+tmpfs config without password argv, and restores the upstream privilege drop.
+Dockerfile update automation now requires explicit PostgreSQL/Redis major review.
+
+Twenty owned operations cases and ten subtests, project Ruff and diff checks
+pass. Independent source/security and artifact-generator/verifier reviews pass;
+the verifier rejects extra, missing and nonregular payload entries. Actual native
+R2 images export and verify 196 PostgreSQL / 47 Redis material files and have
+zero fixable policy blockers in the independent scan. Native tests verify special
+password bytes, nonroot identity, authentication, durable AOF restart and cleanup;
+the separate root-owned transition helper also exercises backup/restore and
+upstream/derived/rollback paths. Exact identities, raw checks and independent
+review manifests remain under private maintenance state, including
+`infrastructure-images/` and `production-infrastructure-final-review/`.
+
+This checkpoint qualifies the reviewed R2 working-tree artifacts, not rebuilt
+images of this commit. Final four-image clean-archive builds, runtime gates and
+baked research remain next. The vendor-unfixed libxml2 advisory, Redis license
+choice and corresponding-source/publication obligations remain explicit; neither
+an integrity check nor a scanner result supplies legal clearance. No publication,
+deployment or retained database repair was performed.

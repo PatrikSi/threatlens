@@ -77,8 +77,11 @@ write_text(
     re.sub(r'_DEFAULT_VERSION = "[^"]+"', f'_DEFAULT_VERSION = "{version}"', read_text("backend/app/version.py")),
 )
 
-for dockerfile in ("docker/backend.Dockerfile", "docker/web.Dockerfile"):
+for dockerfile in ("docker/backend.Dockerfile", "docker/web.Dockerfile",
+                   "docker/postgres.Dockerfile", "docker/redis.Dockerfile"):
     write_text(dockerfile, re.sub(r"ARG APP_VERSION=[^\n]+", f"ARG APP_VERSION={version}", read_text(dockerfile)))
+    if dockerfile in {"docker/postgres.Dockerfile", "docker/redis.Dockerfile"}:
+        write_text("docker/infrastructure/recipes/" + Path(dockerfile).name, read_text(dockerfile))
 
 write_text(
     "docker-compose.build.yml",

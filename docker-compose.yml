@@ -246,7 +246,7 @@ services:
     memswap_limit: "${DB_MEMORY:-2g}"
     pids_limit: 256
     cpu_shares: 2048
-    image: postgres:16.16
+    image: ghcr.io/patriksi/threatlens-postgres:${THREATLENS_IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       <<: *db-environment
@@ -406,23 +406,20 @@ services:
     memswap_limit: "${REDIS_MEMORY:-512m}"
     pids_limit: 128
     cpu_shares: 1024
-    image: redis:7.4.12-alpine
+    image: ghcr.io/patriksi/threatlens-redis:${THREATLENS_IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       <<: *redis-environment
-    command:
-      [
-        "sh",
-        "-c",
-        "exec redis-server --appendonly yes --requirepass \"$${REDIS_PASSWORD}\"",
-      ]
+    # The wrapper writes an escaped private tmpfs config and re-enters the stock
+    # redis-server entrypoint, preserving its privilege drop without secret argv.
+    command: ["/usr/local/bin/threatlens-start-redis"]
     volumes:
       - redis_data:/data
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "redis-cli --no-auth-warning -a \"$${REDIS_PASSWORD}\" ping",
+          "REDISCLI_AUTH=\"$${REDIS_PASSWORD}\" redis-cli --no-auth-warning ping",
         ]
       interval: 10s
       timeout: 5s

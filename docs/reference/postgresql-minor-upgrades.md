@@ -1,8 +1,13 @@
 # PostgreSQL and Redis patch upgrades
 
-The bundled deployment and disposable backend/browser/image-smoke fixtures select
-`postgres:16.16` and `redis:7.4.12-alpine`. PostgreSQL stays on the Debian image
-family. These version tags can receive rebuilt contents: pull before a new
+The production manifest selects release-paired `threatlens-postgres` and
+`threatlens-redis` images alongside the application images. Their server versions
+remain PostgreSQL 16.16 on Debian Trixie and Redis 7.4.12 on Alpine 3.22; packaging
+rebuilds the existing gosu helper and updates stable Alpine packages. The
+[infrastructure context](../../docker/infrastructure/README.md) records exact base,
+source, notice and distribution-obligation details. Disposable functional-server
+fixtures still select `postgres:16.16` and `redis:7.4.12-alpine`; they qualify
+server behavior separately from the release images. Version tags can be rebuilt: pull before a new
 qualification and record the actual image IDs/digests, server versions and OS
 inventory. Do not treat a cached major tag or an older passing test run as proof
 of the selected patch. Historical performance artifacts retain their own inputs.

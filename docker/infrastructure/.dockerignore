@@ -1,0 +1,13 @@
+*
+!.dockerignore
+!README.md
+!MODIFICATIONS.txt
+!LICENSE.threatlens.txt
+!sources.lock.json
+!redis-license-paths.txt
+!generate-metadata.sh
+!start-redis.sh
+!recipes/
+!recipes/**
+!upstream/
+!upstream/**

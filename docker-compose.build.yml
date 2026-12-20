@@ -5,10 +5,26 @@ services:
     build:
       context: ./backend
       dockerfile: ../docker/backend.Dockerfile
-      args:
-        APP_VERSION: ${THREATLENS_BUILD_VERSION:-2.2.0}
+      args: &release-build-args
+        APP_VERSION: ${THREATLENS_BUILD_VERSION:-2.3.0}
         BUILD_DATE: ${BUILD_DATE:-unknown}
         VCS_REF: ${VCS_REF:-unknown}
+
+  db:
+    image: threatlens-postgres:${THREATLENS_DEV_IMAGE_TAG:-dev}
+    pull_policy: build
+    build:
+      context: ./docker/infrastructure
+      dockerfile: ../postgres.Dockerfile
+      args: *release-build-args
+
+  redis:
+    image: threatlens-redis:${THREATLENS_DEV_IMAGE_TAG:-dev}
+    pull_policy: build
+    build:
+      context: ./docker/infrastructure
+      dockerfile: ../redis.Dockerfile
+      args: *release-build-args
 
   migrate:
     image: *backend-image
@@ -45,7 +61,7 @@ services:
       context: ./web
       dockerfile: ../docker/web.Dockerfile
       args:
-        APP_VERSION: ${THREATLENS_BUILD_VERSION:-2.2.0}
+        APP_VERSION: ${THREATLENS_BUILD_VERSION:-2.3.0}
         BUILD_DATE: ${BUILD_DATE:-unknown}
         VCS_REF: ${VCS_REF:-unknown}
         VITE_API_BASE_URL: ${WEB_VITE_API_BASE_URL:-/api/v1}
