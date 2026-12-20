@@ -274,4 +274,3 @@ def item_list_entries(db, rows, principal: User | ServiceAccount) -> list[ItemLi
         )
         for row in rows
     ]
-

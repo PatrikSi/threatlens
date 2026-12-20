@@ -901,3 +901,15 @@ image scan. The second exposed the expected canonical route count/hash update;
 the exact reviewed manifest contract is updated to 405 operations (185 request-context operations).
 These failed/interrupted initial runs are retained, not counted as passes.
 Complete unit/services coverage lanes and final images remain pending.
+
+
+## 2026-12-20 — Extract durable orchestration phases
+
+Committed the five-file D1 refactor after 182 focused regressions and an
+independent security review of the actual source. The new AI settlement helper
+retains an explicit 85% critical-module coverage floor and is included in the
+reporting aggregate, so moving code cannot evade existing gates. Existing
+exception identities, receipt accounting, policy/commit order, SMTP preparation
+and atomic metric persistence remain covered. A trailing blank line in the
+previous query-helper increment is removed without changing behavior. Full
+backend lanes and final source/image review are still in progress.

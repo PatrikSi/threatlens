@@ -42,6 +42,14 @@ from app.services.ai_provider_client import (
 )
 
 
+from app.services.ai_request_settlement import (
+    ProviderAttemptSettlement,
+    receipt_event_payload as _receipt_event_payload,
+    record_provider_attempt_settled_event as _record_provider_attempt_settled_event,
+    settle_failed_provider_attempt,
+    settle_successful_provider_attempt,
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -202,6 +210,21 @@ def run_ai_json_request(
             continue
         authorization_refreshes = 0
         provider_attempts = attempt
+        settlement_context = ProviderAttemptSettlement(
+            active=active,
+            feature_type=feature_type,
+            item_id=item_id,
+            daily_brief_id=daily_brief_id,
+            report_id=report_id,
+            task_run_id=task_run_id,
+            authorization=authorization,
+            reservation=reservation,
+            request_fingerprint=request_fingerprint,
+            provider_attempts=provider_attempts,
+            attempt=attempt,
+            max_attempts=max_attempts,
+            request_max_tokens=request_max_tokens,
+        )
         try:
             lock_selected_provider(db, active)
             completion = call_with_provider_budget(db, active, call=call_ai_json,
@@ -283,72 +306,12 @@ def run_ai_json_request(
                     "retry_processing_failed": True,
                 }
             try:
-                mark_ai_egress_provider_io_state(
-                    db,
-                    authorization=authorization,
-                    state=(
-                        "not_sent"
-                        if exc.provider_io_outcome == AI_PROVIDER_IO_NOT_SENT
-                        else "sent"
-                    ),
-                    attempt_count=provider_attempts,
+                settle_failed_provider_attempt(
+                    db, context=settlement_context, error=exc, should_retry=should_retry,
+                    next_request_max_tokens=next_request_max_tokens, payload=payload,
+                    record_usage_event=record_usage_event,
+                    commit_progress=lambda: _commit_ai_progress(db, execution_commit),
                 )
-                if reservation is not None:
-                    settle_ai_provider_attempt(
-                        db,
-                        receipt_id=reservation.receipt_id,
-                        request_fingerprint=request_fingerprint,
-                        state="failed",
-                        io_outcome=exc.provider_io_outcome,
-                        retryable=should_retry,
-                        reservation_generation=reservation.reservation_generation,
-                        next_max_tokens=(
-                            next_request_max_tokens if should_retry else None
-                        ),
-                    )
-                    _record_provider_attempt_settled_event(
-                        db,
-                        task_run_id=task_run_id,
-                        reservation=reservation,
-                        outcome="failed",
-                        io_outcome=exc.provider_io_outcome,
-                        retryable=should_retry,
-                    )
-                if task_run_id is not None:
-                    record_ai_task_event(
-                        db,
-                        run_id=task_run_id,
-                        event_type=(
-                            "provider_exchange_retry"
-                            if should_retry
-                            else "provider_exchange_failed"
-                        ),
-                        message=str(exc),
-                        payload={
-                            **payload,
-                            **_receipt_event_payload(reservation),
-                        },
-                    )
-                record_usage_event(
-                    db,
-                    feature_type=feature_type,
-                    success=False,
-                    provider=active.provider_type,
-                    model=active.model,
-                    item_id=item_id,
-                    daily_brief_id=daily_brief_id,
-                    report_id=report_id,
-                    task_run_id=task_run_id,
-                    error=str(exc),
-                    **provider_usage_identity(active),
-                    failure_category=exc.failure_category,
-                    provider_io_outcome=exc.provider_io_outcome,
-                    prompt_tokens=exc.prompt_tokens,
-                    completion_tokens=exc.completion_tokens,
-                    total_tokens=exc.total_tokens,
-                    latency_ms=exc.latency_ms,
-                )
-                _commit_ai_progress(db, execution_commit)
             except Exception as settlement_exc:
                 _rollback_quietly(db)
                 if exc.provider_io_outcome == AI_PROVIDER_IO_NOT_SENT:
@@ -397,73 +360,16 @@ def run_ai_json_request(
 
         checkpoint_error = _capture_checkpoint_error(execution_checkpoint)
         try:
-            mark_ai_egress_provider_io_state(
-                db,
-                authorization=authorization,
-                state="sent",
-                attempt_count=provider_attempts,
+            settle_successful_provider_attempt(
+                db, context=settlement_context, completion=completion,
+                record_usage_event=record_usage_event,
+                build_provider_exchange_payload=build_provider_exchange_payload,
+                store_stage=lambda saved: _store_provider_stage(
+                    db, feature_type=feature_type, report_stage=report_stage, task_run_id=task_run_id,
+                    report_id=report_id, operation_scope=provider_operation_scope,
+                    fingerprint=operation_fingerprint, completion=saved),
+                commit_progress=lambda: _commit_ai_progress(db, execution_commit),
             )
-            if reservation is not None:
-                settle_ai_provider_attempt(
-                    db,
-                    receipt_id=reservation.receipt_id,
-                    request_fingerprint=request_fingerprint,
-                    state="succeeded",
-                    io_outcome="response_received",
-                    retryable=False,
-                    reservation_generation=reservation.reservation_generation,
-                )
-                _record_provider_attempt_settled_event(
-                    db,
-                    task_run_id=task_run_id,
-                    reservation=reservation,
-                    outcome="succeeded",
-                    io_outcome="response_received",
-                    retryable=False,
-                )
-            if task_run_id is not None:
-                provider_exchange_payload = {
-                    **build_provider_exchange_payload(
-                        request_url=completion.request_url,
-                        request_payload=completion.request_payload,
-                        response_body=completion.response_body,
-                        response_json=completion.response_json,
-                        status_code=completion.status_code,
-                        finish_reason=completion.finish_reason,
-                    ),
-                    "attempt": attempt,
-                    "max_attempts": max_attempts,
-                    "requested_max_tokens": request_max_tokens,
-                    **_receipt_event_payload(reservation),
-                }
-                record_ai_task_event(
-                    db,
-                    run_id=task_run_id,
-                    event_type="provider_exchange",
-                    payload=provider_exchange_payload,
-                )
-
-            record_usage_event(
-                db,
-                feature_type=feature_type,
-                success=True,
-                **provider_usage_identity(active),
-                provider_io_outcome="response_received",
-                provider=completion.provider,
-                model=completion.model,
-                item_id=item_id,
-                daily_brief_id=daily_brief_id,
-                report_id=report_id,
-                task_run_id=task_run_id,
-                prompt_tokens=completion.prompt_tokens,
-                completion_tokens=completion.completion_tokens,
-                total_tokens=completion.total_tokens,
-                latency_ms=completion.latency_ms,
-            )
-            _store_provider_stage(db, feature_type=feature_type, report_stage=report_stage, task_run_id=task_run_id,
-                report_id=report_id, operation_scope=provider_operation_scope, fingerprint=operation_fingerprint,
-                completion=replace(completion, attempt_count=provider_attempts))
-            _commit_ai_progress(db, execution_commit)
         except Exception as settlement_exc:
             _rollback_quietly(db)
             raise _ambiguous_provider_attempt(provider_attempts) from settlement_exc
@@ -982,43 +888,6 @@ def _settle_ambiguous_attempt_or_leave_reserved(
             provider_attempts,
         )
         _rollback_quietly(db)
-
-
-def _record_provider_attempt_settled_event(
-    db: Session,
-    *,
-    task_run_id: uuid.UUID | None,
-    reservation: AIProviderAttemptReservation,
-    outcome: str,
-    io_outcome: str,
-    retryable: bool,
-) -> None:
-    if task_run_id is None:
-        return
-    record_ai_task_event(
-        db,
-        run_id=task_run_id,
-        event_type="provider_exchange_settled",
-        payload={
-            **_receipt_event_payload(reservation),
-            "attempt": reservation.attempt_number,
-            "outcome": outcome,
-            "provider_io_outcome": io_outcome,
-            "retryable": retryable,
-        },
-    )
-
-
-def _receipt_event_payload(
-    reservation: AIProviderAttemptReservation | None,
-) -> dict[str, object]:
-    if reservation is None:
-        return {}
-    return {
-        "receipt_id": str(reservation.receipt_id),
-        "operation_id": str(reservation.operation_id),
-        "reservation_generation": reservation.reservation_generation,
-    }
 
 
 def _ambiguous_provider_attempt(attempt_count: int) -> AIProviderAttemptAmbiguousError:

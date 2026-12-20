@@ -18,6 +18,7 @@ CRITICAL_MODULE_MINIMUMS = {
     "app/services/ai_provider_selection.py": 92.0,
     "app/services/ai_providers.py": 90.0,
     "app/services/ai_request_runtime.py": 85.0,
+    "app/services/ai_request_settlement.py": 85.0,
     "app/services/bounded_regex.py": 88.0,
     "app/services/data_access_retention.py": 88.0,
     "app/services/export_download_budget.py": 95.0,
@@ -90,6 +91,7 @@ def _reporting_paths(files: dict[str, Any]) -> list[str]:
         in {
             "app/api/routes/reports.py",
             "app/services/ai_request_runtime.py",
+            "app/services/ai_request_settlement.py",
             "app/tasks/report_schedule_tasks.py",
             "app/tasks/report_tasks.py",
         }

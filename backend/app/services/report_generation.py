@@ -71,6 +71,15 @@ class ReportGenerationResult:
     total_tokens: int
 
 
+
+@dataclass(frozen=True)
+class _PreparedReport:
+    active: ActiveAISettings
+    budget: AIContextBudget
+    sources: list[ReportSourceItem]
+    sections: list[ReportSection]
+    evidence_plan: ReportMessageBatchPlan
+
 def generate_report(
     db: Session,
     *,
@@ -116,50 +125,10 @@ def generate_report(
                 code="source_snapshot_requires_rebuild",
             )
         counters = _UsageCounters()
-        active = load_active_ai_settings(db, feature_type="report", task_run_id=task_run_id)
-        ensure_reporting_available(active)
-        budget = provider_report_context_budget(active)
-        coverage = dict(report.coverage_json or {})
-        coverage.pop("grounding", None)
-        report.coverage_json = coverage
-        report.provider = active.provider_type
-        report.model = active.model
-        report.context_window_tokens = budget.context_window_tokens
-        db.add(report)
-        sources = list(
-            db.scalars(
-                select(ReportSourceItem)
-                .where(
-                    ReportSourceItem.report_id == report.id,
-                    ReportSourceItem.included.is_(True),
-                )
-                .order_by(ReportSourceItem.rank.asc())
-            ).all()
-        )
-        sections = list(
-            db.scalars(
-                select(ReportSection)
-                .where(ReportSection.report_id == report.id)
-                .order_by(ReportSection.position.asc())
-            ).all()
-        )
-        if not sources:
-            raise ReportGenerationError(
-                "The report has no included source evidence.", code="no_sources"
-            )
-        if not sections:
-            raise ReportGenerationError(
-                "The report has no enabled sections.", code="no_sections"
-            )
-        _commit_execution(db, execution_commit)
-        sources, evidence_plan = _prepare_runtime_evidence(
-            db,
-            active=active,
-            report=report,
-            sources=sources,
-            sections=sections,
-            budget=budget,
-        )
+        prepared = _prepare_report_runtime(db, report=report, task_run_id=task_run_id,
+                                           execution_commit=execution_commit)
+        active, budget = prepared.active, prepared.budget
+        sources, sections, evidence_plan = prepared.sources, prepared.sections, prepared.evidence_plan
         report.status = "running"
         report.generation_stage = "evidence_synthesis"
         report.started_at = report.started_at or datetime.now(timezone.utc)
@@ -262,42 +231,103 @@ def generate_report(
         if isinstance(exc, AIIntegrationError):
             counters.model_calls += exc.attempt_count
         db.rollback()
-        expected_error = isinstance(
-            exc,
-            (
-                AIContextBudgetError,
-                AIIntegrationError,
-                AITaskRunStoppedError,
-                ReportGenerationError,
-                ReportGroundingError,
-                ReportingUnavailableError,
-            ),
-        )
-        current = db.get(Report, report_id)
-        if current is not None:
-            canceled = getattr(exc, "code", None) == "canceled"
-            current.status = "skipped" if canceled else "error"
-            current.generation_stage = "canceled" if canceled else "failed"
-            current.error_code = _generation_error_code(exc, expected=expected_error)
-            current.error = (
-                str(exc)[:4000]
-                if expected_error
-                else "Report generation failed unexpectedly. Review the AI worker logs and retry the report."
-            )
-            current.model_calls = counters.model_calls
-            current.prompt_tokens = counters.prompt_tokens or None
-            current.completion_tokens = counters.completion_tokens or None
-            current.total_tokens = counters.total_tokens or None
-            db.add(current)
-            _record_stage(
-                db,
-                task_run_id,
-                current,
-                "canceled" if canceled else "failed",
-                message=str(exc),
-            )
-            _commit_execution(db, execution_commit)
+        _settle_report_failure(db, report_id=report_id, task_run_id=task_run_id,
+                               counters=counters, exc=exc, execution_commit=execution_commit)
         raise
+
+
+def _prepare_report_runtime(
+    db: Session, *, report: Report, task_run_id: uuid.UUID | None,
+    execution_commit: Callable[[], None] | None,
+) -> _PreparedReport:
+    """Validate and prepare frozen evidence before marking generation running."""
+    active = load_active_ai_settings(db, feature_type="report", task_run_id=task_run_id)
+    ensure_reporting_available(active)
+    budget = provider_report_context_budget(active)
+    coverage = dict(report.coverage_json or {})
+    coverage.pop("grounding", None)
+    report.coverage_json = coverage
+    report.provider = active.provider_type
+    report.model = active.model
+    report.context_window_tokens = budget.context_window_tokens
+    db.add(report)
+    sources = list(
+        db.scalars(
+            select(ReportSourceItem)
+            .where(
+                ReportSourceItem.report_id == report.id,
+                ReportSourceItem.included.is_(True),
+            )
+            .order_by(ReportSourceItem.rank.asc())
+        ).all()
+    )
+    sections = list(
+        db.scalars(
+            select(ReportSection)
+            .where(ReportSection.report_id == report.id)
+            .order_by(ReportSection.position.asc())
+        ).all()
+    )
+    if not sources:
+        raise ReportGenerationError(
+            "The report has no included source evidence.", code="no_sources"
+        )
+    if not sections:
+        raise ReportGenerationError(
+            "The report has no enabled sections.", code="no_sections"
+        )
+    _commit_execution(db, execution_commit)
+    sources, evidence_plan = _prepare_runtime_evidence(
+        db,
+        active=active,
+        report=report,
+        sources=sources,
+        sections=sections,
+        budget=budget,
+    )
+    return _PreparedReport(active, budget, sources, sections, evidence_plan)
+
+
+def _settle_report_failure(
+    db: Session, *, report_id: uuid.UUID, task_run_id: uuid.UUID | None,
+    counters: _UsageCounters, exc: Exception, execution_commit: Callable[[], None] | None,
+) -> None:
+    """Publish sanitized terminal state only after the caller rolls back work."""
+    expected_error = isinstance(
+        exc,
+        (
+            AIContextBudgetError,
+            AIIntegrationError,
+            AITaskRunStoppedError,
+            ReportGenerationError,
+            ReportGroundingError,
+            ReportingUnavailableError,
+        ),
+    )
+    current = db.get(Report, report_id)
+    if current is not None:
+        canceled = getattr(exc, "code", None) == "canceled"
+        current.status = "skipped" if canceled else "error"
+        current.generation_stage = "canceled" if canceled else "failed"
+        current.error_code = _generation_error_code(exc, expected=expected_error)
+        current.error = (
+            str(exc)[:4000]
+            if expected_error
+            else "Report generation failed unexpectedly. Review the AI worker logs and retry the report."
+        )
+        current.model_calls = counters.model_calls
+        current.prompt_tokens = counters.prompt_tokens or None
+        current.completion_tokens = counters.completion_tokens or None
+        current.total_tokens = counters.total_tokens or None
+        db.add(current)
+        _record_stage(
+            db,
+            task_run_id,
+            current,
+            "canceled" if canceled else "failed",
+            message=str(exc),
+        )
+        _commit_execution(db, execution_commit)
 
 
 def _generation_error_code(exc: Exception, *, expected: bool) -> str:

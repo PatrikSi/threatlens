@@ -4,6 +4,7 @@ import logging
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import TypedDict
 
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -39,6 +40,8 @@ from app.services.daily_brief_notifications import (
     daily_brief_context_from_payload,
 )
 from app.services.notification_webhooks import (
+    AlertMatchContext,
+    DailyDigestContext,
     FailedWebhookContext,
     try_acquire_notification_delivery_lock,
 )
@@ -118,6 +121,26 @@ class _LegacySMTPDeliveryIdentity:
     receipt_not_before: datetime | None
 
 
+class _SMTPDeliveryContext(TypedDict):
+    item: Item | None
+    feed: Feed | None
+    alert_context: AlertMatchContext | None
+    failed_webhook_context: FailedWebhookContext | None
+    digest_context: DailyDigestContext | None
+    source_delivery_id: uuid.UUID | None
+    scope_key: str | None
+    recipient_override: list[str] | None
+    skip_reason: str | None
+
+
+@dataclass(frozen=True)
+class _PreparedSMTPDelivery:
+    delivery: IntegrationDelivery
+    instance: IntegrationInstance
+    context: _SMTPDeliveryContext
+    legacy_identity: _LegacySMTPDeliveryIdentity | None
+
+
 def _defer_smtp_temporarily_ineligible(
     db: Session,
     *,
@@ -186,78 +209,12 @@ def process_smtp_integration_delivery(
 
     external_side_effect_possible = False
     try:
-        delivery = db.get(IntegrationDelivery, delivery_id)
-        if delivery is None:
-            raise IntegrationDeliveryContextError(
-                "Integration delivery no longer exists"
-            )
-        if delivery.connector_type != "smtp":
-            raise IntegrationDeliveryContextError(
-                f"Expected smtp delivery, found {delivery.connector_type or 'unknown'}"
-            )
-        instance = db.get(IntegrationInstance, delivery.integration_id)
-        if instance is None:
-            raise IntegrationDeliveryContextError("SMTP integration no longer exists")
-        ensure_smtp_delivery_schema_compatible(db, delivery=delivery)
-        persist_smtp_delivery_source_owner_context(db, delivery=delivery)
-        context = _load_smtp_delivery_context(db, delivery=delivery)
-        if context["skip_reason"] is not None:
-            outcome = finalize_integration_delivery(
-                db,
-                delivery_id=delivery.id,
-                expected_attempt_number=claim.attempt_number,
-                success=True,
-                duration_ms=0,
-                error_code=None,
-                error_message=None,
-                retryable=False,
-                affect_circuit=False,
-                response_json={"skipped": True, "reason": context["skip_reason"]},
-            )
-            db.commit()
-            return IntegrationDeliveryProcessingResult(
-                delivery.id, outcome.state or "succeeded", context["skip_reason"]
-            )
-
-        legacy_identity = _legacy_smtp_delivery_identity(
-            db,
-            delivery=delivery,
-            instance=instance,
-            context=context,
-        )
-
-        if not _smtp_integration_owner_is_eligible(db, instance=instance):
-            if delivery.event_type == "report_ready":
-                return _defer_smtp_temporarily_ineligible(
-                    db,
-                    delivery_id=delivery.id,
-                    expected_attempt_number=claim.attempt_number,
-                    error_code=SMTP_OWNER_NOT_ELIGIBLE,
-                    error_message=(
-                        "Report delivery owner is temporarily inactive or unapproved."
-                    ),
-                )
-            outcome = finalize_integration_delivery(
-                db,
-                delivery_id=delivery.id,
-                expected_attempt_number=claim.attempt_number,
-                success=True,
-                duration_ms=0,
-                error_code=None,
-                error_message=None,
-                retryable=False,
-                affect_circuit=False,
-                response_json={
-                    "skipped": True,
-                    "reason": SMTP_OWNER_NOT_ELIGIBLE,
-                },
-            )
-            db.commit()
-            return IntegrationDeliveryProcessingResult(
-                delivery.id,
-                outcome.state or "succeeded",
-                SMTP_OWNER_NOT_ELIGIBLE,
-            )
+        prepared = _prepare_claimed_smtp_delivery(db, delivery_id=delivery_id,
+                                                  attempt_number=claim.attempt_number)
+        if isinstance(prepared, IntegrationDeliveryProcessingResult):
+            return prepared
+        delivery, instance = prepared.delivery, prepared.instance
+        context, legacy_identity = prepared.context, prepared.legacy_identity
 
         def _renew_lease(
             lease_seconds: int, expected_settings: ActiveSMTPSettings
@@ -608,6 +565,86 @@ def process_smtp_integration_delivery(
         )
 
 
+def _prepare_claimed_smtp_delivery(
+    db: Session, *, delivery_id: uuid.UUID, attempt_number: int,
+) -> _PreparedSMTPDelivery | IntegrationDeliveryProcessingResult:
+    """Resolve frozen source context and settle safe skips before lease/I/O work."""
+    delivery = db.get(IntegrationDelivery, delivery_id)
+    if delivery is None:
+        raise IntegrationDeliveryContextError(
+            "Integration delivery no longer exists"
+        )
+    if delivery.connector_type != "smtp":
+        raise IntegrationDeliveryContextError(
+            f"Expected smtp delivery, found {delivery.connector_type or 'unknown'}"
+        )
+    instance = db.get(IntegrationInstance, delivery.integration_id)
+    if instance is None:
+        raise IntegrationDeliveryContextError("SMTP integration no longer exists")
+    ensure_smtp_delivery_schema_compatible(db, delivery=delivery)
+    persist_smtp_delivery_source_owner_context(db, delivery=delivery)
+    context = _load_smtp_delivery_context(db, delivery=delivery)
+    if context["skip_reason"] is not None:
+        outcome = finalize_integration_delivery(
+            db,
+            delivery_id=delivery.id,
+            expected_attempt_number=attempt_number,
+            success=True,
+            duration_ms=0,
+            error_code=None,
+            error_message=None,
+            retryable=False,
+            affect_circuit=False,
+            response_json={"skipped": True, "reason": context["skip_reason"]},
+        )
+        db.commit()
+        return IntegrationDeliveryProcessingResult(
+            delivery.id, outcome.state or "succeeded", context["skip_reason"]
+        )
+
+    legacy_identity = _legacy_smtp_delivery_identity(
+        db,
+        delivery=delivery,
+        instance=instance,
+        context=context,
+    )
+
+    if not _smtp_integration_owner_is_eligible(db, instance=instance):
+        if delivery.event_type == "report_ready":
+            return _defer_smtp_temporarily_ineligible(
+                db,
+                delivery_id=delivery.id,
+                expected_attempt_number=attempt_number,
+                error_code=SMTP_OWNER_NOT_ELIGIBLE,
+                error_message=(
+                    "Report delivery owner is temporarily inactive or unapproved."
+                ),
+            )
+        outcome = finalize_integration_delivery(
+            db,
+            delivery_id=delivery.id,
+            expected_attempt_number=attempt_number,
+            success=True,
+            duration_ms=0,
+            error_code=None,
+            error_message=None,
+            retryable=False,
+            affect_circuit=False,
+            response_json={
+                "skipped": True,
+                "reason": SMTP_OWNER_NOT_ELIGIBLE,
+            },
+        )
+        db.commit()
+        return IntegrationDeliveryProcessingResult(
+            delivery.id,
+            outcome.state or "succeeded",
+            SMTP_OWNER_NOT_ELIGIBLE,
+        )
+
+    return _PreparedSMTPDelivery(delivery, instance, context, legacy_identity)
+
+
 def _defer_incompatible_smtp_delivery(
     db: Session,
     *,
@@ -663,7 +700,7 @@ def _legacy_smtp_delivery_identity(
     *,
     delivery: IntegrationDelivery,
     instance: IntegrationInstance,
-    context: dict,
+    context: _SMTPDeliveryContext,
 ) -> _LegacySMTPDeliveryIdentity | None:
     if (
         instance.system_key != SMTP_SYSTEM_KEY
@@ -738,7 +775,7 @@ def _legacy_smtp_side_effect_outcome(
     )
 
 
-def _load_smtp_delivery_context(db: Session, *, delivery: IntegrationDelivery) -> dict:
+def _load_smtp_delivery_context(db: Session, *, delivery: IntegrationDelivery) -> _SMTPDeliveryContext:
     payload = delivery.payload_json if isinstance(delivery.payload_json, dict) else {}
     try:
         schema_version = int(payload.get("schema_version") or 1)

@@ -58,6 +58,10 @@ from app.services.lifecycle_dependencies import (
     select_with_dependent_budget,
 )
 
+_MetricKey = tuple[datetime, uuid.UUID, str, str]
+_MetricCounts = dict[str, int]
+_CohortKey = tuple[_MetricKey, str]
+
 settings = get_settings()
 TERMINAL_DELIVERY_STATES = ("succeeded", "failed", "dead_letter")
 TERMINAL_NOTIFICATION_DELIVERY_STATES = ("succeeded", "failed")
@@ -184,14 +188,9 @@ def rollup_terminal_integration_deliveries(
     attempt_stats = _attempt_stats_by_delivery(
         db, [delivery.id for delivery in deliveries]
     )
-    public_rollups: dict[tuple[datetime, uuid.UUID, str, str], dict[str, int]] = {}
-    cohort_rollups: dict[
-        tuple[tuple[datetime, uuid.UUID, str, str], str], dict[str, int]
-    ] = {}
-    cohort_metadata: dict[
-        tuple[tuple[datetime, uuid.UUID, str, str], str],
-        _IntegrationMetricProvenance,
-    ] = {}
+    public_rollups: dict[_MetricKey, _MetricCounts] = {}
+    cohort_rollups: dict[_CohortKey, _MetricCounts] = {}
+    cohort_metadata: dict[_CohortKey, _IntegrationMetricProvenance] = {}
     for delivery in deliveries:
         ensure_integration_delivery_data_access_envelope(
             db,
@@ -269,6 +268,27 @@ def rollup_terminal_integration_deliveries(
             aggregate,
         )
 
+    _persist_metric_rollups(db, current_time=current_time, public_rollups=public_rollups,
+                            cohort_rollups=cohort_rollups, cohort_metadata=cohort_metadata)
+
+    for delivery in deliveries:
+        delivery.metrics_aggregated_at = current_time
+        db.add(delivery)
+    db.commit()
+    return len(deliveries)
+
+
+def _persist_metric_rollups(
+    db: Session, *, current_time: datetime,
+    public_rollups: dict[_MetricKey, _MetricCounts],
+    cohort_rollups: dict[_CohortKey, _MetricCounts],
+    cohort_metadata: dict[_CohortKey, _IntegrationMetricProvenance],
+) -> None:
+    """Persist and validate provenance cohorts inside the caller's policy fence.
+
+    This phase never commits: marking source deliveries aggregated and publishing
+    their derived metrics remain one atomic transaction in the orchestrator.
+    """
     db.execute(
         text(
             "SELECT set_config("
@@ -456,12 +476,6 @@ def rollup_terminal_integration_deliveries(
             )
 
     _validate_metric_cohort_totals(db, set(metric_ids.values()))
-
-    for delivery in deliveries:
-        delivery.metrics_aggregated_at = current_time
-        db.add(delivery)
-    db.commit()
-    return len(deliveries)
 
 
 def _legacy_notification_delivery_retention_predicates(
