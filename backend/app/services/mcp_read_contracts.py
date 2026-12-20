@@ -9,6 +9,8 @@ import hashlib
 import hmac
 import json
 import uuid
+from collections.abc import Iterator
+from typing import Any, Literal, Protocol, cast
 
 from app.models.service_account import ServiceAccount
 from app.models.user import User
@@ -21,6 +23,12 @@ MAX_RESPONSE_BYTES = 65536
 MAX_LINEAGE_SOURCES = 1000
 MAX_STORED_ASSESSMENT_BYTES = 262144
 MAX_STORED_EXTRACTION_BYTES = 262144
+
+
+class CursorArguments(Protocol):
+    cursor: str | None
+
+    def model_dump(self, *, mode: Literal["json"], exclude: set[str]) -> dict[str, Any]: ...
 
 
 @dataclass(frozen=True)
@@ -45,7 +53,10 @@ def json_bytes(value: object) -> bytes:
     ).encode("utf-8")
 
 
-def encode_cursor(context, arguments, *, last_seen, last_id, snapshot_at) -> str:
+def encode_cursor(
+    context: MCPReadContext, arguments: CursorArguments, *,
+    last_seen: datetime, last_id: uuid.UUID, snapshot_at: datetime,
+) -> str:
     if len(context.cursor_secret) < 32:
         raise MCPReadError("mcp_unavailable", "Cursor signing is unavailable.")
     payload = json_bytes(
@@ -61,7 +72,7 @@ def encode_cursor(context, arguments, *, last_seen, last_id, snapshot_at) -> str
     return base64.urlsafe_b64encode(payload + signature).rstrip(b"=").decode("ascii")
 
 
-def decode_cursor(context, arguments) -> tuple[datetime, uuid.UUID, datetime] | None:
+def decode_cursor(context: MCPReadContext, arguments: CursorArguments) -> tuple[datetime, uuid.UUID, datetime] | None:
     if arguments.cursor is None:
         return None
     try:
@@ -97,7 +108,7 @@ def decode_cursor(context, arguments) -> tuple[datetime, uuid.UUID, datetime] | 
 
 
 def _cursor_binding(
-    context: MCPReadContext, arguments, *, scope: str | None = None
+    context: MCPReadContext, arguments: CursorArguments, *, scope: str | None = None
 ) -> str:
     # Keep the original payload byte-for-byte compatible for existing clients.
     scoped = {"tool_scope": scope} if scope is not None else {}
@@ -126,11 +137,11 @@ def _utc(value: datetime) -> datetime:
     )
 
 
-def bounded_result(result: MCPReadResult, *, max_bytes: int) -> dict:
+def bounded_result(result: MCPReadResult, *, max_bytes: int) -> dict[str, Any]:
     """Bound the actual JSON bytes, preserving metadata and signaling omissions."""
     if not 2048 <= max_bytes <= MAX_RESPONSE_BYTES:
         raise ValueError("MCP response budget must be between 2048 and 65536 bytes")
-    value = result.model_dump(mode="json")
+    value: dict[str, Any] = result.model_dump(mode="json")
     value["truncation"]["fields"] = _compact_paths(value["truncation"]["fields"])
     while len(json_bytes(value)) > max_bytes:
         candidates = list(_shrinkable(value["data"], "data"))
@@ -162,14 +173,14 @@ def _compact_paths(paths: list[str]) -> list[str]:
     paths = sorted(set(paths))
     if len(paths) > 32:
         paths = sorted({".".join(path.split(".")[:2]) for path in paths})
-    compacted = []
+    compacted: list[str] = []
     for path in paths:
         if not any(path.startswith(parent + ".") for parent in compacted):
             compacted.append(path)
     return compacted
 
 
-def _shrinkable(value, path):
+def _shrinkable(value: dict[str, Any] | list[Any], path: str) -> Iterator[tuple[int, Any, str | int, str]]:
     entries = value.items() if isinstance(value, dict) else enumerate(value)
     for key, child in entries:
         child_path = f"{path}.{key}"
@@ -185,7 +196,7 @@ def _shrinkable(value, path):
 
 
 def encode_bound_cursor(
-    context: MCPReadContext, arguments, position: dict, *, scope: str | None = None
+    context: MCPReadContext, arguments: CursorArguments, position: dict[str, Any], *, scope: str | None = None
 ) -> str:
     """Sign opaque evidence positions with the same credential/policy binding."""
     if len(context.cursor_secret) < 32:
@@ -208,8 +219,8 @@ def encode_bound_cursor(
 
 
 def decode_bound_cursor(
-    context: MCPReadContext, arguments, *, scope: str | None = None
-) -> dict | None:
+    context: MCPReadContext, arguments: CursorArguments, *, scope: str | None = None
+) -> dict[str, Any] | None:
     if arguments.cursor is None:
         return None
     try:
@@ -233,7 +244,7 @@ def decode_bound_cursor(
             raise ValueError("binding or expiry")
         if not isinstance(value["position"], dict):
             raise ValueError("position")
-        return value["position"]
+        return cast(dict[str, Any], value["position"])
     except (ValueError, KeyError, TypeError, UnicodeError) as exc:
         raise MCPReadError(
             "invalid_cursor",

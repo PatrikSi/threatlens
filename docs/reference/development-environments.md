@@ -34,3 +34,17 @@ outcomes with review evidence.
 Dependabot groups compatible minor/patch changes. Major upgrades remain separate
 proposals so resolver conflicts are reviewed individually. Install with normal
 dependency/peer resolution; reconcile incompatible requirements before testing.
+
+
+## Boundary typing and SDK qualification
+
+Run `python -m mypy` from `backend/` with the pinned development environment.
+The strict initial scope is `ai_context_budget.py` and `mcp_read_contracts.py`;
+imports outside that scope are skipped intentionally. This is a bounded contract
+pilot, not a claim that the entire backend or imported ORM models are typed.
+Runtime schema, authorization and cursor-integrity tests remain required.
+
+The SDK tests read their expected version from `requirements-mcp-test.txt`.
+A missing SDK remains optional in the ordinary backend environment; the dedicated
+interoperability job explicitly imports it first and an installed wrong version
+fails qualification. Retain the protocol and authenticated HTTP results separately.

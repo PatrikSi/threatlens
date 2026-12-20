@@ -913,3 +913,15 @@ exception identities, receipt accounting, policy/commit order, SMTP preparation
 and atomic metric persistence remain covered. A trailing blank line in the
 previous query-helper increment is removed without changing behavior. Full
 backend lanes and final source/image review are still in progress.
+
+
+## 2026-12-20 — Enforce scoped Python boundary typing and real SDK checks
+
+Added a strict mypy pilot for AI context budgeting and MCP cursor/result
+contracts, with explicit cursor-argument protocol and dynamic-JSON boundaries.
+The two-file type check, existing budget/cursor unit tests and Ruff pass.
+Imports outside the declared pilot remain skipped, explicitly documented.
+SDK tests derive their pin from the tracked manifest and reject an installed
+wrong version. Actual isolated SDK 2.4 results are 119 protocol and two authenticated
+HTTP cases, zero skips/failures; previous version-mismatch skips were not passes.
+The dedicated CI job now requires the SDK import before running interoperability.

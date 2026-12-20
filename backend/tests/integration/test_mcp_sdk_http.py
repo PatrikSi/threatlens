@@ -2,12 +2,18 @@
 
 import asyncio
 from importlib.metadata import version
+from pathlib import Path
 
 import pytest
 
-mcp = pytest.importorskip("mcp", reason="Optional SDK integration needs mcp==2.3.0")
-if version("mcp") != "2.3.0":
-    pytest.skip("SDK integration is pinned to mcp==2.3.0", allow_module_level=True)
+SDK_VERSION = next(
+    line.split("==", 1)[1]
+    for line in (Path(__file__).resolve().parents[2] / "requirements-mcp-test.txt").read_text().splitlines()
+    if line.startswith("mcp==")
+)
+mcp = pytest.importorskip("mcp", reason="Optional SDK integration needs the pinned SDK manifest")
+if version("mcp") != SDK_VERSION:
+    pytest.fail(f"Installed SDK does not match the interoperability pin {SDK_VERSION}")
 
 import httpx2  # noqa: E402
 from mcp.client.streamable_http import streamable_http_client  # noqa: E402

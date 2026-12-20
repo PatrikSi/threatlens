@@ -1,4 +1,4 @@
-"""Optional SDK wire checks; run with the pinned mcp==2.3.0 test dependency.
+"""Optional SDK wire checks; use the pinned SDK interoperability manifest.
 
 These exercise the actual SDK Streamable HTTP client against the pure protocol
 adapter through a mock HTTP transport. Route/auth/data access integration is
@@ -7,6 +7,7 @@ covered separately; this test never opens a network connection or a database.
 
 import asyncio
 import json
+from pathlib import Path
 
 import pytest
 
@@ -22,16 +23,22 @@ from app.services.mcp_protocol import (
     success_response,
 )
 
+SDK_VERSION = next(
+    line.split("==", 1)[1]
+    for line in (Path(__file__).resolve().parents[2] / "requirements-mcp-test.txt").read_text().splitlines()
+    if line.startswith("mcp==")
+)
+
 
 @pytest.fixture
 def sdk():
     module = pytest.importorskip(
-        "mcp", reason="Optional SDK wire test needs mcp==2.3.0"
+        "mcp", reason="Optional SDK wire test needs the pinned SDK manifest"
     )
     from importlib.metadata import version
 
-    if version("mcp") != "2.3.0":
-        pytest.skip("SDK wire test is pinned to mcp==2.3.0")
+    if version("mcp") != SDK_VERSION:
+        pytest.fail(f"Installed SDK does not match the interoperability pin {SDK_VERSION}")
     return module
 
 
