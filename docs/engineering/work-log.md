@@ -1067,3 +1067,36 @@ and tests SHA256 540dc808c4ec50b09fd03fd1ab2c1e557f35a812ef49416afbf67634f6f2cf6
 including additional prior-setting/restore-failure checks, with no material
 finding. Comparator/schema discovery and legacy cleanup fixture fixes are still
 required before the final cursor-bound capacity trials.
+
+
+## 2026-12-20 — Pass actual native-image private proxy and runtime gates
+
+The c55c28d1 source image pair passed a full uniquely owned 11-role Compose
+startup, real migration head 0128, bootstrap session/login/logout, 32 actor/CSRF/
+revocation/cache cases, real identity/gzip/font/cache/header/status transport,
+bounded editorial upload, access-log privacy and export-worker non-root/read-only/
+capability/tempfile boundaries. All owned containers, volumes and networks were
+removed and verified absent. Native runtime/legal inventories match both images.
+Baked-image research separately passed stored-source/cited-answer, idempotency,
+duplicate delivery, inflight cancellation and source withdrawal with four
+controlled provider calls, zero paid calls and complete owned cleanup.
+
+Earlier resource-constrained startup trials and the first actual proxy failure
+are retained. The successful profile uses one notification child and 768MiB
+while preserving normal health gates. The actual probe discovered its PUT user
+update was wrong; corrected to canonical PATCH, including cleanup. Unexpected
+case statuses are now retained without bodies/credentials. Independent actual
+image OpenAPI consistency, five unit cases and a 405 privacy/evidence regression
+pass at helper SHA256 6422790abbe83972643fc284e9fc1cfcd7c3f1f9243c0264c0118c31ee89d9ff.
+The corrected 32-case actual rerun passes. Added explicit Node22.24.0 setup to
+transport CI steps and clarified successful browser-version qualification.
+
+Independent OS review retains 202 backend matches (51 HIGH/15 unique CVEs), no
+fixable HIGH/CRITICAL blockers, and zero web findings. No waiver is recorded;
+SQLite library reachability remains uncertain. The separate residual advisory
+review assigns maintainer monitoring and December21/before-promotion recheck.
+Strict final audits cover 92 runtime, 106 development and 114 SDK packages, all
+zero findings. Full unpartitioned backend and corrected capacity trials remain
+active; these c55 images are not the eventual versioned final-source artifacts.
+Private native-stack-tl-maintenance-1a6589f6ed99 evidence binds image IDs, quotas,
+source/helper hashes, commands/outcomes and cleanup.

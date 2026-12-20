@@ -6,11 +6,14 @@ intercepts API responses for deterministic asynchronous races. The server suite
 runs real FastAPI, PostgreSQL, Redis, and a controlled OIDC provider. Neither
 suite needs an existing deployment, real account, or deployment `.env`.
 
-Playwright is pinned to 1.66.1 while the 1.65.0/1.65.1 Firefox
-[ARIA reflection crash](https://github.com/microsoft/playwright/issues/43967)
-awaits a verified stable fix. Axe 4.14 and its full rule set remain enabled.
-The two execution-world regression scenarios must pass with browser-toolchain
-updates. Dependabot excludes only those two affected releases.
+Playwright 1.66.1 is qualified across all three packaged engines, including the
+two execution-world regressions for the earlier 1.65.0/1.65.1 Firefox
+[ARIA reflection crash](https://github.com/microsoft/playwright/issues/43967).
+Axe 4.14 and its full rule set remain enabled. Both regression scenarios must
+pass with browser-toolchain updates. Dependabot retains exclusions for only the
+two affected older releases. The December 20 qualification passed 228 engine/case
+checks, including real-server and separately enabled provider/statistics lanes;
+see the current engineering work log for exact source/evidence and fixture scope.
 
 With Node.js 22 and npm installed:
 

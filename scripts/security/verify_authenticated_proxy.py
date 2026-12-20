@@ -87,9 +87,10 @@ def verify(origin: str, email: str, password: str, output: Path) -> None:
     def check(name: str, browser: Browser, path: str, expected: int | set[int], **kwargs):
         status, headers, data = browser.request(path, **kwargs)
         allowed = {expected} if isinstance(expected, int) else expected
+        cases.append({"case": name, "status": status, "expected_statuses": sorted(allowed),
+                      "passed": status in allowed, "cache_control": "no-store"})
         if status not in allowed:
             raise ProbeFailure(f"{name} returned HTTP {status}; expected {sorted(allowed)}")
-        cases.append({"case": name, "status": status, "cache_control": "no-store"})
         return headers, data
 
     def login(name: str, browser: Browser, account_email: str, account_password: str):
@@ -146,7 +147,7 @@ def verify(origin: str, email: str, password: str, output: Path) -> None:
             "email": f"security-denied-{secrets.token_hex(6)}@example.com",
             "password": secrets.token_urlsafe(32), "role": "admin",
         })
-        check("withdraw-viewer-access", admin, f"/users/{account['id']}", 200, method="PUT", payload={
+        check("withdraw-viewer-access", admin, f"/users/{account['id']}", 200, method="PATCH", payload={
             "is_active": False, "expected_security_version": account["security_version"],
         })
         check("withdrawn-session-denied", viewer, "/auth/me", {401, 403})
@@ -165,7 +166,7 @@ def verify(origin: str, email: str, password: str, output: Path) -> None:
     finally:
         for user_id in created:
             try:
-                status, _, _ = admin.request(f"/users/{user_id}", method="PUT", payload={"is_active": False})
+                status, _, _ = admin.request(f"/users/{user_id}", method="PATCH", payload={"is_active": False})
                 if status != 200:
                     cleanup_errors.append("synthetic-account-disable-failed")
             except (OSError, ValueError, ProbeFailure):
