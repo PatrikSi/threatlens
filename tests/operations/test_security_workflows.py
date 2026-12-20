@@ -19,6 +19,17 @@ def workflow(name):
 
 
 class SecurityWorkflowTests(unittest.TestCase):
+    def test_release_controls_enforce_the_project_complexity_and_style_configuration(self):
+        steps = workflow("security-assurance.yml")["jobs"]["evidence-tools"]["steps"]
+        lint = next(step for step in steps if "-m ruff check" in step.get("run", ""))
+        self.assertIn("--config backend/pyproject.toml", lint["run"])
+        for path in ("scripts/security", "tests/operations/test_security_*.py",
+                     "scripts/export_infrastructure_materials.py", "scripts/package_infrastructure_materials.py",
+                     "scripts/verify_infrastructure_images.py", "scripts/verify_infrastructure_artifacts.py"):
+            self.assertIn(path, lint["run"])
+        self.assertTrue(any("('pip', 'ruff')" in step.get("run", "")
+                            and "backend/requirements-dev.txt" in step["run"] for step in steps))
+
     def test_every_first_party_family_has_both_qualified_platform_builds(self):
         build = workflow("publish-images.yml")["jobs"]["build"]
         rows = build["strategy"]["matrix"]["include"]

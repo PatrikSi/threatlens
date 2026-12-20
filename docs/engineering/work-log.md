@@ -1337,3 +1337,29 @@ published subjects, power-loss recovery or production capacity. Next: build all
 four images from the committed clean source and run the complete owned stack,
 exact-subject inventories and final workflow review. Redis publication obligations
 and vendor-unfixed OS findings remain visible; no deployment or push occurred.
+
+
+## 2026-12-20 — Enforce the configured release-tool quality rules
+
+The four-family release chain is committed at886a02c3. Independent reviewers
+verified all28 committed blobs against aggregate
+a0d8ed50e5fcea2d08924c92a3b5e46d7a63538835e2c1abdac8e5efff0a5ef0.
+Final project-configured Ruff found one validator above complexity25 and two
+semicolon style errors missed by a narrower earlier command. The validator now
+separates image identity, scanner binding, SBOM binding and finding assessment.
+All four complete saved reports exactly match their pre-refactor/recorded fields
+and input hashes; no lint threshold, exception or vulnerability policy changed.
+
+Added the explicit backend/pyproject.toml Ruff command to recurring/reusable
+security evidence checks, installing only the existing pinned PyYAML/pip/Ruff
+tools. A cross-file regression prevents falling back to default rules. Independent
+review verified both final files (workflow77c107d5…, testcf20e440…), eight focused
+workflow tests and a negative configuration-removal probe. The actual configured
+Ruff command, actionlint, shell syntax and extracted ShellCheck0.9.0 pass.
+The final all-operations command ran308 cases in4.781s:307passed and one explicit
+host-loss opt-in skip. This is not a simulated host-loss pass. Application/image
+build contexts remain identical to7c85d552; only release controls changed.
+
+Next: commit the final source/evidence ledger, run final sanitized secret checks,
+and retain the unresolved hosted/ARM64 and actual distribution-review gates.
+No external publication, registry mutation, deployment or history rewrite occurred.

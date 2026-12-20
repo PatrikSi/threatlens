@@ -37,17 +37,26 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Install only the existing pinned operations YAML dependency
+      - name: Install pinned evidence test and lint dependencies
         run: |
           python - <<'PY'
           from pathlib import Path
           import subprocess
           import sys
-          pin = next(line for line in Path('backend/requirements-lock.txt').read_text().splitlines()
-                     if line.startswith('PyYAML=='))
+          runtime = Path('backend/requirements-lock.txt').read_text().splitlines()
+          development = Path('backend/requirements-dev.txt').read_text().splitlines()
+          pins = [next(line for line in runtime if line.startswith('PyYAML=='))]
+          pins.extend(next(line for line in development if line.startswith(name + '=='))
+                      for name in ('pip', 'ruff'))
           subprocess.run([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:',
-                          '--constraint', 'backend/requirements-lock.txt', pin], check=True, timeout=120)
+                          '--constraint', 'backend/requirements-lock.txt', *pins], check=True, timeout=120)
           PY
+      - name: Enforce project lint rules on release evidence controls
+        run: >-
+          python3 -m ruff check --config backend/pyproject.toml
+          scripts/security tests/operations/test_security_*.py
+          scripts/export_infrastructure_materials.py scripts/package_infrastructure_materials.py
+          scripts/verify_infrastructure_images.py scripts/verify_infrastructure_artifacts.py
       - name: Test actual subject guards, failed evidence and four-family rollback controls
         run: python3 -m unittest discover -s tests/operations -p 'test_security_*.py' -v
 
