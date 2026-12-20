@@ -25,10 +25,11 @@ def artifact():
                     "exact_label": "threatlens.qualification.run=" + "d" * 32},
         "harness_sha256": {name: "e" * 64 for name in harness},
         "container_image_ids": {role: "sha256:" + "f" * 64 for role in ("postgres", "redis", "nginx")},
-        "container_memory": {role: {"current_bytes": 100, "peak_bytes": 200, "events": {"oom": 0, "oom_kill": 0}}
+        "container_memory": {role: {"current_bytes": 100, "peak_bytes": 200, "events": {"oom": 0, "oom_kill": 0, "max": 0}}
             for role in ("postgres", "redis", "nginx")},
         "independent_host_monitor": {"fleet_available": True, "active_incidents": {}, "fleet": {
-            role: {"running": 1, "oom_instances": 0} for role in ("postgres", "redis", "nginx")}},
+            role: {"running": 1, "oom_instances": 0, "memory_limit_bytes": 1024**3 if role == "postgres" else 128 * 1024**2}
+            for role in ("postgres", "redis", "nginx")}},
         "platform": "synthetic Linux", "cpu_affinity": [0], "initial_host_cpu_affinity": [0, 1],
         "limits": {"retained_items": 10000, "reader_phases": [1], "duration_seconds": 30, "per_phase_duration_seconds": 30,
             "concurrency": 1, "article_bytes": 2048, "warmup_settlement_ceiling_seconds": 300,
@@ -105,6 +106,8 @@ def test_small_samples_are_inconclusive_and_rejections_are_never_fast_successes(
     ("source_revision",), ("nginx_source_sha256",), ("nginx_main_source_sha256",), ("runtime_packages",),
     ("platform",), ("cpu_affinity",), ("initial_host_cpu_affinity",), ("limits",), ("container_memory",),
     ("independent_host_monitor",), ("cleanup",), ("cleanup", "remaining_process_roles"), ("measurements", "corpus"),
+    ("independent_host_monitor", "fleet", "postgres", "memory_limit_bytes"),
+    ("container_memory", "postgres", "events", "max"),
     ("measurements", "dispatch_contract"), ("measurements", "warmup_settlement_ceiling_seconds"),
     ("measurements", "navigation"), ("measurements", "disjoint_export_artifacts"),
     ("measurements", "expected_navigation"),
@@ -125,7 +128,7 @@ def test_missing_evidence_on_both_sides_never_establishes_compatibility(path):
 
 
 @pytest.mark.parametrize("problem", ["zero_provider", "missing_receipt", "unready_ingest", "queued_work",
-    "unacked", "incomplete_stage", "oom", "hash_placeholder", "fake_image", "summary_mismatch", "remaining_process", "duplicate_export"])
+    "unacked", "incomplete_stage", "oom", "oom_kill", "wrong_actual_limit", "hash_placeholder", "fake_image", "summary_mismatch", "remaining_process", "duplicate_export"])
 def test_forged_pass_status_does_not_replace_completion_and_input_evidence(problem):
     baseline, candidate = artifact(), artifact()
     phase = candidate["measurements"]["reader_phases"][0]
@@ -145,6 +148,10 @@ def test_forged_pass_status_does_not_replace_completion_and_input_evidence(probl
         background["processing_work_by_state"][1]["status"] = "retry_wait"
     elif problem == "oom":
         candidate["container_memory"]["postgres"]["events"]["oom"] = 1
+    elif problem == "oom_kill":
+        candidate["container_memory"]["postgres"]["events"]["oom_kill"] = 1
+    elif problem == "wrong_actual_limit":
+        candidate["independent_host_monitor"]["fleet"]["postgres"]["memory_limit_bytes"] = 2 * 1024**3
     elif problem == "hash_placeholder":
         candidate["harness_sha256"] = {key: "same" for key in candidate["harness_sha256"]}
     elif problem == "fake_image":
@@ -158,3 +165,17 @@ def test_forged_pass_status_does_not_replace_completion_and_input_evidence(probl
         phase["by_path"]["items"]["p95_ms"] = 1
     compared = compare_topology_results(baseline, candidate)
     assert not compared["compatible"] and not compared["conclusive"]
+
+
+def test_transient_charge_peak_and_reclaim_pressure_are_explicit_not_a_changed_runtime_cap():
+    baseline, candidate = artifact(), artifact()
+    limit = candidate["limits"]["postgres_memory_bytes"]
+    candidate["container_memory"]["postgres"].update(peak_bytes=limit + 8192)
+    candidate["container_memory"]["postgres"]["events"]["max"] = 3
+    compared = compare_topology_results(baseline, candidate)
+    assert compared["compatible"] and compared["conclusive"]
+    memory = compared["memory_observations"]["candidate"]["postgres"]
+    assert memory["independently_observed_limit_bytes"] == memory["configured_limit_bytes"] == limit
+    assert memory["peak_over_configured_bytes"] == 8192
+    assert compared["resource_pressure_warnings"] == [{"source": "candidate", "service": "postgres",
+        "code": "memory_pressure_observed", "peak_over_configured_bytes": 8192, "max_boundary_events": 3}]

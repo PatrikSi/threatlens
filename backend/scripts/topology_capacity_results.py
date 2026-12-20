@@ -13,6 +13,7 @@ HARNESS_FILES = {"qualify_local_topology.py", "qualification_fixture.py", "quali
 ROLES = {"postgres", "redis", "nginx"}
 QUEUES = {"default", "ingest", "processing", "exports-v1", "ai", "maintenance", "notifications"}
 PATHS = ("items", "statistics", "exports")
+MEMORY_REFERENCE = "https://docs.kernel.org/6.8/admin-guide/cgroup-v2.html#memory-interface-files"
 
 
 def _number(value, *, positive: bool = False) -> float:
@@ -110,16 +111,37 @@ def _infrastructure(run: dict) -> list[str]:
     for role in ROLES:
         row = _mapping(memory.get(role))
         events = _mapping(row.get("events"))
+        fleet = _mapping(_mapping(monitor.get("fleet")).get(role))
         current, peak = row.get("current_bytes"), row.get("peak_bytes")
         valid = _integer(current) and _integer(peak) and current <= peak
         errors += _checks({"memory": valid and _integer(limits.get(f"{role}_memory_bytes"), 1)
-            and peak <= limits[f"{role}_memory_bytes"],
+            and type(fleet.get("memory_limit_bytes")) is int
+            and fleet["memory_limit_bytes"] == limits[f"{role}_memory_bytes"],
+            "max_boundary_events": _integer(events.get("max")),
             "oom": type(events.get("oom")) is int and events["oom"] == 0
                 and type(events.get("oom_kill")) is int and events["oom_kill"] == 0}, f"container:{role}")
-        fleet = _mapping(_mapping(monitor.get("fleet")).get(role))
         errors += _checks({"running": _integer(fleet.get("running"), 1),
             "oom_instances": type(fleet.get("oom_instances")) is int and fleet["oom_instances"] == 0}, f"monitor:{role}")
     return errors
+
+
+def _memory_observations(run: dict) -> dict:
+    limits, memory = _mapping(run.get("limits")), _mapping(run.get("container_memory"))
+    fleet = _mapping(_mapping(run.get("independent_host_monitor")).get("fleet"))
+    observed = {}
+    for role in sorted(ROLES):
+        row, events = _mapping(memory.get(role)), _mapping(_mapping(memory.get(role)).get("events"))
+        configured, peak, boundary = limits.get(f"{role}_memory_bytes"), row.get("peak_bytes"), events.get("max")
+        if not all(_integer(value) for value in (configured, peak, boundary)):
+            observed[role] = {"status": "unavailable"}
+            continue
+        overage = max(0, peak - configured)
+        observed[role] = {"configured_limit_bytes": configured,
+            "independently_observed_limit_bytes": _mapping(fleet.get(role)).get("memory_limit_bytes"),
+            "current_bytes": row.get("current_bytes"), "peak_bytes": peak,
+            "peak_over_configured_bytes": overage, "max_boundary_events": boundary,
+            "pressure_observed": overage > 0 or boundary > 0}
+    return observed
 
 
 def _summary(summary: dict, rows: list[dict]) -> bool:
@@ -276,7 +298,12 @@ def compare_topology_results(baseline: dict, candidate: dict, *, regression_perc
         "baseline_source": baseline.get("backend_source_snapshot_sha256"),
         "candidate_source": candidate.get("backend_source_snapshot_sha256"),
         "navigation": {"baseline": a.get("navigation"), "candidate": b.get("navigation")},
+        "memory_observations": {"baseline": _memory_observations(baseline), "candidate": _memory_observations(candidate)},
+        "memory_reference": MEMORY_REFERENCE,
         "scope": "Same-harness/configuration observations; operator must establish the same physical host. Not a production SLA."}
+    result["resource_pressure_warnings"] = [{"source": label, "service": role, "code": "memory_pressure_observed",
+        "peak_over_configured_bytes": row["peak_over_configured_bytes"], "max_boundary_events": row["max_boundary_events"]}
+        for label, roles in result["memory_observations"].items() for role, row in roles.items() if row.get("pressure_observed")]
     if mismatches:
         return result
     conclusive = True

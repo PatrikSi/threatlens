@@ -1194,3 +1194,28 @@ Native worker recovery ran on a different allowed host CPU from the paired
 capacity lane; all tests used owned disposable fixtures. Remaining work: finish
 the four paired capacity trials, prepare version metadata and qualify the exact
 final image/asset pair and final independent gate review.
+
+
+## 2026-12-20 — Distinguish cgroup pressure from an incorrect memory limit
+
+The full v3 30-second paired matrix passed actual HTTP, processing/export/AI,
+health and exact cleanup gates at both corpora. The 100k baseline's first-reader
+phase has only 24 samples per path, so its tail comparison remains inconclusive;
+both 100k sources are being repeated uniformly at 60 seconds per phase under the
+same frozen seven measurement inputs and unchanged resource/settlement gates.
+
+Both 100k cases recorded small lifetime charge peaks over the configured 1 GiB
+PostgreSQL cap, with zero OOMs and explicit reclaim-boundary events. Official
+Linux 6.8 cgroup documentation permits transient memory.max overshoot. Corrected
+only comparison semantics: independently inspected actual limits must match the
+declared caps; current/peak validity, zero OOMs, health and cleanup remain gates.
+Exact peak-over-cap bytes and max-boundary counts are exposed as resource-pressure
+warnings without rounding, tolerances, waivers or a changed runtime memory cap.
+The original pre-correction failed comparison remains retained.
+
+Config-consistent Ruff and 77 focused backend cases pass, including wrong actual
+limits, absent counters, visible no-OOM overshoot and OOM-kill negatives. Separate
+independent review reproduced actual 327680/180224-byte peaks and 3995/2691 max
+events, verified the memory review manifest, and found no material issue. The
+seven measured harness hashes are unchanged; actual final 60-second results and
+utilization evidence are still pending.

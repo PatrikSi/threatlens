@@ -211,6 +211,15 @@ latency argument above is a safety ceiling, not a latency objective or SLA.
 Review actual timings, failure/rejection counts, sample sufficiency and the
 shared-host conditions before drawing conclusions.
 
+Each API/worker process uses a pool of three persistent connections plus one
+overflow connection. The comparator checks the independently inspected container
+memory limits against the declared configuration. A lifetime charge peak alone
+can exceed `memory.max` temporarily under the documented
+[Linux cgroup v2 semantics](https://docs.kernel.org/6.8/admin-guide/cgroup-v2.html#memory-interface-files).
+Exact excess bytes and `memory.events.max` remain explicit resource-pressure
+warnings. OOMs, incorrect actual limits and failed health/cleanup still fail;
+compatible latency evidence does not imply zero memory pressure.
+
 Inherited test database, broker and browser-target URLs are rejected. Only
 randomly named owned local services are created; their exact cleanup outcome is
 part of the artifact. The regular topology workload and the older capacity
