@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, feed, revalidateSession } from './fixtures'
+import { test, expect, feed, revalidateSession, browserItemsPage } from './fixtures'
 import { assessmentFixture, contextFixture, extractionFixture } from '../tests/fixtures/articleIntelligence'
 
 const item = {
@@ -14,7 +14,7 @@ test('reviews evidence and hunt cards, retains drafts during outages and creates
   api.identity.features = { ...api.identity.features, ai_enabled: true, ai_configured: true }
   let data = structuredClone(assessmentFixture)
   const writes: Record<string, unknown>[] = []
-  await page.route('**/api/v1/items?*', (route) => route.fulfill({ json: { items: [item], total: 1, page: 1, page_size: 100 } }))
+  await page.route(/\/api\/v1\/items(?:\/library)?\?/, (route) => route.fulfill({ json: browserItemsPage([item], route.request().url()) }))
   await page.route('**/api/v1/items/item-1', (route) => route.fulfill({ json: {
     ...item, source_guid: null, last_error: null, state: { is_read: true, is_starred: false, note: null, updated_at: null }, article: null,
     ai_insight: { status: 'ready', summary_text: null, relevance_score: null, relevance_label: null, relevance_reasons: [], model: 'Fixture model', generated_at: null, error: null, structured_extraction: extractionFixture, structured_extraction_stale: false },

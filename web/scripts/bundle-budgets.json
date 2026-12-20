@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "baseline_revision": "7c89d076",
+  "baseline_date": "2026-12-20",
+  "gzip_level": 5,
+  "require_precompressed": true,
+  "baseline": {
+    "entry_gzip_bytes": 163739,
+    "total_js_gzip_bytes": 666420,
+    "total_css_gzip_bytes": 18744,
+    "total_font_bytes": 842752,
+    "total_font_gzip_bytes": 390213
+  },
+  "limits": {
+    "entry_gzip_bytes": 180000,
+    "total_js_gzip_bytes": 735000,
+    "total_css_gzip_bytes": 22000,
+    "total_font_bytes": 925000,
+    "total_font_gzip_bytes": 425000
+  },
+  "font_sha256": [
+    "b6f2cc8d9905e97b5cd7a294367bb529814385f299fb23057060394cbd6bbffb",
+    "26efb7fbad9540df2595fe867a37e454d22973b9e37816d263fdc5295cb084bb",
+    "e53acf3eb590b2ff183288401da9f3b829703e9716bc88e0da821e3a2ce9c175",
+    "3e699ead1876244fa392243054ddefe7cf631b488438828a8a100731a22ab995",
+    "3e756954468ff1cb302dae0414262e72f76a67d87bef3fa1f3226cd0fb9b2d85"
+  ]
+}

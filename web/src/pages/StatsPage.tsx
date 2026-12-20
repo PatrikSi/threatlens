@@ -32,6 +32,7 @@ const FEED_CHART_COLORS = [
   'var(--tl-chart-8)',
 ]
 const FEED_TABLE_PREVIEW_LIMIT = 50
+const OVERVIEW_FEED_LIMIT = 100
 
 function statisticsReadError(
   overview: { data: unknown; isError: boolean; error: unknown },
@@ -107,10 +108,11 @@ function IngestionStatistics() {
   const feedIdsParam = useMemo(() => selectedFeedIds.slice().sort().join(','), [selectedFeedIds])
 
   const statsResult = useQuery({
-    queryKey: ['stats', 'overview', days, feedIdsParam],
+    queryKey: ['stats', 'overview', days, feedIdsParam, OVERVIEW_FEED_LIMIT],
     ...access.queryOptions(({ signal }) => {
       const params = new URLSearchParams()
       params.set('days', String(days))
+      params.set('feed_limit', String(OVERVIEW_FEED_LIMIT))
       if (feedIdsParam) {
         params.set('feed_ids', feedIdsParam)
       }
@@ -318,6 +320,12 @@ function IngestionStatistics() {
 
       {statsQuery.data && (
         <>
+          {statsQuery.data.feed_breakdown_truncated && (
+            <p role="status" className="rounded border border-slate/20 p-3 text-sm text-slate-700 dark:border-white/10 dark:text-slate-300">
+              Feed breakdown shows the top {statsQuery.data.feed_breakdown.length} of {statsQuery.data.feed_breakdown_total} accessible feeds.
+              {' '}Summary totals include every selected feed. Select specific feeds to inspect their contributions.
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-2 sm:gap-4 md:grid-cols-2 xl:grid-cols-4">
             <StatCard label="Total Items" value={statsQuery.data.totals.items_total} />
             <StatCard label="Articles Extracted" value={statsQuery.data.totals.articles_total} />
@@ -516,7 +524,7 @@ function IngestionStatistics() {
                   className="w-full rounded border border-slate/30 px-3 py-2 font-semibold text-slate-700 sm:w-auto sm:py-1.5 dark:border-cyan-900/40 dark:text-slate-100"
                   onClick={() => setShowAllFeedRows((current) => !current)}
                 >
-                  {showAllFeedRows ? 'Show top feeds' : 'Show all feeds'}
+                  {showAllFeedRows ? 'Show top feeds' : statsQuery.data.feed_breakdown_truncated ? 'Show all returned feeds' : 'Show all feeds'}
                 </button>
               </div>
             )}

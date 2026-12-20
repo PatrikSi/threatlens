@@ -1,7 +1,7 @@
 import { useCallback, useRef, type Dispatch, type SetStateAction } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { isQueryAccessDenied, useQueryAccessScope } from '../hooks/useQueryAccessScope'
-import type { ItemDetail, ItemListResponse } from '../types/api'
+import type { ItemDetail, ItemListEntry } from '../types/api'
 import type { DashboardItemReadAdmission } from './useDashboardItemActions'
 
 export function useDashboardItemReadAccess(
@@ -19,7 +19,7 @@ export function useDashboardItemReadAccess(
   }, [])
 
   function findListItem(itemId: string) {
-    for (const [, cached] of client.getQueriesData<Awaited<ReturnType<typeof lists.read<ItemListResponse>>>>({ queryKey: ['dashboard', 'items'] })) {
+    for (const [, cached] of client.getQueriesData<Awaited<ReturnType<typeof lists.read<{ items: ItemListEntry[] }>>>>({ queryKey: ['dashboard', 'items'] })) {
       const item = lists.currentData(cached)?.items.find((candidate) => candidate.id === itemId)
       if (item) return item
     }
@@ -34,7 +34,7 @@ export function useDashboardItemReadAccess(
     // inspector cannot erase a known withdrawal for that exact article.
     return () => !isQueryAccessDenied(client, ['dashboard', 'item', itemId])
       && lists.currentData(admission) === true && client
-      .getQueriesData<Awaited<ReturnType<typeof lists.read<ItemListResponse>>>>({ queryKey: ['dashboard', 'items'] })
+      .getQueriesData<Awaited<ReturnType<typeof lists.read<{ items: ItemListEntry[] }>>>>({ queryKey: ['dashboard', 'items'] })
       .some(([key, cached]) => {
         const state = client.getQueryState(key)
         return state?.status === 'success' && state.fetchStatus === 'idle'

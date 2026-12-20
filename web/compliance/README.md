@@ -30,3 +30,18 @@ upstream runtime copyrights that a generic license text cannot replace:
 
 The release-process documentation records authoritative versions and hashes.
 Keep all three license mirrors synchronized when their source versions change.
+
+## Bundled font assets
+
+The five bundled TrueType files are unchanged font binaries. Vite emits them
+under fingerprinted `/assets/` URLs; only delivery paths and gzip representations
+change. Embedded font-family names, copyright notices and license references
+are preserved. The complete SIL Open Font License remains in `licenses/OFL-1.1.txt`.
+
+- Source Sans 3, version 3.052: © 2023 Adobe (http://www.adobe.com/),
+  with Reserved Font Name ‘Source’.
+- Space Grotesk, version 2.000: Copyright 2020 The Space Grotesk Project Authors
+  (https://github.com/floriankarsten/space-grotesk).
+
+These notices reproduce the existing fonts' embedded metadata. No font outlines,
+names, character coverage or file formats were modified.

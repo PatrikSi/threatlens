@@ -1,0 +1,619 @@
+{
+  "date": "2026-12-20",
+  "base_revision": "7c89d076",
+  "head_at_source_freeze": "fa0fc89342227082cbd5e4872f63ecdb9472960b",
+  "qualification": "Implemented and locally verified in stated scope; final independent review and rebuilt release-image qualification belong to the coordinating release gate.",
+  "web_input_count": 733,
+  "web_input_aggregate_sha256": "c1ec7fe5452cb067d264ed7792f8f3ef312464047936a966588f53abfe33d863",
+  "changed_and_new_files": [
+    "docs/pages/dashboard.md",
+    "docs/pages/reporting.md",
+    "docs/pages/stats.md",
+    "docs/reference/frontend-performance.md",
+    "web/browser/article-intelligence.browser.ts",
+    "web/browser/dashboard.browser.ts",
+    "web/browser/fixtures.ts",
+    "web/browser/intelligence-automation.browser.ts",
+    "web/browser/loading.performance.ts",
+    "web/browser/ui-lifecycles.browser.ts",
+    "web/compliance/README.md",
+    "web/nginx/default.conf.template",
+    "web/nginx/nginx.conf",
+    "web/package.json",
+    "web/playwright.performance.config.ts",
+    "web/public/fonts/source-sans-3-400.ttf",
+    "web/public/fonts/source-sans-3-600.ttf",
+    "web/public/fonts/source-sans-3-700.ttf",
+    "web/public/fonts/space-grotesk-500.ttf",
+    "web/public/fonts/space-grotesk-700.ttf",
+    "web/scripts/bundle-budgets.json",
+    "web/scripts/bundle_budgets.mjs",
+    "web/scripts/bundle_budgets.node-tests.mjs",
+    "web/scripts/compare_loading_measurements.mjs",
+    "web/scripts/performance-fixtures.mjs",
+    "web/scripts/serve_performance_bundle.mjs",
+    "web/scripts/smoke_production_bundle.mjs",
+    "web/scripts/verify_asset_transport.mjs",
+    "web/src/assets/fonts/source-sans-3-400.ttf",
+    "web/src/assets/fonts/source-sans-3-600.ttf",
+    "web/src/assets/fonts/source-sans-3-700.ttf",
+    "web/src/assets/fonts/space-grotesk-500.ttf",
+    "web/src/assets/fonts/space-grotesk-700.ttf",
+    "web/src/hooks/useQueryAccessScope.ts",
+    "web/src/index.css",
+    "web/src/pages/DashboardEnrichmentAccess.dom.test.tsx",
+    "web/src/pages/DashboardItemWithdrawal.dom.test.tsx",
+    "web/src/pages/DashboardReadAccess.dom.test.tsx",
+    "web/src/pages/DashboardRssPagination.tsx",
+    "web/src/pages/DashboardRssPanel.tsx",
+    "web/src/pages/DashboardSavedViewAccess.dom.test.tsx",
+    "web/src/pages/DashboardScopeRetentionRecovery.dom.test.tsx",
+    "web/src/pages/DashboardViewIntentRace.dom.test.tsx",
+    "web/src/pages/StatsPage.dom.test.tsx",
+    "web/src/pages/StatsPage.tsx",
+    "web/src/pages/useDashboardItemReadAccess.ts",
+    "web/src/pages/useDashboardItemsQueries.dom.test.tsx",
+    "web/src/pages/useDashboardItemsQueries.ts",
+    "web/src/pages/useDashboardPageController.tsx",
+    "web/src/pages/useReportLibrary.dom.test.tsx",
+    "web/src/pages/useReportLibrary.ts",
+    "web/src/types/statistics.ts",
+    "web/vite.config.ts"
+  ],
+  "implemented": [
+    "First-party JS/CSS/fonts use public fingerprinted assets, build-time gzip sidecars and immutable successful/206/304 caching; errors use no-store.",
+    "Private/API/proxy errors inherit one authoritative no-store policy; API compression stays disabled.",
+    "Five original font binaries moved without modifying bytes, names or notices; source and built SHA256 values match.",
+    "Production smoke enforces compressed aggregate/entry/font budgets, font identities and gzip decoded-content integrity.",
+    "Eight cold/warm production-browser scenarios including12paneldashboard have repeatable read-only HTTP fixtures and actual browser HTTP cache.",
+    "Report polling slows only empty successful pages; retained rows/errors keep10secondchecks, with immediate focus/reconnect reads.",
+    "Statistics UI bounds feed breakdown100rows with honest omission disclosure while preserving whole-scope totals.",
+    "Dashboard uses current-authority count-free cursor browsing with bounded per-window history and preserves legacy restored numbered pages.",
+    "Invalid cursor422 retires prior list read authority without relabeling HTTP status; stale responses cannot change newer authorized generations.",
+    "Accepted saved-view state application clears cursor history after its layout guard; positions remain outside persisted views."
+  ],
+  "tests": [
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "passed": 1820,
+      "files": 217,
+      "skipped": 0
+    },
+    {
+      "command": "npm run lint",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "exit_code": 0
+    },
+    {
+      "command": "node node_modules/typescript/bin/tsc -p tsconfig.browser.json",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run test:dist",
+      "exit_code": 0,
+      "qualification": "Actual native production bundle imported and login rendered; all byte/integrity gates passed."
+    },
+    {
+      "command": "npm run test:bundle-budgets",
+      "exit_code": 0,
+      "passed": 4,
+      "qualification": "Separate Node tests; not counted in the1820Vitest cases."
+    },
+    {
+      "command": "python3 scripts/check-source-size.py",
+      "exit_code": 0,
+      "production_files": 1065
+    },
+    {
+      "command": "git diff --check -- web docs/pages/dashboard.md docs/pages/stats.md docs/pages/reporting.md docs/reference/frontend-performance.md",
+      "exit_code": 0
+    }
+  ],
+  "bundle_bytes": {
+    "entry_gzip_bytes": 164091,
+    "total_js_gzip_bytes": 668761,
+    "total_css_gzip_bytes": 18797,
+    "total_font_bytes": 842752,
+    "total_font_gzip_bytes": 390213
+  },
+  "font_move": {
+    "font_binaries_unchanged": true,
+    "fonts": [
+      {
+        "previous_path": "web/public/fonts/source-sans-3-400.ttf",
+        "source_path": "web/src/assets/fonts/source-sans-3-400.ttf",
+        "bytes": 234708,
+        "before_sha256": "b6f2cc8d9905e97b5cd7a294367bb529814385f299fb23057060394cbd6bbffb",
+        "after_sha256": "b6f2cc8d9905e97b5cd7a294367bb529814385f299fb23057060394cbd6bbffb",
+        "built_path": "assets/source-sans-3-400-C-sLfUTp.ttf",
+        "built_sha256": "b6f2cc8d9905e97b5cd7a294367bb529814385f299fb23057060394cbd6bbffb"
+      },
+      {
+        "previous_path": "web/public/fonts/source-sans-3-600.ttf",
+        "source_path": "web/src/assets/fonts/source-sans-3-600.ttf",
+        "bytes": 234680,
+        "before_sha256": "26efb7fbad9540df2595fe867a37e454d22973b9e37816d263fdc5295cb084bb",
+        "after_sha256": "26efb7fbad9540df2595fe867a37e454d22973b9e37816d263fdc5295cb084bb",
+        "built_path": "assets/source-sans-3-600-d14iYoTw.ttf",
+        "built_sha256": "26efb7fbad9540df2595fe867a37e454d22973b9e37816d263fdc5295cb084bb"
+      },
+      {
+        "previous_path": "web/public/fonts/source-sans-3-700.ttf",
+        "source_path": "web/src/assets/fonts/source-sans-3-700.ttf",
+        "bytes": 234640,
+        "before_sha256": "e53acf3eb590b2ff183288401da9f3b829703e9716bc88e0da821e3a2ce9c175",
+        "after_sha256": "e53acf3eb590b2ff183288401da9f3b829703e9716bc88e0da821e3a2ce9c175",
+        "built_path": "assets/source-sans-3-700-Dy69hp6a.ttf",
+        "built_sha256": "e53acf3eb590b2ff183288401da9f3b829703e9716bc88e0da821e3a2ce9c175"
+      },
+      {
+        "previous_path": "web/public/fonts/space-grotesk-500.ttf",
+        "source_path": "web/src/assets/fonts/space-grotesk-500.ttf",
+        "bytes": 69416,
+        "before_sha256": "3e699ead1876244fa392243054ddefe7cf631b488438828a8a100731a22ab995",
+        "after_sha256": "3e699ead1876244fa392243054ddefe7cf631b488438828a8a100731a22ab995",
+        "built_path": "assets/space-grotesk-500-DnsmCY5X.ttf",
+        "built_sha256": "3e699ead1876244fa392243054ddefe7cf631b488438828a8a100731a22ab995"
+      },
+      {
+        "previous_path": "web/public/fonts/space-grotesk-700.ttf",
+        "source_path": "web/src/assets/fonts/space-grotesk-700.ttf",
+        "bytes": 69308,
+        "before_sha256": "3e756954468ff1cb302dae0414262e72f76a67d87bef3fa1f3226cd0fb9b2d85",
+        "after_sha256": "3e756954468ff1cb302dae0414262e72f76a67d87bef3fa1f3226cd0fb9b2d85",
+        "built_path": "assets/space-grotesk-700-Bx5ssXV-.ttf",
+        "built_sha256": "3e756954468ff1cb302dae0414262e72f76a67d87bef3fa1f3226cd0fb9b2d85"
+      }
+    ]
+  },
+  "native_transport": {
+    "scope": "Existing native nginx image with exact candidate configuration/assets mounted read-only and an owned synthetic upstream. Not a rebuilt final release image.",
+    "image_id": "sha256:13ec39c29ba769d021f60db5245a41f3a527439282b7e720e7bf47d9bbcfa6dd",
+    "pre_fix_missing_asset": {
+      "status": 404,
+      "cache_control": [
+        "public, max-age=31536000, immutable"
+      ],
+      "request_id_count": 1,
+      "qualification": "Actual native nginx image with pre-fix owned candidate config; missing synthetic asset."
+    },
+    "positive": {
+      "schema_version": 1,
+      "asset": "/assets/index-DGXhQRsq.js",
+      "raw_bytes": 526891,
+      "gzip_bytes": 164091,
+      "reduction_pct": 68.8567464617919,
+      "decoded_sha256": "8329bfc1c349287a29c250b1ef5aa42ca275f9562dbf61ff201a573914a163e8",
+      "html_compressed": false,
+      "api_compressed": false,
+      "api_control_bytes": 5049,
+      "private_statuses": [
+        200,
+        308,
+        404,
+        413,
+        404
+      ],
+      "theme_revalidation": true,
+      "immutable_statuses": [
+        200,
+        206,
+        304
+      ],
+      "missing_asset_no_store": true,
+      "fingerprinted_font_count": 5,
+      "font_control": {
+        "path": "/assets/source-sans-3-400-C-sLfUTp.ttf",
+        "raw_bytes": 234708,
+        "gzip_bytes": 105967,
+        "decoded_sha256": "b6f2cc8d9905e97b5cd7a294367bb529814385f299fb23057060394cbd6bbffb"
+      },
+      "qualification": "Actual HTTP transport probe; caller must identify the isolated image/configuration under test."
+    },
+    "premature_close": {
+      "schema_version": 1,
+      "asset": "/assets/index-DGXhQRsq.js",
+      "raw_bytes": 526891,
+      "gzip_bytes": 164091,
+      "reduction_pct": 68.8567464617919,
+      "decoded_sha256": "8329bfc1c349287a29c250b1ef5aa42ca275f9562dbf61ff201a573914a163e8",
+      "html_compressed": false,
+      "api_compressed": false,
+      "api_control_bytes": 157,
+      "private_statuses": [
+        502,
+        308,
+        404,
+        413,
+        404
+      ],
+      "theme_revalidation": true,
+      "immutable_statuses": [
+        200,
+        206,
+        304
+      ],
+      "missing_asset_no_store": true,
+      "fingerprinted_font_count": 5,
+      "font_control": {
+        "path": "/assets/source-sans-3-400-C-sLfUTp.ttf",
+        "raw_bytes": 234708,
+        "gzip_bytes": 105967,
+        "decoded_sha256": "b6f2cc8d9905e97b5cd7a294367bb529814385f299fb23057060394cbd6bbffb"
+      },
+      "qualification": "Actual HTTP transport probe; caller must identify the isolated image/configuration under test."
+    },
+    "stopped_upstream": {
+      "schema_version": 1,
+      "asset": "/assets/index-DGXhQRsq.js",
+      "raw_bytes": 526891,
+      "gzip_bytes": 164091,
+      "reduction_pct": 68.8567464617919,
+      "decoded_sha256": "8329bfc1c349287a29c250b1ef5aa42ca275f9562dbf61ff201a573914a163e8",
+      "html_compressed": false,
+      "api_compressed": false,
+      "api_control_bytes": 167,
+      "private_statuses": [
+        504,
+        308,
+        404,
+        413,
+        404
+      ],
+      "theme_revalidation": true,
+      "immutable_statuses": [
+        200,
+        206,
+        304
+      ],
+      "missing_asset_no_store": true,
+      "fingerprinted_font_count": 5,
+      "font_control": {
+        "path": "/assets/source-sans-3-400-C-sLfUTp.ttf",
+        "raw_bytes": 234708,
+        "gzip_bytes": 105967,
+        "decoded_sha256": "b6f2cc8d9905e97b5cd7a294367bb529814385f299fb23057060394cbd6bbffb"
+      },
+      "qualification": "Actual HTTP transport probe; caller must identify the isolated image/configuration under test."
+    },
+    "outcome": "All positive, partial, conditional, missing-asset, redirect, size-limit and upstream-failure header/encoding checks pass."
+  },
+  "browser_comparison": {
+    "schema_version": 1,
+    "production_qualified": false,
+    "qualification": "Controlled synthetic navigation comparison. Small-sample tail latency requires review; no SLA or field Web Vitals claim.",
+    "baseline_asset_index_sha256": "765123d441ca9990933673d3d786b317f37b4cc568273f8a41cce6e50be586c5",
+    "candidate_asset_index_sha256": "948ed4630839b0b0ca5e1e1a10afbf32cff3f338d7a32345b2a67b3d539f1581",
+    "browser": "156.0.8078.80",
+    "node": "v22.24.0",
+    "scenarios": [
+      {
+        "scenario": "login:cold",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 122.51848100000007,
+          "app_ready_p95_ms": 172.78266099999996,
+          "transfer_p50_bytes": 1106464
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 127.02496600000006,
+          "app_ready_p95_ms": 158.93892200000005,
+          "transfer_p50_bytes": 397428
+        },
+        "transfer_reduction_pct": 64.08125343436389,
+        "app_ready_p50_change_ms": 4.506484999999998,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "login:warm_reload",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 63.900321000000076,
+          "app_ready_p95_ms": 80.35838200000012,
+          "transfer_p50_bytes": 471625
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 62.96852500000011,
+          "app_ready_p95_ms": 64.447678,
+          "transfer_p50_bytes": 1637
+        },
+        "transfer_reduction_pct": 99.65290219984098,
+        "app_ready_p50_change_ms": -0.931795999999963,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "dashboard:cold",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 921.3996539999998,
+          "app_ready_p95_ms": 934.8152510000009,
+          "transfer_p50_bytes": 1528916
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 909.5737309999995,
+          "app_ready_p95_ms": 939.1980780000001,
+          "transfer_p50_bytes": 590271
+        },
+        "transfer_reduction_pct": 61.392843033888056,
+        "app_ready_p50_change_ms": -11.82592300000033,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "dashboard:warm_reload",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 859.5232419999993,
+          "app_ready_p95_ms": 876.0388820000007,
+          "transfer_p50_bytes": 750509
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 860.1307589999997,
+          "app_ready_p95_ms": 877.8873320000002,
+          "transfer_p50_bytes": 45713
+        },
+        "transfer_reduction_pct": 93.90906704649777,
+        "app_ready_p50_change_ms": 0.6075170000003709,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "dashboard_12_panels:cold",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 928.2741289999976,
+          "app_ready_p95_ms": 979.7901060000022,
+          "transfer_p50_bytes": 1529936
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 912.620385000002,
+          "app_ready_p95_ms": 962.910488999998,
+          "transfer_p50_bytes": 591291
+        },
+        "transfer_reduction_pct": 61.351912759749425,
+        "app_ready_p50_change_ms": -15.65374399999564,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "dashboard_12_panels:warm_reload",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 980.7137629999997,
+          "app_ready_p95_ms": 1004.5775200000007,
+          "transfer_p50_bytes": 751529
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 1002.3191080000033,
+          "app_ready_p95_ms": 1015.8486480000029,
+          "transfer_p50_bytes": 46733
+        },
+        "transfer_reduction_pct": 93.78161055661192,
+        "app_ready_p50_change_ms": 21.60534500000358,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "report_library:cold",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 467.8070999999982,
+          "app_ready_p95_ms": 916.1003980000023,
+          "transfer_p50_bytes": 1648588
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 453.4605640000009,
+          "app_ready_p95_ms": 457.08482300000105,
+          "transfer_p50_bytes": 600638
+        },
+        "transfer_reduction_pct": 63.5665187420993,
+        "app_ready_p50_change_ms": -14.346535999997286,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "report_library:warm_reload",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 861.5930939999962,
+          "app_ready_p95_ms": 862.3581539999977,
+          "transfer_p50_bytes": 713169
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 862.8557260000016,
+          "app_ready_p95_ms": 879.4345840000024,
+          "transfer_p50_bytes": 8241
+        },
+        "transfer_reduction_pct": 98.84445341847444,
+        "app_ready_p50_change_ms": 1.2626320000053965,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "report_detail:cold",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 467.11052899999777,
+          "app_ready_p95_ms": 965.3672010000009,
+          "transfer_p50_bytes": 1651828
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 918.4800900000046,
+          "app_ready_p95_ms": 952.6846259999948,
+          "transfer_p50_bytes": 603878
+        },
+        "transfer_reduction_pct": 63.44183534847454,
+        "app_ready_p50_change_ms": 451.3695610000068,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "report_detail:warm_reload",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 379.8808069999941,
+          "app_ready_p95_ms": 862.3161350000009,
+          "transfer_p50_bytes": 716409
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 862.8877659999998,
+          "app_ready_p95_ms": 878.7688600000038,
+          "transfer_p50_bytes": 11481
+        },
+        "transfer_reduction_pct": 98.39742381795874,
+        "app_ready_p50_change_ms": 483.00695900000574,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "research_library:cold",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 484.84272699999565,
+          "app_ready_p95_ms": 920.4128920000003,
+          "transfer_p50_bytes": 1590588
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 469.23708199999965,
+          "app_ready_p95_ms": 919.9885869999998,
+          "transfer_p50_bytes": 583602
+        },
+        "transfer_reduction_pct": 63.30904043033143,
+        "app_ready_p50_change_ms": -15.605644999996002,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "research_library:warm_reload",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 379.17390599999635,
+          "app_ready_p95_ms": 861.8815350000004,
+          "transfer_p50_bytes": 711212
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 862.7815150000024,
+          "app_ready_p95_ms": 863.2996209999983,
+          "transfer_p50_bytes": 6284
+        },
+        "transfer_reduction_pct": 99.11643785537927,
+        "app_ready_p50_change_ms": 483.60760900000605,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "research_detail:cold",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 930.6296569999977,
+          "app_ready_p95_ms": 950.4545850000068,
+          "transfer_p50_bytes": 1591698
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 903.7819079999972,
+          "app_ready_p95_ms": 934.6728100000037,
+          "transfer_p50_bytes": 584712
+        },
+        "transfer_reduction_pct": 63.264890701628076,
+        "app_ready_p50_change_ms": -26.847749000000476,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "research_detail:warm_reload",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 861.9402050000062,
+          "app_ready_p95_ms": 878.4333320000005,
+          "transfer_p50_bytes": 712322
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 862.8209989999959,
+          "app_ready_p95_ms": 863.485861000001,
+          "transfer_p50_bytes": 7394
+        },
+        "transfer_reduction_pct": 98.96198629271593,
+        "app_ready_p50_change_ms": 0.8807939999896917,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "statistics:cold",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 919.7766329999868,
+          "app_ready_p95_ms": 936.7481699999917,
+          "transfer_p50_bytes": 1427874
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 912.9554020000069,
+          "app_ready_p95_ms": 932.4603570000036,
+          "transfer_p50_bytes": 531875
+        },
+        "transfer_reduction_pct": 62.75056482574792,
+        "app_ready_p50_change_ms": -6.821230999979889,
+        "latency_review_required": false
+      },
+      {
+        "scenario": "statistics:warm_reload",
+        "baseline": {
+          "samples": 5,
+          "app_ready_p50_ms": 427.1219960000017,
+          "app_ready_p95_ms": 861.6854949999979,
+          "transfer_p50_bytes": 712704
+        },
+        "candidate": {
+          "samples": 5,
+          "app_ready_p50_ms": 845.497279999996,
+          "app_ready_p95_ms": 861.5713589999941,
+          "transfer_p50_bytes": 7776
+        },
+        "transfer_reduction_pct": 98.90894396551724,
+        "app_ready_p50_change_ms": 418.3752839999943,
+        "latency_review_required": false
+      }
+    ]
+  },
+  "browser_comparison_summary": {
+    "scenarios": 8,
+    "samples_per_cache_scenario": 5,
+    "navigations_per_revision": 80,
+    "cold_transfer_reduction_pct_range": [
+      61.35,
+      64.08
+    ],
+    "warm_transfer_reduction_pct_range": [
+      93.78,
+      99.65
+    ],
+    "latency_review_flags": 0,
+    "qualification": "Actual Chromium production-asset navigation with synthetic APIs in same2CPU/2GiB container; small-sample tail timings include automation overhead and do not establish an SLA."
+  },
+  "raw_evidence_root": "/home/patrik/.local/state/threatlens/maintenance-20261220",
+  "supporting_artifact_sha256": {
+    "frontend-full-tests-final.log": "fa8b296e49842cf417bdc9e1da3b072f0cfc4b929ae74a14a9ff72d7c335a9dc",
+    "frontend-lint.log": "b662ad3847b378c2945a6cf18907ad340931ac65b387a261c432de921ad5d95c",
+    "frontend-frozen-build.log": "951e47bd5314c5acf76d7d29aeaa06d6e8e2cfc17b59da06e577f7b1de19642a",
+    "frontend-frozen-dist.log": "89967ded28e077d9167f5712a068e19867ee4eaaedc88d72d60c5b0560f690d0",
+    "frontend-budget-tests.log": "05150726e974e8a0dfb45fc7fa4fd8349600930de9dea219b115e271d8120bc6",
+    "frontend-loading-frozen-manifest.json": "cb240fccc9892662d2d2b68d09be14c6890e3fe2e2df38c649c68f92ab307b3a",
+    "frontend-loading-frozen-comparison.json": "bbc352792038cabd6bde7d92c8d2479b171afb028e8c6bd4e48dac7e3f4b2263",
+    "frontend-frozen-inputs.json": "3d192908b546892d43c7c026064cd3105e6789e2fb9a730fa704860df437ce26",
+    "nginx-compression-probe/manifest-frozen.json": "ad38144a207d8cc18c7c0e415ec1ecc9939cc09100f374b205bda07ce86f1603"
+  },
+  "limits": [
+    "No production traffic, real-provider performance or real analyst browser field metrics qualified.",
+    "Browser performance used the pinned comparison image/Chromium build; current1.66.1functional three-engine workflows remain a distinct gate.",
+    "Native transport used a previous nginx runtime with current exact configuration/assets; final newly built exact image-pair validation remains required.",
+    "Legacy exact-count/offset API remains for compatibility and restored numbered positions.",
+    "Independent source review is coordinated separately; no root release/push approval is asserted by this artifact."
+  ],
+  "next_step": "Complete independent final source review and run final rebuilt image-pair/browser gates; coordinator serializes commits."
+}

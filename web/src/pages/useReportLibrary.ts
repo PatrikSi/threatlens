@@ -6,6 +6,8 @@ import { useQueryAccessScope } from '../hooks/useQueryAccessScope'
 import type { ReportLibraryPage, ReportListItem } from '../types/api'
 
 export const REPORT_LIBRARY_PAGE_SIZE = 25
+export const REPORT_LIBRARY_ACTIVE_POLL_MS = 10_000
+export const REPORT_LIBRARY_EMPTY_POLL_MS = 60_000
 export type ReportLibraryFilters = {
   publicationStatus?: '' | ReportListItem['publication_status'];
   status: '' | ReportListItem['status']; createdFrom: string; createdThrough: string
@@ -45,7 +47,13 @@ export function useReportLibrary() {
     queryKey: ['reports', 'library', path],
     ...access.queryOptions(({ signal }) => apiFetch<ReportLibraryPage>(path, { signal })),
     enabled: !filterError,
-    refetchInterval: 10_000,
+    // Keep the existing withdrawal/status check bound while any protected rows
+    // are retained, or a read is failing. Empty settled pages can poll less often.
+    refetchInterval: (current) => current.state.status === 'success'
+      && !access.denied && current.state.data?.value.items.length === 0
+      ? REPORT_LIBRARY_EMPTY_POLL_MS : REPORT_LIBRARY_ACTIVE_POLL_MS,
+    refetchOnWindowFocus: 'always',
+    refetchOnReconnect: 'always',
   })
   useEffect(() => {
     if (query.isSuccess && !query.isFetching && query.data?.items.length === 0 && page > 1) {

@@ -354,6 +354,10 @@ jobs:
         working-directory: web
         run: timeout 1m npm run test:dist
 
+      - name: Verify compressed bundle budget enforcement
+        working-directory: web
+        run: timeout 1m npm run test:bundle-budgets
+
       - name: Audit frontend dependencies
         working-directory: web
         run: timeout 5m npm run audit
@@ -818,6 +822,20 @@ jobs:
         with:
           name: authenticated-proxy-${{ matrix.arch }}
           path: security-results/authenticated-proxy.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Verify public asset transport and private cache boundaries
+        run: >-
+          timeout 2m node web/scripts/verify_asset_transport.mjs
+          http://127.0.0.1:3000 security-results/asset-transport.json
+
+      - name: Retain asset transport evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: asset-transport-${{ matrix.arch }}
+          path: security-results/asset-transport.json
           if-no-files-found: warn
           retention-days: 14
 

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { assessmentFixture } from '../tests/fixtures/articleIntelligence'
 import { operationsHistoryFixture, operationsSampleFixture } from '../src/testing/operationsHistoryFixtures'
 import type { OperationsWorkerTopology, SystemOperationRunListResponse } from '../src/types/operations'
-import { test, expect } from './fixtures'
+import { test, expect, browserItemsPage } from './fixtures'
 
 const team = { id: 'team-1', key: 'soc', name: 'SOC', description: 'Security operations team', membership_group_id: 'group-1', manager_group_id: 'group-2', active: true, revision: 1, can_manage: true, created_at: '2026-09-27T00:00:00Z', updated_at: '2026-09-27T00:00:00Z' }
 const entry = { assessment_id: 'assessment-1', assessment_version: 1, item_id: 'item-1', item_title: 'Endpoint service persistence', team_id: 'team-1', status: 'pending', generated_at: null, evidence_age_seconds: 100, hunt: assessmentFixture.assessment!.result!.hunts[0], claim: { version: 0, owner_user_id: null }, owner_name: null, reviewer_name: null, reviewed_at: null, can_claim: true, can_release: false, can_schedule: true, review_schedule: { version: 1, priority: 'normal', due_at: null, overdue: false, reminded_at: null, reminder_acknowledged_at: null }, investigation: null }
@@ -180,7 +180,7 @@ for (const theme of ['light', 'dark']) {
 
 test('opens badge-free compact article details as a named mobile dialog and restores focus', async ({ page }) => {
   const item = { id: 'item-1', feed_id: 'browser-feed', feed_name: 'Browser fixture feed', title: 'Service behavior article', url: 'https://publisher.example.test/article', summary: 'A new service was observed.', published_at: '2026-09-16T10:00:00Z', first_seen_at: '2026-09-16T10:00:00Z', status: 'content_fetched', classification: null, is_read: true, is_starred: false, tags: [], ai_status: null }
-  await page.route('**/api/v1/items?*', (route) => route.fulfill({ json: { items: [item], total: 1, page: 1, page_size: 100 } }))
+  await page.route(/\/api\/v1\/items(?:\/library)?\?/, (route) => route.fulfill({ json: browserItemsPage([item], route.request().url()) }))
   await page.route('**/api/v1/items/item-1', (route) => route.fulfill({ json: { ...item, source_guid: null, last_error: null, state: { is_read: true, is_starred: false, note: null, updated_at: null }, article: null, ai_insight: null } }))
   await page.route('**/api/v1/teams?*', (route) => route.fulfill({ json: { items: [team], total: 1, page: 1, page_size: 50 } }))
   await page.route('**/api/v1/items/item-1/team-assessment**', (route) => route.fulfill({ json: assessmentFixture }))

@@ -86,8 +86,8 @@ it('recovers original preview and automatic mark-read from a conservative histor
       return (detailRequests.length === 1 ? firstDetail.promise
         : Promise.resolve({ ...detail, state: { ...detail.state, is_read: read } })) as never
     }
-    return Promise.resolve(path.startsWith('/items?')
-      ? { items: [{ ...item, is_read: read }], total: 1, page: 1, page_size: 25 } : []) as never
+    return Promise.resolve(path.startsWith('/items/library?')
+      ? { items: [{ ...item, is_read: read }], current_cursor: 'first', next_cursor: null, as_of: '2026-12-20T00:00:00Z', page_size: Number(new URLSearchParams(path.split('?')[1]).get('page_size') ?? 25) } : []) as never
   })
   view = await mountIntel(<DashboardPage />, '/')
   await settle()

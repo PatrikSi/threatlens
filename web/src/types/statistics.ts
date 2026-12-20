@@ -58,6 +58,9 @@ export interface StatsOverviewResponse {
   status_breakdown: StatsStatusPoint[]
   daily_volume: StatsDailyPoint[]
   feed_breakdown: StatsFeedPoint[]
+  feed_breakdown_total?: number
+  feed_breakdown_limit?: number | null
+  feed_breakdown_truncated?: boolean
   top_domains: StatsDomainPoint[]
 }
 

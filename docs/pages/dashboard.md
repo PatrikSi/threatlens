@@ -108,6 +108,22 @@ workspace defaults finish loading, so initialization cannot overwrite a first ed
   - relevance label / score
   - relevance reasons or AI error when enrichment failed
 
+### Article browsing
+
+Fresh RSS browsing uses count-free cursor pages. **Next** and **Prev** retain
+the browsing position; the footer shows the current page without inventing a
+global result count. **First** or **Refresh dashboard** starts from current
+matches. New arrivals after the accepted cutoff appear after that refresh;
+existing articles, filters and access can still change, so this is not a frozen
+database snapshot. Visible first pages keep their existing refresh cadence.
+
+Expired positions or changed access require **Restart article browsing** and a
+fresh authorized read. Very long sessions can release older positions; First
+remains available to restart. Cursors stay in session memory and do not enter
+saved views or shared URLs. Restored older numbered pages retain the legacy
+numbered-page API until browsing is explicitly restarted. Saved filters and
+page-size preferences keep their existing contracts.
+
 Original previews block external resources in the browser by default. Select
 **Load external resources for this preview** to allow publisher images, styles,
 and other permitted resources. To remember this choice for your account, enable
@@ -188,7 +204,8 @@ consent control governs subsequent requests from the analyst's browser.
 - `GET /ai/daily-briefs`
 - `POST /views`
 - `DELETE /views/{id}`
-- `GET /items?...`
+- `GET /items/library?...` (fresh cursor browsing)
+- `GET /items?...` (restored legacy numbered pages)
 - `GET /items/{id}`
 - `POST /items/{id}/read`
 - `POST /items/{id}/star`

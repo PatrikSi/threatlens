@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiFetch } from '../api/client'
 import { reportLibraryPath, useReportLibrary } from './useReportLibrary'
@@ -13,7 +13,10 @@ let client: QueryClient
 let library: ReturnType<typeof useReportLibrary>
 function Harness() { library = useReportLibrary(); return null }
 async function settle() { await act(async () => { await new Promise((resolve) => setTimeout(resolve, 15)) }) }
-afterEach(() => { act(() => root?.unmount()); client?.clear(); vi.clearAllMocks(); vi.restoreAllMocks() })
+afterEach(() => {
+  act(() => root?.unmount()); client?.clear(); vi.clearAllMocks(); vi.restoreAllMocks()
+  focusManager.setFocused(undefined); onlineManager.setOnline(true); vi.useRealTimers()
+})
 function libraryPage(id: string, cursor = 'anchored-first'): ReportLibraryPage {
   return { items: [{ id, title: id, status: 'ready' } as ReportListItem], current_cursor: cursor,
     next_cursor: cursor === 'second' ? null : 'second', as_of: '2026-09-08T00:00:00Z' }
@@ -36,6 +39,46 @@ async function primeLibraryPages() {
   act(() => library.setPage(2)); await settle()
 }
 describe('report library scope and paging', () => {
+  it('slows only empty settled pages and retains ten-second checks for protected rows and failed reads', async () => {
+    vi.useFakeTimers()
+    focusManager.setFocused(true)
+    let response: ReportLibraryPage = { items: [], current_cursor: 'first', next_cursor: null, as_of: '2026-12-20T00:00:00Z' }
+    vi.mocked(apiFetch).mockImplementation(() => Promise.resolve(response) as never)
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    root = createRoot(document.createElement('div'))
+    await act(async () => { root.render(<QueryClientProvider client={client}><Harness /></QueryClientProvider>) })
+    await act(async () => { await vi.advanceTimersByTimeAsync(1) })
+    expect(apiFetch).toHaveBeenCalledTimes(1)
+    await act(async () => { await vi.advanceTimersByTimeAsync(59_000) })
+    expect(apiFetch).toHaveBeenCalledTimes(1)
+    response = libraryPage('protected-report')
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_100) })
+    expect(apiFetch).toHaveBeenCalledTimes(2)
+    expect(library.reports[0]?.id).toBe('protected-report')
+    vi.mocked(apiFetch).mockRejectedValue(new ApiError('Access removed', 403, '/reports/library'))
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_100) })
+    expect(apiFetch).toHaveBeenCalledTimes(3)
+    expect(library.reports).toEqual([])
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_100) })
+    expect(apiFetch).toHaveBeenCalledTimes(4)
+    expect(library.reports).toEqual([])
+  })
+
+  it('revalidates even a fresh empty page on focus and reconnect', async () => {
+    vi.useFakeTimers()
+    focusManager.setFocused(true)
+    vi.mocked(apiFetch).mockResolvedValue({ items: [], current_cursor: 'first', next_cursor: null, as_of: '2026-12-20T00:00:00Z' })
+    client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    root = createRoot(document.createElement('div'))
+    await act(async () => { root.render(<QueryClientProvider client={client}><Harness /></QueryClientProvider>) })
+    await act(async () => { await vi.advanceTimersByTimeAsync(1) })
+    expect(apiFetch).toHaveBeenCalledTimes(1)
+    await act(async () => { focusManager.setFocused(false); focusManager.setFocused(true); await vi.advanceTimersByTimeAsync(1) })
+    expect(apiFetch).toHaveBeenCalledTimes(2)
+    await act(async () => { onlineManager.setOnline(false); onlineManager.setOnline(true); await vi.advanceTimersByTimeAsync(1) })
+    expect(apiFetch).toHaveBeenCalledTimes(3)
+  })
+
   it.each(['previous', 'refresh', 'filters', 'remount'])('keeps a denied library fenced through cached %s re-entry', async (entry) => {
     vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-15T12:00:00Z'))
     const held = heldLibraryPage()

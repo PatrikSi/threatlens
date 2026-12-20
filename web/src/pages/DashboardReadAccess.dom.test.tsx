@@ -24,8 +24,10 @@ const detail: ItemDetail = { ...item, source_guid: null, classification: null, l
 
 function list(path: string) {
   const params = new URL(path, 'https://fixture.invalid').searchParams
-  const page = Number(params.get('page') ?? 1)
-  return { items: [{ ...item, ...(page === 2 ? { id: 'second-item', title: 'Private second page row' } : {}) }], total: 100, page, page_size: Number(params.get('page_size') ?? 20) }
+  const page = params.get('cursor') === 'private-second' ? 2 : 1
+  return { items: [{ ...item, ...(page === 2 ? { id: 'second-item', title: 'Private second page row' } : {}) }],
+    current_cursor: page === 2 ? 'private-second' : 'private-first', next_cursor: page === 2 ? null : 'private-second',
+    as_of: '2026-12-20T00:00:00Z', page_size: Number(params.get('page_size') ?? 25) }
 }
 async function openDetail() {
   act(() => view!.host.querySelector<HTMLButtonElement>(`[aria-label="Open article details: ${item.title}"]`)!.click())
@@ -51,7 +53,7 @@ describe('dashboard private read authority', () => {
         rejected.push(status)
         return Promise.reject(new ApiError(`${resource} unavailable`, status, path))
       }
-      if (path.startsWith('/items?')) return Promise.resolve(list(path)) as never
+      if (path.startsWith('/items/library?')) return Promise.resolve(list(path)) as never
       if (path.startsWith('/alerts/matches?')) return Promise.resolve({ items: [], total: 0, page: 1, page_size: 25 }) as never
       return Promise.resolve([]) as never
     })
@@ -74,7 +76,7 @@ describe('dashboard private read authority', () => {
 
   it('keeps denied dashboard rows hidden through a later outage', async () => {
     let status = 200
-    vi.mocked(apiFetch).mockImplementation((path) => path.startsWith('/items?')
+    vi.mocked(apiFetch).mockImplementation((path) => path.startsWith('/items/library?')
       ? status === 200 ? Promise.resolve(list(path)) : Promise.reject(new ApiError('Dashboard item access withdrawn', status, path))
       : Promise.resolve([]) as never)
     view = await mountIntel(<DashboardPage />, '/')
@@ -92,7 +94,7 @@ describe('dashboard private read authority', () => {
   it('keeps cached sibling dashboard pages hidden after list denial while the fresh read is pending', async () => {
     let status = 200
     const pending = deferred<unknown>()
-    vi.mocked(apiFetch).mockImplementation((path) => path.startsWith('/items?')
+    vi.mocked(apiFetch).mockImplementation((path) => path.startsWith('/items/library?')
       ? status === 200 ? Promise.resolve(list(path)) : status === 403 ? Promise.reject(new ApiError('Dashboard item access withdrawn', status, path)) : pending.promise as never
       : Promise.resolve([]) as never)
     view = await mountIntel(<DashboardPage />, '/')
@@ -105,7 +107,7 @@ describe('dashboard private read authority', () => {
     await settle()
     expect(view.host.textContent).not.toContain('Private second page row')
     status = 503
-    act(() => intelButton(view!.host, 'Prev').click())
+    act(() => intelButton(view!.host, 'First').click())
     await settle()
     expect(view.host.textContent).not.toContain(item.title)
   })
@@ -114,7 +116,7 @@ describe('dashboard private read authority', () => {
     let status = 200
     vi.mocked(apiFetch).mockImplementation((path) => path === `/items/${item.id}`
       ? status === 200 ? Promise.resolve(detail) : Promise.reject(new ApiError('Article access withdrawn', status, path))
-      : Promise.resolve(path.startsWith('/items?') ? list(path) : []) as never)
+      : Promise.resolve(path.startsWith('/items/library?') ? list(path) : []) as never)
     view = await mountIntel(<DashboardPage />, '/')
     await settle()
     await openDetail()
@@ -132,7 +134,7 @@ describe('dashboard private read authority', () => {
     let unavailable = false
     vi.mocked(apiFetch).mockImplementation((path) => path === `/items/${item.id}`
       ? unavailable ? Promise.reject(new ApiError('Article temporarily unavailable', 503, path)) : Promise.resolve(detail)
-      : Promise.resolve(path.startsWith('/items?') ? list(path) : []) as never)
+      : Promise.resolve(path.startsWith('/items/library?') ? list(path) : []) as never)
     view = await mountIntel(<DashboardPage />, '/')
     await settle()
     await openDetail()
@@ -151,7 +153,7 @@ describe('dashboard private read authority', () => {
     let status = 200
     const rejected: number[] = []
     vi.mocked(apiFetch).mockImplementation((path) => {
-      if (path.startsWith('/items?')) {
+      if (path.startsWith('/items/library?')) {
         if (status === 200) return Promise.resolve(list(path)) as never
         rejected.push(status)
         return Promise.reject(new ApiError('Dashboard item access withdrawn', status, path))
@@ -191,7 +193,7 @@ describe('dashboard private read authority', () => {
       }
       reads.push(path)
       if (path === `/items/${item.id}`) return Promise.resolve(saved) as never
-      if (path.startsWith('/items?')) return Promise.resolve({ ...list(path), items: [{ ...item, is_starred: saved.state.is_starred }] }) as never
+      if (path.startsWith('/items/library?')) return Promise.resolve({ ...list(path), items: [{ ...item, is_starred: saved.state.is_starred }] }) as never
       return Promise.resolve([]) as never
     })
     view = await mountIntel(<DashboardPage />, '/')
@@ -201,7 +203,7 @@ describe('dashboard private read authority', () => {
     await settle()
     expect(intelButton(view.host, 'Unstar').disabled).toBe(false)
     expect(reads.filter((path) => path === `/items/${item.id}`).length).toBeGreaterThanOrEqual(2)
-    expect(reads.filter((path) => path.startsWith('/items?')).length).toBeGreaterThanOrEqual(2)
+    expect(reads.filter((path) => path.startsWith('/items/library?')).length).toBeGreaterThanOrEqual(2)
     const draft = view.host.querySelector<HTMLTextAreaElement>('[aria-label^="Analyst notes for"]')!
     act(() => {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(draft, 'Canonically saved note')
@@ -222,7 +224,7 @@ describe('dashboard private read authority', () => {
       if (options?.method === 'POST') return pending.promise as never
       if (path === `/items/${item.id}`) return status === 200
         ? Promise.resolve(saved) as never : Promise.reject(new ApiError('Article unavailable', status, path))
-      return Promise.resolve(path.startsWith('/items?') ? list(path) : []) as never
+      return Promise.resolve(path.startsWith('/items/library?') ? list(path) : []) as never
     })
     view = await mountIntel(<DashboardPage />, '/')
     await settle()

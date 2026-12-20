@@ -4,6 +4,7 @@ import { dirname, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { JSDOM } from 'jsdom'
+import { inspectProductionBundle } from './bundle_budgets.mjs'
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url))
 const distDirectory = process.argv[2]
@@ -24,6 +25,8 @@ class NoopBroadcastChannel {
 }
 
 try {
+  const bundle = await inspectProductionBundle(distDirectory)
+  console.log(`Compressed bundle budgets passed: ${JSON.stringify(bundle.measured)}`)
   const indexHtml = await readFile(indexPath, 'utf8')
   dom = new JSDOM(indexHtml, {
     pretendToBeVisual: true,

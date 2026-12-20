@@ -44,21 +44,22 @@ export function useQueryAccessScope(prefix: readonly (string | boolean)[]) {
     return <T,>(value: T): ScopedRead<T> => ({ generation, value })
   }
 
-  async function read<T>(request: () => Promise<T>): Promise<ScopedRead<T>> {
+  async function read<T>(request: () => Promise<T>, retireOnError?: (error: unknown) => boolean): Promise<ScopedRead<T>> {
     const generation = scope.snapshot().generation
     try {
       const value = await request()
       scope.authorize(generation)
       return { generation, value }
     } catch (error) {
-      if (error instanceof ApiError && [401, 403, 404].includes(error.status)) scope.deny(generation)
+      if (error instanceof ApiError && [401, 403, 404].includes(error.status) || retireOnError?.(error)) scope.deny(generation)
       throw error
     }
   }
 
-  function queryOptions<T>(request: (context: QueryFunctionContext) => Promise<T>, freshStaleTime?: number) {
+  function queryOptions<T>(request: (context: QueryFunctionContext) => Promise<T>, freshStaleTime?: number,
+    retireOnError?: (error: unknown) => boolean) {
     return {
-      queryFn: (context: QueryFunctionContext) => read(() => request(context)),
+      queryFn: (context: QueryFunctionContext) => read(() => request(context), retireOnError),
       select: (data: ScopedRead<T>) => currentData(data),
       staleTime: (query: Query<ScopedRead<T>>) => {
         // A cached success from before the denial is not fresh authorization.

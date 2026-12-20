@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, feed } from './fixtures'
+import { test, expect, feed, browserItemsPage } from './fixtures'
 import { indicatorFixture, indicatorPageFixture } from '../tests/fixtures/indicatorAutomation'
 
 test('configures a signed automation subscription and previews matching without sending', async ({ page }, info) => {
@@ -53,7 +53,7 @@ test('configures a signed automation subscription and previews matching without 
 test('reviews source-linked indicators with keyboard-safe nested discard dialogs', async ({ page }, info) => {
   const item = { id: 'item-1', feed_id: feed.id, feed_name: feed.name, title: 'Control infrastructure', url: 'https://publisher.example.test/story', summary: 'Contact suspicious[.]test for control.', published_at: '2026-09-26T00:00:00Z', first_seen_at: '2026-09-26T00:00:00Z', status: 'content_fetched', classification: null, is_read: true, is_starred: false, tags: [], ai_status: null }
   let verdict: string | null = null
-  await page.route('**/api/v1/items?*', (route) => route.fulfill({ json: { items: [item], total: 1, page: 1, page_size: 100 } }))
+  await page.route(/\/api\/v1\/items(?:\/library)?\?/, (route) => route.fulfill({ json: browserItemsPage([item], route.request().url()) }))
   await page.route('**/api/v1/items/item-1', (route) => route.fulfill({ json: { ...item, source_guid: null, last_error: null, article: null, ai_insight: null, state: { is_read: true, is_starred: false, note: null, updated_at: null } } }))
   await page.route('**/api/v1/teams?*', (route) => route.fulfill({ json: { items: [{ id: 'team-1', name: 'Endpoint team' }], total: 1, page: 1, page_size: 50 } }))
   await page.route('**/api/v1/items/item-1/indicators?*', (route) => route.fulfill({ json: { ...indicatorPageFixture, items: [{ ...indicatorFixture, assessment: verdict ? { verdict, reason: 'Confirmed in current source', version: 1, source_revision: 7, extraction_revision: 4, expires_at: null, expired: false, current: true, updated_at: '2026-09-26T00:00:00Z' } : null }] } }))

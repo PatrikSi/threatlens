@@ -989,3 +989,27 @@ added afterward pass separately. The complete final unpartitioned run is now
 active; no hosted timing improvement or unique aggregate skip count is claimed.
 Source review is the same final B3/D3 manifest recorded above. Next: finish the
 complete run and image/browser/capacity qualification on the final source.
+
+
+## 2026-12-20 — Reduce public transfer and bound dashboard navigation
+
+Frontend changes deliver precompressed fingerprinted assets, including the five
+byte-identical fonts, while HTML/private/error responses retain explicit cache
+boundaries. Added whole-bundle budgets, decoded sidecar integrity checks and
+actual transport verification to native/published smoke gates. Report polling
+backs off only for settled empty lists with no protected rows; active/error/denial
+states retain 10-second checks and focus/reconnect refetch. Dashboard uses the
+additive count-free cursor API, preserves legacy restored-page navigation and
+explicit saved-view intent, and bounds retained cursor positions. Statistics
+request a bounded feed breakdown and disclose truncation without changing totals.
+
+Independent security review of final frontend inputs found and verified fixes
+for in-session saved-page restoration and immutable missing-asset headers. Final
+source aggregate: c1ec7fe5452cb067d264ed7792f8f3ef312464047936a966588f53abfe33d863.
+Actual validation: 1,820 Vitest cases in 217 files, lint/types/build/dist, four
+Node budget cases and actual nginx 200/206/304/308/404/413/502/504 transport cases.
+Paired controlled browser measurements across eight scenarios reduced cold
+transfer 61–64% and warm transfer 94–99%, with no declared latency regression
+flags. Five samples per scenario are not field-vitals/SLA qualification. Final
+Playwright 1.66.1 browser/server lanes and complete source images are still active
+or pending. No runtime font bytes or embedded legal notices changed.

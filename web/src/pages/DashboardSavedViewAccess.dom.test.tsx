@@ -30,7 +30,7 @@ it('retires a saved dashboard view delete intent after metadata denial through a
       rejected.push(status)
       return Promise.reject(new ApiError('Saved arrangements unavailable', status, path))
     }
-    if (path.startsWith('/items?')) return Promise.resolve({ items: [], total: 0, page: 1, page_size: 25 }) as never
+    if (path.startsWith('/items/library?')) return Promise.resolve({ items: [], current_cursor: 'first', next_cursor: null, as_of: '2026-12-20T00:00:00Z', page_size: Number(new URLSearchParams(path.split('?')[1]).get('page_size') ?? 25) }) as never
     return Promise.resolve([]) as never
   })
   view = await mountIntel(<DashboardPage />, '/')

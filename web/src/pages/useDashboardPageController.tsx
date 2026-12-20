@@ -22,7 +22,6 @@ import { useQueryAccessScope } from '../hooks/useQueryAccessScope'
 import { useUnsavedChangesWarning } from '../hooks/useUnsavedChangesWarning'
 import { type ArticlePreviewState } from './DashboardPageComponents'
 import {
-  buildDashboardItemsQueryKey,
   deriveTimeWindow,
   formatSavedViewImportFailure,
   formatSavedViewImportResult,
@@ -44,7 +43,6 @@ import {
   createDefaultRssWindowFilters,
   createWindowLayout,
   DEFAULT_ROLLING_DAYS,
-  HIDDEN_TAGS,
   MAX_DASHBOARD_WINDOWS,
   parseDashboardSavedView,
   parseImportedSavedViews,
@@ -59,12 +57,12 @@ import {
   AlertInterest,
   AlertMatchListResponse,
   Feed,
-  ItemListResponse,
   SavedView,
   Tag,
 } from '../types/api'
 import { useArticlePreview } from './useArticlePreview'
 import { useDashboardItemActions } from './useDashboardItemActions'
+import { useDashboardItemsQueries } from './useDashboardItemsQueries'
 import { useDashboardItemReadAccess } from './useDashboardItemReadAccess'
 import { useDashboardWindowActions } from './useDashboardWindowActions'
 import { useDashboardWindowFilters } from './useDashboardWindowFilters'
@@ -85,7 +83,6 @@ type DashboardEditSessionSnapshot = {
 
 const MAX_VIEWS_IMPORT_FILE_BYTES = 2_000_000
 const FEED_BOOTSTRAP_REFETCH_INTERVAL_MS = 5_000
-const RSS_WINDOW_REFETCH_INTERVAL_MS = 60_000
 
 export function useDashboardPageController() {
   const queryClient = useQueryClient()
@@ -524,6 +521,7 @@ export function useDashboardPageController() {
     readGeneration = viewsAccess.generation,
   ) => {
     if (layoutEnforced) return
+    resetRssCursorHistory()
     const nextDashboardTimeRange =
       state.rss_filters.time_range !== 'all' ||
       state.rss_filters.custom_since_date ||
@@ -551,68 +549,9 @@ export function useDashboardPageController() {
     setSavedViewReadGeneration(readGeneration)
   }
 
-  const rssWindowQueries = useQueries({
-    queries: rssWindows.map((windowLayout) => {
-      const rssFilters = windowLayout.rss_filters ?? createDefaultRssWindowFilters()
-      const effectivePageSize = rssPhoneLayout ? MOBILE_DASHBOARD_PAGE_SIZE : rssFilters.page_size
-      const deferredSearchQuery = rssDeferredSearchTermsByWindowId[windowLayout.id] ?? rssFilters.q
-      const selectedFeedIdsParam = rssFilters.selected_feed_ids.slice().sort().join(',')
-      const selectedTagsParam = rssFilters.selected_tags
-        .filter((tagName) => !HIDDEN_TAGS.has(tagName))
-        .slice()
-        .sort()
-        .join(',')
-      const effectiveAiRelevance = aiRelevanceEnabled ? rssFilters.ai_relevance : 'all'
-      const effectiveWindowTimeFilter = resolveWindowTimeFilter(windowLayout, dashboardTimeFilter)
-      const timeWindow = deriveTimeWindow(
-        effectiveWindowTimeFilter.time_range,
-        effectiveWindowTimeFilter.custom_since_date,
-        effectiveWindowTimeFilter.custom_until_date,
-        effectiveWindowTimeFilter.rolling_days,
-        relativeTimeAnchorMs,
-      )
-
-      return {
-        queryKey: buildDashboardItemsQueryKey({
-          selected_feed_ids: selectedFeedIdsParam,
-          selected_tags: selectedTagsParam,
-          q: deferredSearchQuery,
-          read_status: rssFilters.read_status,
-          star_status: rssFilters.star_status,
-          ai_relevance: effectiveAiRelevance,
-          since: timeWindow.sinceIso,
-          until: timeWindow.untilIso,
-          sort: rssFilters.sort,
-          page: rssFilters.page,
-          page_size: effectivePageSize,
-        }),
-        enabled: isWideLayout || windowLayout.id === resolvedMobileWindowId,
-        retry: 1,
-        refetchInterval: rssFilters.page === 1 ? RSS_WINDOW_REFETCH_INTERVAL_MS : false,
-        placeholderData: (previous: Awaited<ReturnType<typeof itemsAccess.read<ItemListResponse>>> | undefined) =>
-          itemsAccess.currentData(previous) === undefined ? undefined : previous,
-        ...itemsAccess.queryOptions(({ signal }) => {
-          const params = new URLSearchParams()
-          params.set('page', String(rssFilters.page))
-          params.set('page_size', String(effectivePageSize))
-          params.set('sort', rssFilters.sort)
-
-          if (selectedFeedIdsParam) params.set('feed_ids', selectedFeedIdsParam)
-          if (selectedTagsParam) params.set('tags', selectedTagsParam)
-          if (deferredSearchQuery) params.set('q', deferredSearchQuery)
-          if (timeWindow.sinceIso) params.set('since', timeWindow.sinceIso)
-          if (timeWindow.untilIso) params.set('until', timeWindow.untilIso)
-
-          if (rssFilters.read_status === 'read') params.set('is_read', 'true')
-          if (rssFilters.read_status === 'unread') params.set('is_read', 'false')
-          if (rssFilters.star_status === 'starred') params.set('is_starred', 'true')
-          if (rssFilters.star_status === 'unstarred') params.set('is_starred', 'false')
-          if (effectiveAiRelevance !== 'all') params.set('ai_relevance', effectiveAiRelevance)
-
-          return apiFetch<ItemListResponse>(`/items?${params.toString()}`, { signal })
-        }, 60_000),
-      }
-    }),
+  const { queries: rssWindowQueries, navigateRssPage, restartRssPagination, canPreviousRssPage, resetRssCursorHistory } = useDashboardItemsQueries({
+    rssWindows, rssPhoneLayout, isWideLayout, resolvedMobileWindowId, rssDeferredSearchTermsByWindowId,
+    aiRelevanceEnabled, dashboardTimeFilter, relativeTimeAnchorMs, itemsAccess, setWindows,
   })
 
   const alertWindowQueries = useQueries({
@@ -690,7 +629,7 @@ export function useDashboardPageController() {
         if (windowLayout.type === 'rss') {
           const filters = windowLayout.rss_filters ?? createDefaultRssWindowFilters()
           const query = rssQueriesByWindowId[windowLayout.id]
-          if (!query?.data || query.isPlaceholderData || query.data.page !== filters.page) {
+          if (!query?.data || query.isPlaceholderData || query.data.page !== filters.page || typeof query.data.total !== 'number') {
             return windowLayout
           }
           const totalPages = Math.max(1, Math.ceil(query.data.total / Math.max(1, query.data.page_size)))
@@ -1159,7 +1098,9 @@ export function useDashboardPageController() {
     mobileWindowControlsOpenById, noteDraftsByItemId, notesWindowCount, onConfirmDeleteView, onConfirmPendingSavedViewLoad,
     openAddWindowMenu, openImportViewsPicker, openRenameWindow, pendingSavedViewLoad, pendingViewDelete,
     removeWindow, renameWindowDraft, renameWindowInputRef, renamingWindowId, renderedWindows,
-    refreshDashboard: () => queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+    refreshDashboard: () => { restartRssPagination(); return queryClient.invalidateQueries({ queryKey: ['dashboard'] }) },
+    navigateRssPage, canPreviousRssPage,
+    restartRssPagination: (id?: string) => { restartRssPagination(id); void queryClient.invalidateQueries({ queryKey: ['dashboard', 'items'] }) },
     registerItemReadAdmission, requestSavedViewLoad, resolvedMobileWindowId, retryArticleFetch, rootRef, rssLastOpenedAt,
     rssQueriesByWindowId, rssWindowCount, saveCurrentView, saveRenamedWindow, saveView,
     savedViewName, savedViewPreviews, setEditSessionSnapshot, setIsEditMode,

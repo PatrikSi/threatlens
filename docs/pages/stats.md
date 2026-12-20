@@ -49,6 +49,13 @@ make that choice deliberately.
 - Feed Share bars
 - Feed Contribution table
 
+The overview requests at most 100 feed-breakdown rows, ordered by contribution.
+If more feeds match, the page discloses the returned and total feed counts.
+Summary totals continue to include every accessible selected feed. Select
+individual feeds to inspect contributions outside the returned leading rows.
+The table's expanded view shows all **returned** rows, rather than implying
+that omitted feeds were loaded.
+
 ## Time-Series Chart Interactions
 
 - Per-feed legend chips toggle line visibility
@@ -73,7 +80,7 @@ the selected time window or feed scope changes.
 ## API Calls
 
 - `GET /feeds`
-- `GET /stats/overview?days=<n>&feed_ids=<csv>`
+- `GET /stats/overview?days=<n>&feed_ids=<csv>&feed_limit=100`
 - `GET /stats/feed-timeseries?days=<n>&feed_ids=<csv>`
 - `GET /stats/activity-heatmap?days=<n>&feed_ids=<csv>`
 - `GET /stats/signal-radar?days=<n>&feed_ids=<csv>`
@@ -88,6 +95,7 @@ From `StatsOverviewResponse`:
 - `status_breakdown`
 - `daily_volume`
 - `feed_breakdown`
+- `feed_breakdown_total`, `feed_breakdown_limit`, `feed_breakdown_truncated`
 - `top_domains`
 
 From `FeedTimeSeriesResponse`:

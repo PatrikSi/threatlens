@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { test, expect, feed } from './fixtures'
+import { test, expect, feed, browserItemsPage } from './fixtures'
 
 const previewResponse = JSON.parse(readFileSync(new URL('./preview-response.json', import.meta.url), 'utf8'))
 
@@ -34,7 +34,7 @@ test('blocks publisher resources by default, allows explicit opt-in, and resets 
     status: 'ready', classification: null, is_read: true, is_starred: false, tags: [],
     ai_relevance_score: null, ai_relevance_label: null, ai_status: null,
   }))
-  await page.route('**/api/v1/items?*', (route) => route.fulfill({ json: { items, total: 2, page: 1, page_size: 100 } }))
+  await page.route(/\/api\/v1\/items(?:\/library)?\?/, (route) => route.fulfill({ json: browserItemsPage(items, route.request().url()) }))
   await page.route('https://tracking.example.test/**', (route) => {
     resourceRequests.push(route.request().url())
     const stylesheet = new URL(route.request().url()).pathname.endsWith('.css')

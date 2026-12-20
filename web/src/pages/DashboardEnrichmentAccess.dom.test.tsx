@@ -28,7 +28,7 @@ const detail: ItemDetail = {
 }
 function normalRead(path: string, saved: ItemDetail) {
   if (path === `/items/${item.id}`) return saved
-  if (path.startsWith('/items?')) return { items: [item], total: 1, page: 1, page_size: 25 }
+  if (path.startsWith('/items/library?')) return { items: [item], current_cursor: 'first', next_cursor: null, as_of: '2026-12-20T00:00:00Z', page_size: Number(new URLSearchParams(path.split('?')[1]).get('page_size') ?? 25) }
   return []
 }
 async function openDetail() {

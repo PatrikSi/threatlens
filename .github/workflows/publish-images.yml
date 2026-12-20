@@ -402,6 +402,20 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Verify public asset transport and private cache boundaries
+        run: >-
+          timeout 2m node web/scripts/verify_asset_transport.mjs
+          http://127.0.0.1:3000 security-results/asset-transport.json
+
+      - name: Retain published asset transport evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: published-asset-transport-${{ matrix.platform-slug }}
+          path: security-results/asset-transport.json
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Show proxy failure logs
         if: failure()
         run: timeout 2m docker compose -f docker-compose.yml -f "$RUNNER_TEMP/release-images.yml" logs --no-color

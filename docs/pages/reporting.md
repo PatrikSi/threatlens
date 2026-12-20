@@ -61,6 +61,12 @@ Polling updates report statuses; current permissions, deletions, status changes,
 and deliberately backdated inserts can still change membership. This is not a
 database snapshot held open across browser requests.
 
+Pages retaining reports revalidate every ten seconds while visible, including
+settled historical reports. Empty successful pages recheck every minute; errors
+and denied reads keep the ten-second retry cadence. Returning focus to the page
+or reconnecting revalidates immediately. Refresh still restarts paging. Reducing
+empty-page polling does not extend the access-check interval for retained rows.
+
 `GET /v1/reports/library` returns `items`, `current_cursor`, `next_cursor`, and
 `as_of`. Send `next_cursor` unchanged with the same filters to continue; retain
 each page's `current_cursor` to revisit it. Cursors describe positions, not access

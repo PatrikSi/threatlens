@@ -14,6 +14,15 @@ export const feed = {
 }
 
 type ApiState = { sessionStatus: number; identity: typeof user; writes: string[] }
+export function browserItemsPage<T>(items: T[], target: string) {
+  const url = new URL(target)
+  const pageSize = Number(url.searchParams.get('page_size') ?? 25)
+  if (url.pathname.endsWith('/items/library')) return {
+    items: items.slice(0, pageSize), current_cursor: 'browser-first', next_cursor: null,
+    as_of: '2026-12-20T00:00:00Z', page_size: pageSize,
+  }
+  return { items, total: items.length, page: 1, page_size: pageSize }
+}
 const developmentOrigin = 'http://127.0.0.1:4173'
 export const test = base.extend<{ api: ApiState; appOrigin: string }>({
   appOrigin: [developmentOrigin, { option: true }],
@@ -41,7 +50,7 @@ export const test = base.extend<{ api: ApiState; appOrigin: string }>({
       if (path === '/auth/me') return route.fulfill({ status: state.sessionStatus, json: state.sessionStatus === 200 ? state.identity : { detail: 'Session verification unavailable' } })
       if (path.startsWith('/workspace/')) return route.fulfill({ status: 503, json: { detail: 'Fixture uses trusted workspace fallback' } })
       if (path === '/feeds') return route.fulfill({ json: [feed] })
-      if (path === '/items') return route.fulfill({ json: { items: [], total: 0, limit: 100, offset: 0, has_more: false } })
+      if (path === '/items' || path === '/items/library') return route.fulfill({ json: browserItemsPage([], url.href) })
       if (['/views', '/tags', '/alerts', '/ai/daily-briefs'].includes(path)) return route.fulfill({ json: [] })
       if (path === '/alerts/matches') return route.fulfill({ json: { matches: [], total: 0, has_more: false } })
       if (path === '/auth/registration-settings') return route.fulfill({ json: { registration_enabled: false } })

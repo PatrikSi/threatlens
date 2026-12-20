@@ -38,7 +38,7 @@ it('keeps a known same-item withdrawal blocking row writes after closing its ins
       readErrors.push(404)
       return Promise.reject(new ApiError('Item not found', 404, path))
     }
-    return Promise.resolve(path.startsWith('/items?') ? { items: [item, other], total: 2, page: 1, page_size: 25 } : []) as never
+    return Promise.resolve(path.startsWith('/items/library?') ? { items: [item, other], current_cursor: 'first', next_cursor: null, as_of: '2026-12-20T00:00:00Z', page_size: Number(new URLSearchParams(path.split('?')[1]).get('page_size') ?? 25) } : []) as never
   })
   view = await mountIntel(<DashboardPage />, '/')
   await settle()

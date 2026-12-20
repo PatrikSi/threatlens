@@ -29,7 +29,7 @@ it('does not arm a saved-view delete intent during denied metadata before observ
       rejected.push(status)
       return Promise.reject(new ApiError('Saved arrangements unavailable', status, path))
     }
-    return Promise.resolve(path.startsWith('/items?') ? { items: [], total: 0, page: 1, page_size: 25 } : []) as never
+    return Promise.resolve(path.startsWith('/items/library?') ? { items: [], current_cursor: 'first', next_cursor: null, as_of: '2026-12-20T00:00:00Z', page_size: Number(new URLSearchParams(path.split('?')[1]).get('page_size') ?? 25) } : []) as never
   })
   view = await mountIntel(<DashboardPage />, '/')
   await settle()

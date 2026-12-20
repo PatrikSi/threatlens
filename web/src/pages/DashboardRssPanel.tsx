@@ -4,12 +4,9 @@ import {
   resolveWindowTimeFilter,
 } from './dashboardPageUtils'
 import {
-  calculateDashboardTotalPages,
   DASHBOARD_TIME_INHERIT_VALUE,
   FILTER_CHIP_CLASS,
   FILTER_SCROLLER_CLASS,
-  MOBILE_DASHBOARD_PAGE_SIZE,
-  resolvePanelPageSize,
   ROLLING_WINDOW_FIELD_CLASS,
   WINDOW_TYPE_META,
 } from './dashboardPanelPresentation'
@@ -17,13 +14,13 @@ import {
   createDefaultRssWindowFilters,
   HIDDEN_TAGS,
   type AIRelevanceFilter,
-  PAGE_SIZE_OPTIONS,
-  type DashboardRssWindowFilters,
   type ReadStatusFilter,
   type StarStatusFilter,
   type TimeSort,
 } from './dashboardSavedViews'
 import { DashboardRssItem } from './DashboardRssItem'
+import { DashboardRssPagination } from './DashboardRssPagination'
+import { invalidItemCursor } from './useDashboardItemsQueries'
 import type { DashboardPageController } from './useDashboardPageController'
 
 type DashboardWindow = DashboardPageController['renderedWindows'][number]
@@ -45,16 +42,14 @@ export function DashboardRssPanel({
     toggleMobileWindowControls, updateWindowCustomTimeDate, updateWindowRollingDays,
     updateWindowRssFilters,
     updateWindowTimeRange,
+    restartRssPagination,
   } = controller
   const windowMeta = WINDOW_TYPE_META[windowLayout.type]
   const effectiveWindowTimeFilter = resolveWindowTimeFilter(windowLayout, dashboardTimeFilter)
   const rssFilters = windowLayout.rss_filters ?? createDefaultRssWindowFilters()
   const rssQuery = rssQueriesByWindowId[windowLayout.id]
   const rssWindowItems = rssQuery?.data?.items ?? []
-  const rssTotalPages = calculateDashboardTotalPages(
-    rssQuery?.data?.total,
-    resolvePanelPageSize(rssQuery?.data?.page_size, rssFilters.page_size),
-  )
+
 
   return (
     <>
@@ -341,56 +336,18 @@ export function DashboardRssPanel({
                           {resolveApiErrorMessage(rssQuery.error, 'RSS items could not be loaded')}
                         </p>
                       )}
+                      {invalidItemCursor(rssQuery?.error) && (
+                        <button type="button" className="text-sm font-semibold underline" onClick={() => restartRssPagination(windowLayout.id)}>
+                          Restart article browsing
+                        </button>
+                      )}
                       {rssQuery?.data && !rssQuery.isError && !rssWindowItems.length && (
                         <p className="text-sm text-slate dark:text-slate-300">No items match current filters.</p>
                       )}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 border-t border-slate/20 px-2 py-2 text-xs sm:flex sm:flex-wrap sm:justify-between sm:px-3 dark:border-cyan-900/40">
-                    <button
-                      className="min-w-11 rounded border border-slate/20 px-2 py-1 disabled:opacity-50 sm:min-w-0 dark:border-cyan-900/40"
-                      disabled={rssFilters.page <= 1}
-                      onClick={() =>
-                        updateWindowRssFilters(windowLayout.id, (current) => ({ ...current, page: current.page - 1 }), false)
-                      }
-                    >
-                      Prev
-                    </button>
-                    <span className="text-center sm:w-auto">
-                      <span className="sm:hidden">Page {rssFilters.page} of {rssTotalPages} · {MOBILE_DASHBOARD_PAGE_SIZE} per page</span>
-                      <span className="hidden sm:inline">Page {rssFilters.page} / {rssTotalPages}</span>
-                    </span>
-                    <button
-                      className="min-w-11 rounded border border-slate/20 px-2 py-1 disabled:opacity-50 sm:order-4 sm:min-w-0 dark:border-cyan-900/40"
-                      disabled={rssFilters.page >= rssTotalPages}
-                      onClick={() =>
-                        updateWindowRssFilters(windowLayout.id, (current) => ({ ...current, page: current.page + 1 }), false)
-                      }
-                    >
-                      Next
-                    </button>
-                    <div className="hidden items-center justify-center gap-1 sm:order-3 sm:ml-auto sm:flex sm:gap-2">
-                      <label className="hidden text-xs text-slate sm:inline dark:text-slate-300">Per page</label>
-                      <select
-                        className="hidden rounded border border-slate/20 bg-white px-2 py-1 text-xs sm:block dark:border-cyan-900/40 dark:bg-[#072019]"
-                        value={rssFilters.page_size}
-                        onChange={(event) =>
-                          updateWindowRssFilters(windowLayout.id, (current) => ({
-                            ...current,
-                            page_size: Number(event.target.value) as DashboardRssWindowFilters['page_size'],
-                          }))
-                        }
-                        aria-label={`${windowLayout.title} results per page`}
-                      >
-                        {PAGE_SIZE_OPTIONS.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
+                  <DashboardRssPagination controller={controller} windowLayout={windowLayout} />
     </>
   )
 }
