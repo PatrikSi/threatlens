@@ -246,7 +246,7 @@ services:
     memswap_limit: "${DB_MEMORY:-2g}"
     pids_limit: 256
     cpu_shares: 2048
-    image: postgres:16
+    image: postgres:16.16
     restart: unless-stopped
     environment:
       <<: *db-environment
@@ -406,7 +406,7 @@ services:
     memswap_limit: "${REDIS_MEMORY:-512m}"
     pids_limit: 128
     cpu_shares: 1024
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
     restart: unless-stopped
     environment:
       <<: *redis-environment

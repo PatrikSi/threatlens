@@ -23,7 +23,7 @@ database to the current head, and remove those containers afterward. The runner
 uses a temporary working directory and passes only process/Docker environment
 settings to pytest, so it does not load a deployment `.env` or app credentials.
 It never connects to an existing application database or broker. The default
-fixture images are `postgres:16` and `redis:7-alpine`; a first run can pull those
+fixture images are `postgres:16.16` and `redis:7.4.12-alpine`; a first run can pull those
 images. `THREATLENS_TEST_POSTGRES_IMAGE` and `THREATLENS_TEST_REDIS_IMAGE` remain
 available for explicit fixture image overrides.
 

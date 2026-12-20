@@ -81,7 +81,7 @@ def main() -> int:
             for service, image, port, options in (
                 (
                     "postgres",
-                    "postgres:16",
+                    "postgres:16.16",
                     "5432",
                     [
                         "-e",
@@ -92,7 +92,7 @@ def main() -> int:
                         f"POSTGRES_PASSWORD={database_password}",
                     ],
                 ),
-                ("redis", "redis:7-alpine", "6379", []),
+                ("redis", "redis:7.4.12-alpine", "6379", []),
             ):
                 name = f"threatlens-browser-{run_id}-{service}"
                 containers.append(name)

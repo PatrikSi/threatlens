@@ -45,7 +45,7 @@ def _compose_document() -> dict:
     return {
         "services": {
             "db": {
-                "image": "postgres:16",
+                "image": "postgres:16.16",
                 "environment": {
                     "POSTGRES_DB": "threatlens",
                     "POSTGRES_USER": "threatlens",
@@ -54,7 +54,7 @@ def _compose_document() -> dict:
                 "networks": {"backplane": None},
             },
             "redis": {
-                "image": "redis:7-alpine",
+                "image": "redis:7.4.12-alpine",
                 "environment": {"REDIS_PASSWORD": "redis-secret"},
                 "networks": {"backplane": None},
             },

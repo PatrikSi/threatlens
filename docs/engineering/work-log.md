@@ -1219,3 +1219,27 @@ independent review reproduced actual 327680/180224-byte peaks and 3995/2691 max
 events, verified the memory review manifest, and found no material issue. The
 seven measured harness hashes are unchanged; actual final 60-second results and
 utilization evidence are still pending.
+
+## 2026-12-20 — Align supported PostgreSQL and Redis patch defaults
+
+Updated the fourteen reviewed infrastructure-default/reference paths to
+PostgreSQL 16.16 and Redis 7.4.12-alpine, including Compose, CI/backend/browser/
+smoke/recovery fixtures, and weekly Compose dependency updates with explicit
+major-upgrade review. Added the retained-database minor-upgrade guide and
+cross-surface default contracts. No backend application code, frozen performance
+harness, package/version metadata or deployment was changed by this increment.
+
+Actual checks: six infrastructure-default contracts, fifteen backend Compose/
+capacity-binding cases, twenty recovery-safety and thirty-six recovery-shell
+simulations pass (77 focused cases total); project-configured Ruff and diff checks
+pass. Independent security/source review confirmed the exact reviewed files and
+reran all six default contracts. Source hashes and command evidence remain in
+`maintenance-20261220/infrastructure-default-implementation-handoff.json` and
+`infrastructure-defaults-independent-review.json` under the private state root.
+
+These are supported server patch defaults, not a clean-image qualification.
+Fresh official images still have the separately recorded fixable supply-chain
+findings. No retained database repair, REINDEX, production change or new image
+qualification occurred in this increment. Next: build and independently qualify
+thin infrastructure images retaining upstream server/entrypoint behavior and
+required source/license/provenance materials.

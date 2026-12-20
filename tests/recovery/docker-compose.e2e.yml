@@ -26,7 +26,7 @@ x-backend: &backend
 
 services:
   db:
-    image: postgres:16
+    image: postgres:16.16
     environment: *database
     healthcheck:
       # The initialization server accepts sockets before role provisioning is done.
@@ -41,7 +41,7 @@ services:
       - ../../scripts/database/provision-roles.sh:/docker-entrypoint-initdb.d/10-threatlens-roles.sh:ro
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
     environment:
       REDIS_PASSWORD: "${RECOVERY_E2E_REDIS_PASSWORD:?required}"
     command:

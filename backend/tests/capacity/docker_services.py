@@ -64,12 +64,12 @@ class DockerService:
                 "POSTGRES_USER=postgres",
                 "-e",
                 "POSTGRES_PASSWORD=postgres",
-                os.environ.get("THREATLENS_TEST_POSTGRES_IMAGE", "postgres:16"),
+                os.environ.get("THREATLENS_TEST_POSTGRES_IMAGE", "postgres:16.16"),
             ]
             port = "5432/tcp"
         else:
             args += [
-                os.environ.get("THREATLENS_TEST_REDIS_IMAGE", "redis:7-alpine"),
+                os.environ.get("THREATLENS_TEST_REDIS_IMAGE", "redis:7.4.12-alpine"),
                 "redis-server",
                 "--appendonly",
                 "yes",

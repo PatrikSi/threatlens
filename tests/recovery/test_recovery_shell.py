@@ -96,7 +96,7 @@ if [[ "$1" == "volume" ]]; then
 fi
 if [[ "$1" == "run" ]]; then
   if [[ "${FAKE_IMAGE_TAG_MUTATED:-0}" == "1" \
-    && (" $* " == *" postgres:16 "* || " $* " == *" threatlens-backend:test "*) ]]; then
+    && (" $* " == *" postgres:16.16 "* || " $* " == *" threatlens-backend:test "*) ]]; then
     printf 'mutable image tag was used after pinning\n' >&2
     exit 97
   fi
@@ -158,7 +158,7 @@ case "${1:-}" in
       printf '%s\n' db redis api worker worker-ai worker-exports worker-maintenance worker-notifications beat web
     else
       cat <<'JSON'
-{"services":{"db":{"image":"postgres:16","environment":{"POSTGRES_DB":"threatlens","POSTGRES_USER":"threatlens","POSTGRES_PASSWORD":"not-logged"},"networks":{"backplane":null}},"redis":{"image":"redis:7-alpine","environment":{"REDIS_PASSWORD":"not-logged"},"networks":{"backplane":null}},"api":{"image":"threatlens-backend:test","environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0","APP_DATA_ENCRYPTION_KEY":"not-logged-encryption-key"},"networks":{"backplane":null}},"worker":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}},"worker-ai":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}},"worker-maintenance":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}},"worker-notifications":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}},"beat":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}},"worker-exports":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}}}}
+{"services":{"db":{"image":"postgres:16.16","environment":{"POSTGRES_DB":"threatlens","POSTGRES_USER":"threatlens","POSTGRES_PASSWORD":"not-logged"},"networks":{"backplane":null}},"redis":{"image":"redis:7.4.12-alpine","environment":{"REDIS_PASSWORD":"not-logged"},"networks":{"backplane":null}},"api":{"image":"threatlens-backend:test","environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0","APP_DATA_ENCRYPTION_KEY":"not-logged-encryption-key"},"networks":{"backplane":null}},"worker":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}},"worker-ai":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}},"worker-maintenance":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}},"worker-notifications":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}},"beat":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}},"worker-exports":{"environment":{"DATABASE_URL":"postgresql+psycopg://threatlens:not-logged@db:5432/threatlens","REDIS_URL":"redis://:not-logged@redis:6379/0"},"networks":{"backplane":null}}}}
 JSON
     fi
     exit 0
@@ -815,7 +815,7 @@ class RecoveryShellTests(unittest.TestCase):
             line for line in command_log.splitlines() if line.startswith("run ")
         ]
         self.assertTrue(run_lines)
-        self.assertFalse(any(" postgres:16 " in f" {line} " for line in run_lines))
+        self.assertFalse(any(" postgres:16.16 " in f" {line} " for line in run_lines))
         self.assertFalse(
             any(" threatlens-backend:test " in f" {line} " for line in run_lines)
         )

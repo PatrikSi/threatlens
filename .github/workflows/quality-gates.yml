@@ -61,7 +61,7 @@ jobs:
         partition: [unit, services-a, services-b]
     services:
       redis:
-        image: redis:7-alpine
+        image: redis:7.4.12-alpine
         ports:
           - 6379:6379
         options: >-
@@ -434,7 +434,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:16
+        image: postgres:16.16
         env:
           POSTGRES_DB: threatlens
           POSTGRES_USER: threatlens
@@ -865,7 +865,7 @@ jobs:
           timeout 10m python3 scripts/verify_research_workflow.py
           --backend-image threatlens-backend:dev
           --image-source --expected-version "$(cat VERSION)"
-          --postgres-image postgres:16 --redis-image redis:7-alpine
+          --postgres-image postgres:16.16 --redis-image redis:7.4.12-alpine
           --evidence-dir research-workflow-evidence
 
       - name: Retain research workflow qualification evidence

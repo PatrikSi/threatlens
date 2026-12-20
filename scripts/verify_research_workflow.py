@@ -886,8 +886,8 @@ class Smoke:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend-image", default="threatlens-backend:dev")
-    parser.add_argument("--postgres-image", default="postgres:16")
-    parser.add_argument("--redis-image", default="redis:7-alpine")
+    parser.add_argument("--postgres-image", default="postgres:16.16")
+    parser.add_argument("--redis-image", default="redis:7.4.12-alpine")
     parser.add_argument("--evidence-dir")
     parser.add_argument(
         "--image-source",
