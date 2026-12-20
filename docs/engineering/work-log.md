@@ -872,3 +872,32 @@ and both-platform qualification remain pending. Evidence is under the private
 Runtime package license labels are unchanged and no new runtime packages were
 introduced. Updated the existing exact-notice whitespace attributes to the new
 Rollup filename, preserving upstream bytes and all other hygiene checks.
+
+
+## 2026-12-20 — Backend navigation, index and orchestration qualification
+
+C3 now has an additive count-free item library API, shared legacy filters,
+current credential/policy-bound cursors, consolidated statistics aggregates and
+an optional honest feed-breakdown cap. The measured composite index is migration
+0128; stopped writers and index-build disk/I/O headroom are documented. Actual
+100k-item PostgreSQL comparisons record overview 7→4 queries, median 811→614–661ms;
+indexed cursor first/deep page reads are about 3–4ms on that bounded fixture.
+These are route SQL measurements, not HTTP/production latency guarantees.
+The proposed snapshot result cache has zero eligible hits after required policy
+locks assign an XID, so those locks are preserved and no ineffective cache added.
+
+D1 extracts typed durable AI settlement, report preparation/failure phases, SMTP
+preparation and atomic metric-cohort persistence. Existing receipt/commit/I/O
+ordering remains; 182 focused cases pass including real concurrency. Separate
+security review of 16 actual source files found no material regression, then
+requested additional cursor credential/policy negatives; the added cases and
+related legacy/service-account/CI scan-contract checks pass 34 cases. Actual SDK
+2.4 qualification passes 119 protocol and two HTTP cases without skips. SDK tests now use
+the tracked pin and fail an installed wrong version instead of silently skipping.
+
+The first full unit lane exposed an obsolete scan-contract assumption; adapted
+it to require full-inventory policy validation while retaining every blocking
+image scan. The second exposed the expected canonical route count/hash update;
+the exact reviewed manifest contract is updated to 405 operations (185 request-context operations).
+These failed/interrupted initial runs are retained, not counted as passes.
+Complete unit/services coverage lanes and final images remain pending.

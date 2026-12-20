@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import Integer, and_, case, cast, func, select
+from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import (
@@ -14,7 +14,6 @@ from app.api.deps import (
 from app.core.config import get_settings
 from app.core.token_scopes import SCOPE_READ_STATS
 from app.db.session import get_db
-from app.models.article import Article
 from app.models.feed import Feed
 from app.models.item import Item
 from app.models.item_classification import ItemClassification
@@ -26,20 +25,19 @@ from app.services.data_access_policy import (
 from app.schemas.stats import (
     ActivityHeatmapDayRow,
     ActivityHeatmapResponse,
-    ActivitySummary,
     DailyVolumePoint,
     DerivedSummary,
     DomainPoint,
     FeedTimeSeriesPoint,
     FeedTimeSeriesResponse,
     FeedTimeSeriesSeries,
-    FeedStats,
     SignalRadarAxisPoint,
     SignalRadarResponse,
     StatsOverviewResponse,
     StatusPoint,
-    TotalsSummary,
 )
+
+from app.services.stats_overview_counts import load_overview_counts
 
 router = APIRouter(prefix="/stats", tags=["stats"])
 MAX_STATS_FEED_SELECTION = 500
@@ -96,6 +94,7 @@ def _parse_feed_ids(feed_ids: str | None) -> list[uuid.UUID]:
 def get_stats_overview(
     days: int = Query(default=30, ge=7, le=365),
     feed_ids: str | None = Query(default=None),
+    feed_limit: int | None = Query(default=None, ge=1, le=500),
     db: Session = Depends(get_db),
     _principal: AuthenticatedPrincipal = Depends(require_permissions(SCOPE_READ_STATS)),
     data_access: DataAccessContext = Depends(get_data_access_context),
@@ -108,89 +107,16 @@ def get_stats_overview(
     feed_access_filter = handling_label_access_predicate(
         Feed.handling_label_id, data_access
     )
-    feed_filters = [feed_access_filter]
-    if selected_feed_ids:
-        feed_filters.append(Feed.id.in_(selected_feed_ids))
     item_filters = [Item.feed_id.in_(selected_feed_ids)] if selected_feed_ids else []
 
-    feed_counts_query = select(
-        func.count(Feed.id).label("feeds_total"),
-        func.sum(case((Feed.enabled.is_(True), 1), else_=0)).label("feeds_enabled"),
+    counts = load_overview_counts(
+        db, data_access=data_access, selected_feed_ids=selected_feed_ids,
+        window_start=window.start_at, window_end=window.generated_at,
+        feed_limit=feed_limit if isinstance(feed_limit, int) else None,
     )
-    feed_counts_query = feed_counts_query.where(*feed_filters)
-
-    feed_counts = db.execute(feed_counts_query).one()
-    feeds_total = int(feed_counts.feeds_total or 0)
-    feeds_enabled = int(feed_counts.feeds_enabled or 0)
-
-    item_counts_query = (
-        select(
-            func.count(Item.id).label("items_total"),
-            func.sum(case((Item.status == "new", 1), else_=0)).label("items_new"),
-            func.sum(case((Item.status == "content_fetched", 1), else_=0)).label(
-                "items_content_fetched"
-            ),
-            func.sum(case((Item.status == "error", 1), else_=0)).label("items_error"),
-            func.sum(
-                case(
-                    (
-                        and_(
-                            Item.first_seen_at >= window.generated_at - timedelta(hours=24),
-                            Item.first_seen_at <= window.generated_at,
-                        ),
-                        1,
-                    ),
-                    else_=0,
-                )
-            ).label("items_last_24h"),
-            func.sum(
-                case(
-                    (
-                        and_(
-                            Item.first_seen_at >= window.generated_at - timedelta(days=7),
-                            Item.first_seen_at <= window.generated_at,
-                        ),
-                        1,
-                    ),
-                    else_=0,
-                )
-            ).label("items_last_7d"),
-            func.sum(
-                case(
-                    (
-                        and_(
-                            Item.first_seen_at >= window.generated_at - timedelta(days=30),
-                            Item.first_seen_at <= window.generated_at,
-                        ),
-                        1,
-                    ),
-                    else_=0,
-                )
-            ).label("items_last_30d"),
-        )
-        .join(Feed, Feed.id == Item.feed_id)
-        .where(feed_access_filter)
-    )
-    if item_filters:
-        item_counts_query = item_counts_query.where(*item_filters)
-
-    item_counts = db.execute(item_counts_query).one()
-    items_total = int(item_counts.items_total or 0)
-    items_new = int(item_counts.items_new or 0)
-    items_content_fetched = int(item_counts.items_content_fetched or 0)
-    items_error = int(item_counts.items_error or 0)
-    items_last_24h = int(item_counts.items_last_24h or 0)
-    items_last_7d = int(item_counts.items_last_7d or 0)
-    items_last_30d = int(item_counts.items_last_30d or 0)
-
-    articles_query = (
-        select(func.count())
-        .select_from(Article)
-        .join(Item, Item.id == Article.item_id)
-        .join(Feed, Feed.id == Item.feed_id)
-        .where(feed_access_filter, *item_filters)
-    )
-    articles_total = db.scalar(articles_query) or 0
+    items_total = counts.totals.items_total
+    items_content_fetched = counts.totals.items_content_fetched
+    items_error = counts.totals.items_error
 
     status_query = (
         select(Item.status, func.count())
@@ -220,51 +146,6 @@ def get_stats_overview(
         if date_key
     ]
 
-    feed_rows_query = (
-        select(
-            Feed.id,
-            Feed.name,
-            func.count(Item.id).label("total_items"),
-            func.sum(case((timeline_at.between(window.start_at, window.generated_at), 1), else_=0)).label(
-                "items_in_window"
-            ),
-            func.sum(case((Item.status == "error", 1), else_=0)).label("error_items"),
-            func.sum(case((Item.status == "content_fetched", 1), else_=0)).label(
-                "content_fetched_items"
-            ),
-            func.max(Item.published_at).label("last_published_at"),
-            func.max(Item.first_seen_at).label("last_seen_at"),
-        )
-        .outerjoin(Item, Item.feed_id == Feed.id)
-        .group_by(Feed.id, Feed.name)
-        .order_by(func.count(Item.id).desc(), Feed.name.asc())
-    )
-    feed_rows_query = feed_rows_query.where(*feed_filters)
-    feed_rows = db.execute(feed_rows_query).all()
-
-    feed_breakdown = [
-        FeedStats(
-            feed_id=str(feed_id),
-            feed_name=feed_name,
-            total_items=int(total_items or 0),
-            items_in_window=int(items_in_window or 0),
-            error_items=int(error_items or 0),
-            content_fetched_items=int(content_fetched_items or 0),
-            last_published_at=last_published_at,
-            last_seen_at=last_seen_at,
-        )
-        for (
-            feed_id,
-            feed_name,
-            total_items,
-            items_in_window,
-            error_items,
-            content_fetched_items,
-            last_published_at,
-            last_seen_at,
-        ) in feed_rows
-    ]
-
     top_domains = _load_top_domains(
         db,
         window_start=window.start_at,
@@ -288,21 +169,8 @@ def get_stats_overview(
         window_days=days,
         window_start_at=window.start_at,
         window_end_at=window.generated_at,
-        totals=TotalsSummary(
-            feeds_total=int(feeds_total),
-            feeds_enabled=int(feeds_enabled),
-            feeds_disabled=int(feeds_total - feeds_enabled),
-            items_total=int(items_total),
-            items_new=int(items_new),
-            items_content_fetched=int(items_content_fetched),
-            items_error=int(items_error),
-            articles_total=int(articles_total),
-        ),
-        activity=ActivitySummary(
-            items_last_24h=int(items_last_24h),
-            items_last_7d=int(items_last_7d),
-            items_last_30d=int(items_last_30d),
-        ),
+        totals=counts.totals,
+        activity=counts.activity,
         derived=DerivedSummary(
             extraction_success_rate_pct=round(extraction_success_rate, 2),
             error_rate_pct=round(error_rate, 2),
@@ -310,7 +178,10 @@ def get_stats_overview(
         ),
         status_breakdown=status_breakdown,
         daily_volume=daily_volume,
-        feed_breakdown=feed_breakdown,
+        feed_breakdown=counts.feed_breakdown,
+        feed_breakdown_total=counts.feed_total,
+        feed_breakdown_limit=feed_limit if isinstance(feed_limit, int) else None,
+        feed_breakdown_truncated=counts.feed_total > len(counts.feed_breakdown),
         top_domains=top_domains,
     )
 

@@ -1,18 +1,22 @@
+import hashlib
+import json
 import logging
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import HTMLResponse
-from sqlalchemy import String, and_, cast, false, func, or_, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import (
     AuthenticatedPrincipal,
     get_data_access_context,
+    get_authorization_context,
+    get_auth_credential_kind,
+    get_current_auth_session_id,
     require_permissions,
 )
-from app.core.api_errors import ApiHTTPException
 from app.core.config import get_settings
 from app.core.logging_config import verbose_logging_enabled
 from app.core.token_scopes import SCOPE_READ_ITEMS, SCOPE_WRITE_ITEMS
@@ -25,12 +29,14 @@ from app.models.item_classification import ItemClassification
 from app.models.item_state import ItemState
 from app.models.tag import ItemTag, Tag
 from app.models.user import User
+from app.schemas.item_library import ItemLibraryPage
+from app.services.item_library import ItemLibraryCursorError, list_item_library
+from app.core.api_errors import ApiHTTPException
 from app.schemas.item import (
     ItemDetailResponse,
     ItemGraphResponse,
     ItemClassificationResponse,
     ItemAIInsightResponse,
-    ItemListEntry,
     ItemListResponse,
     ItemStateResponse,
     ItemTagSuggestionListResponse,
@@ -60,54 +66,12 @@ from app.services.item_views import (
 from app.services.tag_feedback import record_feedback_events
 from app.tasks.feed_tasks import fetch_article
 
+from app.services.item_read_queries import (
+    ItemReadFilters, build_item_read_query, item_list_entries, item_order_by,
+)
+
 router = APIRouter(prefix="/items", tags=["items"])
 logger = logging.getLogger(__name__)
-
-
-def _parse_feed_ids(feed_ids: str | None) -> list[uuid.UUID]:
-    if not feed_ids:
-        return []
-
-    parsed: list[uuid.UUID] = []
-    seen: set[uuid.UUID] = set()
-    for raw in feed_ids.split(","):
-        candidate = raw.strip()
-        if not candidate:
-            continue
-        try:
-            feed_uuid = uuid.UUID(candidate)
-        except ValueError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail=f"Invalid feed id: {candidate}",
-            ) from exc
-
-        if feed_uuid not in seen:
-            parsed.append(feed_uuid)
-            seen.add(feed_uuid)
-    return parsed
-
-
-def _parse_tag_filters(tag: str | None, tags: str | None) -> list[str]:
-    raw_values: list[str] = []
-    if tag:
-        raw_values.append(tag)
-    if tags:
-        raw_values.extend(tags.split(","))
-
-    selected: list[str] = []
-    seen: set[str] = set()
-    for raw in raw_values:
-        value = raw.strip().lower()
-        if not value or value == "content_fetched" or value in seen:
-            continue
-        selected.append(value)
-        seen.add(value)
-    return selected
-
-
-def _escape_like_value(value: str) -> str:
-    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 @router.get("", response_model=ItemListResponse)
@@ -138,181 +102,88 @@ def list_items(
     principal: AuthenticatedPrincipal = Depends(require_permissions(SCOPE_READ_ITEMS)),
     data_access: DataAccessContext = Depends(get_data_access_context),
 ):
-    selected_feed_ids = _parse_feed_ids(feed_ids)
-    selected_tags = _parse_tag_filters(tag, tags)
-    if feed_id and feed_id not in selected_feed_ids:
-        selected_feed_ids.append(feed_id)
-
-    if not isinstance(principal, User) and (
-        is_read is not None or is_starred is not None
-    ):
-        raise ApiHTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=(
-                "Service accounts do not have personal read or starred state. "
-                "Remove user-state filters and retry."
-            ),
-            error_code="service_account_user_state_unsupported",
-        )
-    state_subq = (
-        select(
-            ItemState.item_id.label("item_id"),
-            ItemState.is_read.label("is_read"),
-            ItemState.is_starred.label("is_starred"),
-        )
-        .where(
-            ItemState.user_id == principal.id
-            if isinstance(principal, User)
-            else false()
-        )
-        .subquery()
+    search = ItemReadFilters(
+        q=q,
+        feed_id=feed_id,
+        feed_ids=feed_ids,
+        tag=tag,
+        tags=tags,
+        tags_mode=tags_mode,
+        ai_relevance=ai_relevance,
+        is_starred=is_starred,
+        is_read=is_read,
+        since=since,
+        until=until,
+        has_article=has_article,
+        date_basis=date_basis,
+        sort=sort,
     )
+    query = build_item_read_query(principal, data_access, search)
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    rows = db.execute(query.order_by(*item_order_by(sort)).offset((page - 1) * page_size).limit(page_size)).all()
+    return ItemListResponse(items=item_list_entries(db, rows, principal), total=total, page=page, page_size=page_size)
 
-    query = (
-        select(
-            Item,
-            Feed.name.label("feed_name"),
-            ItemClassification.primary_category.label("primary_category"),
-            func.coalesce(state_subq.c.is_read, False).label("is_read"),
-            func.coalesce(state_subq.c.is_starred, False).label("is_starred"),
-            ItemAIEnrichment.relevance_score.label("ai_relevance_score"),
-            ItemAIEnrichment.relevance_label.label("ai_relevance_label"),
-            ItemAIEnrichment.status.label("ai_status"),
-        )
-        .join(Feed, Feed.id == Item.feed_id)
-        .outerjoin(ItemClassification, ItemClassification.item_id == Item.id)
-        .outerjoin(state_subq, state_subq.c.item_id == Item.id)
-        .outerjoin(ItemAIEnrichment, ItemAIEnrichment.item_id == Item.id)
-        .where(
-            handling_label_access_predicate(
-                Feed.handling_label_id,
-                data_access,
-            )
-        )
+
+@router.get("/library", response_model=ItemLibraryPage)
+def list_item_library_page(
+    request: Request,
+    q: str | None = Query(default=None, max_length=2000),
+    feed_id: uuid.UUID | None = None,
+    feed_ids: str | None = Query(default=None, max_length=20_000),
+    tag: str | None = Query(default=None, max_length=256),
+    tags: str | None = Query(default=None, max_length=8192),
+    tags_mode: str = Query(default="any", pattern="^(any|all)$"),
+    ai_relevance: str = Query(default="all", pattern="^(all|low|medium|high)$"),
+    is_starred: bool | None = None,
+    is_read: bool | None = None,
+    since: datetime | None = None,
+    until: datetime | None = None,
+    has_article: bool | None = None,
+    date_basis: str = Query(
+        default="first_seen_at",
+        pattern="^(first_seen_at|published_at_or_first_seen_at)$",
+    ),
+    cursor: str | None = Query(default=None, max_length=2048),
+    page_size: int = Query(default=25, ge=1, le=100),
+    sort: str = Query(
+        default="published_at_desc",
+        pattern="^(published_at_desc|published_at_asc|first_seen_desc|first_seen_asc)$",
+    ),
+    db: Session = Depends(get_db),
+    principal: AuthenticatedPrincipal = Depends(require_permissions(SCOPE_READ_ITEMS)),
+    data_access: DataAccessContext = Depends(get_data_access_context),
+):
+    search = ItemReadFilters(
+        q=q,
+        feed_id=feed_id,
+        feed_ids=feed_ids,
+        tag=tag,
+        tags=tags,
+        tags_mode=tags_mode,
+        ai_relevance=ai_relevance,
+        is_starred=is_starred,
+        is_read=is_read,
+        since=since,
+        until=until,
+        has_article=has_article,
+        date_basis=date_basis,
+        sort=sort,
     )
-
-    filters = []
-    if q:
-        pattern = f"%{_escape_like_value(q.lower())}%"
-        filters.append(
-            or_(
-                func.lower(Item.title).like(pattern, escape="\\"),
-                func.lower(func.coalesce(Item.summary, "")).like(pattern, escape="\\"),
-                func.lower(cast(Item.url, String)).like(pattern, escape="\\"),
-            )
-        )
-    if selected_feed_ids:
-        filters.append(Item.feed_id.in_(selected_feed_ids))
-    timeline_at = Item.first_seen_at
-    if date_basis == "published_at_or_first_seen_at":
-        timeline_at = func.coalesce(Item.published_at, Item.first_seen_at)
-    if since:
-        filters.append(timeline_at >= since)
-    if until:
-        filters.append(timeline_at <= until)
-    if has_article is not None:
-        article_exists = (
-            select(Article.id)
-            .where(and_(Article.item_id == Item.id, Article.text.is_not(None)))
-            .exists()
-        )
-        filters.append(article_exists if has_article else ~article_exists)
-    if is_read is not None:
-        filters.append(func.coalesce(state_subq.c.is_read, False) == is_read)
-    if is_starred is not None:
-        filters.append(func.coalesce(state_subq.c.is_starred, False) == is_starred)
-    if ai_relevance != "all":
-        filters.append(ItemAIEnrichment.relevance_label == ai_relevance)
-    if selected_tags:
-        if tags_mode == "all":
-            for selected_tag in selected_tags:
-                filters.append(
-                    select(ItemTag.item_id)
-                    .join(Tag, Tag.id == ItemTag.tag_id)
-                    .where(
-                        and_(
-                            ItemTag.item_id == Item.id,
-                            func.lower(Tag.name) == selected_tag,
-                        )
-                    )
-                    .exists()
-                )
-        else:
-            filters.append(
-                select(ItemTag.item_id)
-                .join(Tag, Tag.id == ItemTag.tag_id)
-                .where(
-                    and_(
-                        ItemTag.item_id == Item.id,
-                        func.lower(Tag.name).in_(selected_tags),
-                    )
-                )
-                .exists()
-            )
-
-    if filters:
-        query = query.where(and_(*filters))
-
-    count_stmt = select(func.count()).select_from(query.subquery())
-    total = db.scalar(count_stmt) or 0
-
-    order_clauses = {
-        "published_at_desc": [
-            Item.published_at.desc().nullslast(),
-            Item.first_seen_at.desc(),
-            Item.id.desc(),
-        ],
-        "published_at_asc": [
-            Item.published_at.asc().nullsfirst(),
-            Item.first_seen_at.asc(),
-            Item.id.asc(),
-        ],
-        "first_seen_desc": [
-            Item.first_seen_at.desc(),
-            Item.id.desc(),
-        ],
-        "first_seen_asc": [
-            Item.first_seen_at.asc(),
-            Item.id.asc(),
-        ],
-    }
-    order_by = order_clauses[sort]
-
-    rows = db.execute(
-        query.order_by(*order_by).offset((page - 1) * page_size).limit(page_size)
-    ).all()
-
-    item_ids = [row.Item.id for row in rows]
-    tags_by_item, tag_details_by_item = load_tags_for_items(db, item_ids=item_ids)
-
-    entries = [
-        ItemListEntry(
-            id=row.Item.id,
-            feed_id=row.Item.feed_id,
-            feed_name=row.feed_name,
-            url=row.Item.url,
-            canonical_url=row.Item.canonical_url,
-            title=row.Item.title,
-            summary=row.Item.summary,
-            published_at=row.Item.published_at,
-            first_seen_at=row.Item.first_seen_at,
-            status=row.Item.status,
-            classification=row.primary_category,
-            is_read=row.is_read,
-            is_starred=row.is_starred,
-            personal_state_available=isinstance(principal, User),
-            tags=tags_by_item.get(row.Item.id, []),
-            tag_details=tag_details_by_item.get(row.Item.id, []),
-            ai_relevance_score=float(row.ai_relevance_score)
-            if row.ai_relevance_score is not None
-            else None,
-            ai_relevance_label=row.ai_relevance_label,
-            ai_status=row.ai_status,
-        )
-        for row in rows
-    ]
-
-    return ItemListResponse(items=entries, total=total, page=page, page_size=page_size)
+    authorization = get_authorization_context(request)
+    authority = json.dumps({
+        "credential_kind": get_auth_credential_kind(request),
+        "credential_id": str(getattr(request.state, "service_account_credential_id", None)
+                             or getattr(request.state, "api_token_id", None)
+                             or get_current_auth_session_id(request)),
+        "iam_revision": authorization.policy_revision if authorization else None,
+        "credential_grants": sorted(authorization.credential_grants or ()) if authorization else [],
+    }, sort_keys=True)
+    secret = hashlib.sha256(("threatlens-item-library-v1:" + get_settings().jwt_secret).encode()).digest()
+    try:
+        return list_item_library(db, search=search, principal=principal, data_access=data_access,
+                                 authority=authority, cursor_secret=secret, cursor=cursor, page_size=page_size)
+    except ItemLibraryCursorError as exc:
+        raise ApiHTTPException(status_code=422, detail=str(exc), error_code="invalid_item_cursor") from exc
 
 
 @router.get("/{item_id}", response_model=ItemDetailResponse)

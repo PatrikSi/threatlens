@@ -23,8 +23,10 @@ usage accounting and operation receipts. Keep `api`, `worker-ai`,
 `worker-maintenance` and `beat` on the same application revision and environment.
 Follow the deployment's normal backup/migration procedure before recreating
 services; retain its existing Compose project, env file and override arguments.
-Apply migrations through `0127_research_deadlines`, including when upgrading a
-preview database already at `0126_ai_research`. Migration 0127 adds an index for
+Apply all release migrations through `0128_item_navigation`, including when upgrading a
+preview database already at `0126_ai_research`. Migration 0128 requires stopped
+writers and index-build disk/I/O headroom; see [navigation](item-navigation.md).
+Migration 0127 adds an index for
 active deadlines without rewriting history. Migration 0126 refuses downgrade while
 research history or connector configuration remains. This includes retained research AI
 task/usage history after its native sessions have been deleted. Use the normal

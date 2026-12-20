@@ -110,3 +110,9 @@ Index(
     func.coalesce(Item.published_at, Item.first_seen_at),
     Item.id,
 )
+Index(
+    "ix_items_published_navigation",
+    Item.published_at.desc().nulls_last(),
+    Item.first_seen_at.desc(),
+    Item.id.desc(),
+)

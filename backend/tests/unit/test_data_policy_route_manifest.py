@@ -160,22 +160,22 @@ def test_live_manifest_is_the_exact_immutable_canonical_route_contract():
     attestation = validate_route_governance_manifest(app)
 
     assert ROUTE_GOVERNANCE_MANIFEST_VERSION == 1
-    assert len(ROUTE_GOVERNANCE_MANIFEST.entries) == 404
-    assert len({entry.operation for entry in ROUTE_GOVERNANCE_MANIFEST.entries}) == 404
+    assert len(ROUTE_GOVERNANCE_MANIFEST.entries) == 405
+    assert len({entry.operation for entry in ROUTE_GOVERNANCE_MANIFEST.entries}) == 405
     assert ROUTE_GOVERNANCE_MANIFEST_SHA256 == (
-        "444df19bf28c4f65a038742e5cc18d8c051c52398fda7c0f9ec0ae0d7f39d53c"
+        "ff0b70d296d3cefea979d0f97e467f82f57328c2464aae847807874c254bbe76"
     )
     assert attestation.manifest_sha256 == ROUTE_GOVERNANCE_MANIFEST_SHA256
-    assert attestation.declared_operation_count == 404
-    assert attestation.validated_operation_count == 404
-    assert attestation.request_context_operation_count == 191
+    assert attestation.declared_operation_count == 405
+    assert attestation.validated_operation_count == 405
+    assert attestation.request_context_operation_count == 192
     assert attestation.governance_class_counts == (
         ("captured_async", 5),
         ("control_plane", 194),
         ("dynamic_target", 7),
         ("egress_fenced", 3),
         ("public", 11),
-        ("request_context", 184),
+        ("request_context", 185),
     )
     provider_usage = [entry for entry in ROUTE_GOVERNANCE_MANIFEST.entries
                       if entry.operation.path_format == "/v1/ai/ops/providers"]

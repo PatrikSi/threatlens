@@ -349,3 +349,17 @@ def test_service_account_auth_database_failure_returns_retryable_503():
 
     assert raised.value.status_code == 503
     assert raised.value.error_code == "authentication_state_unavailable"
+
+
+@pytest.mark.parametrize("state_filter", ["is_read", "is_starred"])
+def test_count_free_library_rejects_service_account_personal_state(
+    client, db_session, seed_users, state_filter,
+):
+    _account, _assignment, _credential, token = _issue_service_account_token(
+        db_session, seed_users["admin"], permissions=["read:items"], scopes=["read:items"],
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    assert client.get("/items/library", headers=headers).status_code == 200
+    result = client.get("/items/library", params={state_filter: "true"}, headers=headers)
+    assert result.status_code == 400
+    assert result.json()["error"]["code"] == "service_account_user_state_unsupported"

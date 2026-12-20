@@ -67,6 +67,9 @@ class StatsOverviewResponse(WindowedStatsResponse):
     status_breakdown: list[StatusPoint]
     daily_volume: list[DailyVolumePoint]
     feed_breakdown: list[FeedStats]
+    feed_breakdown_total: int = 0
+    feed_breakdown_limit: int | None = None
+    feed_breakdown_truncated: bool = False
     top_domains: list[DomainPoint]
 
 

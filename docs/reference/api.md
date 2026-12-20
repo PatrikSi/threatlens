@@ -5,7 +5,7 @@ This file is generated from the live FastAPI OpenAPI schema. Do not edit it by h
 ## Published Contract
 
 - Schema version: `2.2.0`
-- OpenAPI contract anchor: `openapi-sha256:e3b15770fc7100a26553dbd69661723e6958282f681fc82db59bdf1ad4f7d45a`
+- OpenAPI contract anchor: `openapi-sha256:77d0cc7993f2a76c0d2fd2d50060cbc4a7dcf89b5b0f7a0acb5e4f0b0b3205d5`
 - API service base path: `/v1`
 - Web proxy base path: `/api/v1`
 - Bundled web proxy publishes only `/api/v1/*` plus `/api/openapi.json`.
@@ -1733,6 +1733,28 @@ Error responses retain FastAPI's top-level `detail` field for compatibility and 
   - `page_size` (query, optional): integer
   - `sort` (query, optional): string
 - Responses: `200` `application/json` -> ItemListResponse, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `GET /v1/items/library`
+- Summary: List Item Library Page
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Token scopes: `read:items`
+- Parameters:
+  - `q` (query, optional): Q
+  - `feed_id` (query, optional): Feed Id
+  - `feed_ids` (query, optional): Feed Ids
+  - `tag` (query, optional): Tag
+  - `tags` (query, optional): Tags
+  - `tags_mode` (query, optional): string
+  - `ai_relevance` (query, optional): string
+  - `is_starred` (query, optional): Is Starred
+  - `is_read` (query, optional): Is Read
+  - `since` (query, optional): Since
+  - `until` (query, optional): Until
+  - `has_article` (query, optional): Has Article
+  - `date_basis` (query, optional): string
+  - `cursor` (query, optional): Cursor
+  - `page_size` (query, optional): integer
+  - `sort` (query, optional): string
+- Responses: `200` `application/json` -> ItemLibraryPage, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
 ### `GET /v1/items/{item_id}`
 - Summary: Get Item
 - Auth: ApiTokenBearer or SessionCookieAuth
@@ -2616,6 +2638,7 @@ Error responses retain FastAPI's top-level `detail` field for compatibility and 
 - Parameters:
   - `days` (query, optional): integer
   - `feed_ids` (query, optional): Feed Ids
+  - `feed_limit` (query, optional): Feed Limit
 - Responses: `200` `application/json` -> StatsOverviewResponse, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
 ### `GET /v1/stats/signal-radar`
 - Summary: Get Signal Radar
