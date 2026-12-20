@@ -1025,3 +1025,22 @@ and root Ruff pass. Actual full proxy execution remains a required gate. The
 first native stack trial failed worker health under deliberately reduced local
 CPU quotas and cleaned all owned resources; it is retained as a failed trial,
 not an image pass. Resource/startup diagnosis and another bounded run follow.
+
+
+## 2026-12-20 — Complete three-engine browser qualification
+
+Independent browser qualification at 2aeb8e7e passed 228 engine/case checks:
+165 interactions, 57 real-server workflows and six separately enabled AI
+settings/statistics cases. Zero failures, flakes or retries. Every disabled-AI
+skip in the normal server lanes matched a successful enabled case. Verified
+733 frozen web inputs and 802 backend/runtime inputs, then removed all 22
+owned containers and restored pre-existing ignored logs. Updated the browser
+runbook to the pinned Playwright 1.66.1 image/tooling.
+
+Actual engine versions: Chromium 161.0.8219.4, Firefox 162.0.1, WebKit 27.2,
+Node 22.24.0 and npm 11.21.3 on amd64. Host API fixtures use Python 3.12.3 with
+PostgreSQL 16.14/Redis 7.4.11, distinct from image Python 3.12.16/proxy gates.
+Private summary browser-final/qualification-summary.json has SHA256
+975bb49c4b73b41d8e19719852262117f31a4ebd9a9f99a402a06d2fc9997fd7;
+its complete evidence manifest covers 107 files. Final image, full-suite and
+corrected cursor-bound capacity acceptance remain in progress.

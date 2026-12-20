@@ -6,7 +6,7 @@ intercepts API responses for deterministic asynchronous races. The server suite
 runs real FastAPI, PostgreSQL, Redis, and a controlled OIDC provider. Neither
 suite needs an existing deployment, real account, or deployment `.env`.
 
-Playwright is pinned to 1.64.1 while the 1.65.0/1.65.1 Firefox
+Playwright is pinned to 1.66.1 while the 1.65.0/1.65.1 Firefox
 [ARIA reflection crash](https://github.com/microsoft/playwright/issues/43967)
 awaits a verified stable fix. Axe 4.14 and its full rule set remain enabled.
 The two execution-world regression scenarios must pass with browser-toolchain
