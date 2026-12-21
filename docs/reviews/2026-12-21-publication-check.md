@@ -1,8 +1,10 @@
 # ThreatLens 2.3.0 publication check — 2026-12-21
 
-The initial source/CI snapshot below is historical. The release owner subsequently
-selected official external Redis; the active packaging/source work is tracked in
-the final section. No application release or main merge has occurred.
+The initial source/CI snapshots below are historical. The release owner selected
+official external Redis, and main publication subsequently passed at `80ba431a`.
+The preserved 2.3.0 tag stopped in read-only immutable-image preflight; the final
+section tracks the independently reviewed 2.3.1 recovery. New 2.3.1 hosted gates
+remain required before its application release can be announced.
 
 Source `a90a6e28` was pushed to `maintenance/2026-12-20` and
 [draft PR #56](https://github.com/PatrikSi/threatlens/pull/56) opened for hosted
@@ -235,3 +237,45 @@ native runtime lanes. Final committed source controls still require fresh full
 hosted CI before main/version publication. No main merge, application tag,
 application image publication or production deployment has occurred at this
 checkpoint.
+
+
+## Immutable tag failure and independently reviewed 2.3.1 recovery
+
+The full [main publication50751228272](https://github.com/PatrikSi/threatlens/actions/runs/50751228272)
+passed at80ba431a. Anonymous checks verified all three indexes and their six
+platform manifests/configurations. The [tag run50757158903](https://github.com/PatrikSi/threatlens/actions/runs/50757158903)
+passed all quality, security, source and both native runtime lanes, but its two
+backend rebuilds changed OCI history timestamps. Independent manifest/config
+comparison verifies23 identical compressed filesystem layers and identical runtime
+settings per architecture; only history22/23.created differ. Web/PostgreSQL match.
+The immutable guard rejected the changed backend digests in read-only preflight,
+before recovery upload or promotion writes. Candidate subjects/attestations were
+already uploaded; no immutable or channel-alias change occurred. The [sanitized failure receipt](evidence/2026-12-21-publication-check/immutable-tag-failure.json)
+retains exact subjects and scope. No immutable tag, existing alias or history was
+rewritten. The source-only assets remain public and unchanged.
+
+The preserved tag cannot acquire newer workflow logic through dispatch/rerun.
+Version2.3.1 therefore carries the normal forward recovery. Main builds only
+when all three full-commit indexes are truly absent. Reuse requires the complete
+three-index/six-platform set, exact configs/version/revision and nine original
+main SLSA statements verified by checksum-pinned GitHub CLI2.108.0. Exact
+certificate/source/signer/issuer/repository/owner/hosted-runner bindings prevent
+metadata labels or a custom qualification statement from substituting for genuine
+build provenance. Missing/partial/conflicting or uncertain state fails closed.
+
+One effective digest drives all fresh scans/SPDX/source exports/native runtime/
+promotion gates. Genuine original build attestations remain; fresh SBOM and
+explicit release-qualification attestations describe reuse. Their predicates
+require actual fresh inventory or complete hash-bound recovery/terminal journal/
+verified-alias/canonical-Redis evidence, without asserting a new build. Existing
+immutable collision checks and promotion/recovery code are unchanged.
+
+Independent eight-path review approves aggregate
+d8561a6b3eadfaa34df4e1d2d8862e5fa974b516760349f27a69aa8d7d9fc862. The
+reviewer's38 focused tests, Ruff/actionlint, actual official CLI archive/binary/
+MIT verification and nine actual-main predicate integrations pass. The original
+nine main build statements and all six selectors pass actual read-only
+interoperability. Full working-tree operations:451passes/one explicit skip.
+These results establish the code/evidence contract; new2.3.1 main and tag hosted
+quality/build/scan/native/reuse/attestation/publication gates remain required.
+No 2.3.1 release or production deployment is claimed at this checkpoint.

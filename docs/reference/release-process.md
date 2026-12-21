@@ -70,7 +70,13 @@ not bump or replace the application release version.
 `.github/workflows/publish-images.yml` publishes three multi-architecture
 Linux image families on pushes to `main`, application tags matching `v*.*.*`, and
 manual runs. It first requires quality/security and complete public source
-access, then pushes and scans six exact first-party platform subjects. Redis is
+access, then selects the complete immutable full-commit image set. A new main
+commit builds six platforms only when all three full-SHA indexes are genuinely
+absent. Version-tag runs never rebuild: they require all three existing indexes
+and both exact platforms, configuration/version/revision bindings and original
+main build provenance. Partial sets, conflicting full/short/version aliases,
+missing provenance, authorization/transport errors and malformed data fail closed.
+Redis is
 a pinned official external dependency; its two vendor subjects retain full
 scan/SPDX evidence and are never pushed or attested as ThreatLens builds.
 
@@ -94,7 +100,20 @@ version comments. Dependabot checks those actions weekly and scans both `/` and
 `/docker` for container dependencies. Keep the Trivy CLI version explicit in
 addition to the scanner action reference; the action's default CLI can lag
 security fixes. Registry attestation steps explicitly disable optional artifact
-storage records, preserving their existing permissions and registry behavior.
+storage records. The pinned GitHub CLI 2.108.0 is installed into the runner's task
+directory with archive, executable and MIT-notice hashes. Original main provenance
+is verified from OCI bundles for all six leaves and three indexes, using exact
+source/signer commit, main ref, workflow certificate identity, issuer, numeric
+repository/owner IDs and GitHub-hosted runner identity. Push and authorized manual
+main executions are supported; pull-request or tag-source identities cannot
+substitute for them.
+
+Reuse repeats the full raw scans, SPDX binding, source exports, both native
+runtime gates and promotion checks against the selected digests. Fresh SBOM and
+explicit release-qualification attestations describe these checks. Original
+build provenance is retained and verified; reuse does not mint a claim that the
+tag rebuilt those images. A layer-equivalent rebuild with different metadata is
+still a different immutable digest and must not overwrite the published one.
 
 Python checks audit both the exact application runtime lock and the installed
 backend/SDK test environments, including pip, pytest and their dependencies.
@@ -127,7 +146,7 @@ Tag behavior:
 
 - `main` branch builds publish `:latest`, `:main`, and `:sha-<commit>`.
 - Version tags such as `v1.0.0` publish `:v1.0.0`, `:1.0.0`, `:1.0`, `:latest`, and `:sha-<commit>`.
-- All three owned image families are built for `linux/amd64` and `linux/arm64`.
+- All three owned families qualify exact `linux/amd64` and `linux/arm64` subjects; tags reuse the main build.
 - Immutable `:sha-<full-commit>` manifests are created for all three owned families before mutable channel aliases are moved.
 - Built images receive `org.opencontainers.image.version`, `org.opencontainers.image.created`, and `org.opencontainers.image.revision` labels.
 - Tag builds publish or update a GitHub Release with the image tags, image digests, and OpenAPI contract anchor.
@@ -152,8 +171,11 @@ git add -- VERSION backend/app/version.py docker/backend.Dockerfile \
 git diff --cached --stat
 git diff --cached
 git commit -m "Release version 1.0.0"
+git push origin main
+# Wait for the exact main commit's Publish container images run to succeed.
+# Verify anonymous access to its three indexes and both platforms before tagging.
 git tag -a v1.0.0 -m "ThreatLens v1.0.0"
-git push origin main v1.0.0
+git push origin v1.0.0
 ```
 
 Preserve unrelated staged/unstaged files, local `uv.lock`, backups and credentials.
@@ -161,6 +183,17 @@ Inspect the staged diff and use the repository hygiene rules for raw generated
 legal artifacts; do not normalize upstream copyright bytes to remove whitespace.
 
 Only push the tag after the release commit is on the intended commit. The image workflow rejects a release tag whose `vX.Y.Z` value does not match `VERSION`.
+
+Wait for the tag's complete publication and GitHub release before announcing it.
+If a main promotion is interrupted, retain its acknowledged recovery plan and
+original platform artifacts. Reconcile live state with that plan/journal using
+[Recovery after interrupted promotion](security-assurance.md#recovery-after-interrupted-promotion),
+then retry the failed promotion job with those exact inputs. A new full run
+encountering a partial set or missing original provenance stops for reconciliation. Never resolve it by deleting/replacing immutable tags
+or rebuilding under an existing digest reference. If an already-pushed version
+tag contains release logic that needs a code fix, preserve that tag/evidence and
+qualify a new patch version. The unsuccessful `v2.3.0` publication is the recorded
+example; 2.3.1 carries its recovery fix.
 
 ## Contract Artifact Workflow
 

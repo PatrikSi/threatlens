@@ -91,7 +91,7 @@ RUN python /app/scripts/verify_psycopg_runtime.py --output /tmp/threatlens-psyco
     && rm /tmp/threatlens-psycopg-final-check.json /tmp/threatlens-python-source-final-check.json /tmp/threatlens-backend-source-final-check.json
 
 ARG BUILD_DATE=unknown
-ARG APP_VERSION=2.3.0
+ARG APP_VERSION=2.3.1
 ARG VCS_REF=unknown
 ENV APP_VERSION=${APP_VERSION}
 

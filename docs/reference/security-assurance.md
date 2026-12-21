@@ -51,9 +51,15 @@ finding before the job passes.
 
 Every publication also captures and validates the full vulnerability JSON and
 SPDX inventory for all eight exact platform subjects before promotion, retaining
-both as build artifacts. Only the six owned subjects receive ThreatLens SBOM and
-build-provenance attestations; the three promoted owned indexes receive manifest
-build-provenance attestations. Official Redis retains vendor provenance. Required secret scanning
+both as build artifacts. Fresh owned builds receive six SBOM and six original
+build-provenance attestations, plus three manifest-build attestations. Version
+publication verifies that complete original main provenance and reuses the exact
+subjects. Reuse creates fresh SBOM attestations for the six leaves, plus explicit
+release-qualification attestations for those leaves and the three indexes, without
+claiming a new build. The pinned
+verifier checks certificate-derived source/signer/repository/owner/runner identity;
+the new predicates bind fresh inventories or complete acknowledged promotion
+journals and the canonical Redis dependency. Official Redis retains vendor provenance. Required secret scanning
 and real-proxy actor checks run before promotion. Vulnerability evidence selects
 only the vulnerability scanner; secret findings use the separate sanitizing
 wrapper. Native pre-merge image qualification is a distinct subject kind:

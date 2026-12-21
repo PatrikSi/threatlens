@@ -30,7 +30,7 @@ COPY generate-metadata.sh /usr/share/doc/threatlens-infrastructure/build/
 COPY verify-postgres-source-coverage.sh /usr/share/doc/threatlens-infrastructure/build/
 COPY postgres-source-coverage.json postgres-source-coverage.tsv /usr/share/doc/threatlens-infrastructure/
 ARG BUILD_DATE=unknown
-ARG APP_VERSION=2.3.0
+ARG APP_VERSION=2.3.1
 ARG VCS_REF=unknown
 ENV APP_VERSION=${APP_VERSION}
 RUN BUILD_DATE="$BUILD_DATE" VCS_REF="$VCS_REF" sh /usr/share/doc/threatlens-infrastructure/build/generate-metadata.sh postgres \

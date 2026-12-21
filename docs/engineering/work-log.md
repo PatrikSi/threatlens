@@ -1713,3 +1713,19 @@ and genuine qualification attestation publication remain required.
 
 Next: finalize/review2.3.1 metadata and operator instructions, commit the version,
 push main and require full successful publication before the new version tag.
+
+
+## 2026-12-21 — Prepare version 2.3.1 after immutable preflight protection
+
+Version helper updates application/container/web metadata and both recipe copies;
+API/OpenAPI artifacts are regenerated at2.3.1. The release guide preserves the
+2.3.0 feature/upgrade contract and explains its unsuccessful tag. Operator/security
+instructions now require successful main publication and anonymous access before
+tagging, original-provenance reuse with fresh qualification, and reconciliation
+for partial/missing evidence. The publication ledger and sanitized actual failure
+receipt distinguish identical runtime bytes from changed OCI metadata.
+
+Next: independently review these exact metadata/docs and the final committed
+snapshot, run appropriate operations/lint/version/secret checks, then push main
+for full hosted publication and require success before creating v2.3.1. Existing
+v2.3.0, immutable main subjects, source assets and user files stay preserved.
