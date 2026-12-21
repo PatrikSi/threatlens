@@ -172,3 +172,36 @@ nativeARM qualification still run in hosted CI. New stopped-image capture jobs
 retain actual backend/web package databases before startup, without executing the
 images, to bind the complete source-package union on both architectures. Application
 source assets/coverage remain a separate unfinished unit before publication.
+
+
+## Complete application source controls before public delivery
+
+Actual native package captures from both architecture jobs on `0f79dc15` have
+matching expected labels and verified owned cleanup. GitHub executed synthetic
+merge `f05403dd`; its tree `dd496f19` is byte-identical to the branch tree. This
+is package-image evidence, not an inference that a stopped container executed.
+Both actual container runtime lanes independently passed on that committed C-driver
+source; the newly added source controls still require their final rebuild.
+
+Backend has 100 packages/68 source versions per platform: 65 exact versions in
+the existing PostgreSQL archive and three supplemental source packages/eight
+files. The full supplement and signed snapshots verify against both inventories.
+Its baked drift guard runs as the non-root application user and rejects changed
+packages/source versions. Web has 72 packages per platform, including 21 declared
+source-required packages across 14 exact aports groups. All 181 recipe files and
+172 checksum members verify. Git link blobs/modes are retained without creating
+active links. Twelve nginx notice records cover the six separate vendor packages;
+they are not fabricated aports provenance. Web build checks actual package,
+license and notice state against its controls. Source archives remain outside
+runtime images; tiny access/coverage data and full notices remain in-image.
+
+The independently reviewed combined gate verifies the real shared PostgreSQL
+asset once, then both component-specific application assets anonymously. It
+rejects a backend dependency pointing at another individually valid PG source
+archive, malformed URL values, incomplete coverage, modified bytes and private/
+unavailable source. The 15-minute source job remains bounded for all three assets.
+Source policy exceptions and project-token forwarding were not added. The
+[sanitized preparation receipt](evidence/2026-12-21-publication-check/application-source-delivery.json)
+records exact frozen source and artifact identities. Backend/web source assets
+are ready for source-only publication; their public availability is not yet a
+pass. The release-owner record remains pending until actual anonymous delivery.

@@ -15,7 +15,10 @@ import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from source_metadata import ORIGINS, checksums, cleartext, digest, records, source_files, verify_metadata
+try:
+    from .source_metadata import ORIGINS, checksums, cleartext, digest, records, source_files, verify_metadata
+except ImportError:
+    from source_metadata import ORIGINS, checksums, cleartext, digest, records, source_files, verify_metadata
 
 
 class OfficialRedirects(urllib.request.HTTPRedirectHandler):

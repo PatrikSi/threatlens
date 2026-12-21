@@ -1,0 +1,20 @@
+{
+  "artifact": {
+    "bytes": 135047288,
+    "sha256": "ac1ae4e1fc6798137c67f748aac01ca5d6960ae4067469a242604ec7c866db3b",
+    "source_manifest_sha256": "16bcd7ec822f4190b729288a16edd5232d49dda84a92edfe1ecc63b446109a5c",
+    "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-web-alpine-16bcd7ec822f/web-alpine-sources.zip"
+  },
+  "coverage": "source-coverage.json",
+  "directions": "SOURCE-ACCESS.md",
+  "full_license_texts": [
+    "licenses/GPL-2.0.txt",
+    "licenses/GPL-3.0.txt",
+    "licenses/LGPL-2.1.txt",
+    "licenses/LGPL-3.0.txt",
+    "licenses/MPL-2.0.txt"
+  ],
+  "kind": "web-alpine-corresponding-source",
+  "legal_clearance": false,
+  "schema_version": 1
+}

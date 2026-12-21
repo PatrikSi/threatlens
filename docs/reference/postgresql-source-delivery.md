@@ -3,8 +3,10 @@
 The maintained PostgreSQL image rebuilds the unchanged gosu helper on the patched
 Go toolchain. It also redistributes the pinned official image's Debian and PGDG
 packages. Their notices alone do not supply corresponding source. This document
-covers that PostgreSQL layer; it does not claim to cover backend/web packages or
-give legal clearance for a whole product or service.
+covers that PostgreSQL layer. The separately verified backend supplement reuses
+65 exact source versions from this archive and supplies its three missing source
+packages; that does not make this archive alone a complete backend or web source
+bundle. None of these engineering checks gives whole-product legal clearance.
 
 ## Exact source controls
 

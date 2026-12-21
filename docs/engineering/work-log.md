@@ -1577,3 +1577,45 @@ web source recipes/bytes are being completed separately. The source/publication
 record stays pending until those actual assets and coverage are complete. No main
 merge, application tag/image publication or deployment occurred; user uv.lock,
 backups and global host configuration remain untouched.
+
+## 2026-12-21 — Close application source coverage and the combined source gate
+
+Both native 0f79 jobs passed actual C-driver container startup/runtime/image scans.
+Their stopped-image package captures have expected source/version labels and
+verified cleanup. The synthetic merge f05403dd tree dd496f19 equals the 0f79
+committed tree. Source captures alone are not runtime execution proof; the jobs'
+actual server checks are separate. New tiny source controls still need their own
+committed rebuild and native qualification.
+
+Backend source closure: 100 packages/68 source versions on each real platform,
+65 exact shared PG sources plus 3 supplemental sources / 8 files. Complete 46,334,632-byte
+ZIP SHA 2705d68b6938f735afda34ec04965e98aa69c13dfffed2949536b24e6dc7dcba
+verifies actual source tuples, signed snapshots and every member. Independent
+13-path review approved 1b8780b54bb3e18c7fbe6da76067cf4d57ae7f5f02dd501840dd8aef586c0c50.
+The default-app/read-only drift guard passes on d95ad75c; package or version drift
+cannot bypass it. Original PG format/data remain unchanged; only its Python
+package/CLI import compatibility was corrected for reuse.
+
+Web source closure: 72 APKs / 21 declared source-required packages per platform,
+14 groups/181 full recipe files/172 checksum members / 129,579,781 source bytes.
+Inert original Git link blobs/modes and reconstruction instructions preserve the
+source without active symlinks. The six nginx vendor packages have 12 verified
+notice records on their separate BSD route. Source ZIP 135,047,288 bytes,
+SHA ac1ae4e1fc6798137c67f748aac01ca5d6960ae4067469a242604ec7c866db3b.
+Independent13-path review approved 1aa2dc3c0c46647e08247552f81a28662eb5fc348780cb622b8aa2aa766ac59d;
+27 focused tests, Ruff, ShellCheck and actual native control checks pass.
+
+Root's combined publication gate now requires all three exact source assets,
+binds the backend's shared PG identity to the actual verified canonical PG asset,
+and performs anonymous full byte/member verification before binary pushes.
+Independent review found and fixed the missing shared-asset binding and malformed
+URL object failure;7 application gate+6 record+16 legacy PG cases pass. The source
+job budget is 15 min for the required 823 MB downloads. No exception/skip/token
+forwarding was introduced. Actual local namespace API verification of both
+complete application archives passes; neither is yet a public availability pass.
+
+The source-only assets are ready for publication after this reviewed feature
+commit. Next: upload immutable source-only releases, perform actual anonymous
+combined verification, record the real source disposition, push the final branch
+and require green full/native CI before main/tag publication. No main/application
+release or deployment occurred; user uv.lock/backups/global configuration preserved.

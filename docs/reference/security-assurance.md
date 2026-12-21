@@ -247,17 +247,35 @@ inventories bind a small build-time coverage manifest; any missing or changed
 source tuple/inventory fails the image build. The source bundle contains all
 required descriptors/archive members and signed repository snapshots. See
 [PostgreSQL source delivery](postgresql-source-delivery.md) for its exact scope,
-verification and maintenance procedure. This PG bundle does not claim to cover
-backend/web packages or establish whole-release legal clearance.
+verification and maintenance procedure. The backend supplement explicitly reuses 65 exact source versions from this
+PG archive and supplies its three additional source packages. That relation is
+validated against both actual backend inventories; the PG archive alone does not
+cover the backend or web image.
 
 A resolved record must also pin the canonical public source asset URL, complete
 ZIP SHA-256, byte count and source-manifest identity. Before permitting any binary
-push, the gate downloads that asset anonymously, verifies its complete checksum,
-exact controls, signed-metadata bytes and every source member. A private,
+push, the gate downloads that asset and both component-specific application
+source assets anonymously, verifies complete checksums, exact controls,
+signed-metadata/recipe bytes and every source member. The backend shared-PG
+identity must equal the PG asset actually verified by that combined gate; two
+individually valid but different dependencies cannot substitute for each other. A private,
 unavailable, changed or incomplete artifact fails closed. Temporary signed CDN
 redirect URLs and credentials are neither recorded nor sent as project tokens.
 Do not overwrite or delete a source asset referenced by published binaries;
 retain equivalent source access while those binaries remain available.
+
+Backend preferred Python sources and rebuild/replacement instructions are kept
+in-image. Its separate APT supplement is identified by
+`config/releases/backend-apt-source-access.json`; the web Alpine source archive
+is identified by `web/compliance/source-access.json`. Complete source archives,
+raw two-platform package evidence and tiny build-time coverage controls are
+separate from public-access proof. Build and CI gates reject the relevant package/version, source-origin/commit,
+license or required-notice drift instead of silently reusing an older source
+set. Backend builds directly bind package/source inventory; the web build also
+binds its license and notice controls, with legal-artifact parity checked in CI. Web aports symbolic links are preserved as inert exact Git
+link blobs with original modes and reconstruction instructions; archives never
+create active links. The six nginx vendor packages retain their separate BSD
+notices and are not represented as aports source coverage.
 
 Redis is an upstream dependency. ThreatLens does not select SSPLv1 as a new Redis
 redistribution basis or publish a Redis derivative image. The exact

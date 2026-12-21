@@ -1,0 +1,382 @@
+{
+  "schema_version": 1,
+  "kind": "backend-apt-supplement",
+  "scope": "Exact source union from actual native AMD64 and ARM64 backend package databases; stopped-image metadata capture is separate from runtime qualification.",
+  "inventory_sha256": {
+    "linux/amd64": "b9e69a2429bdb347c939e7fae60b147a11c70e84a0d9a16590a201beef1cdee6",
+    "linux/arm64": "9cc4d246ae62d1e2864533b546da88346d7f816da3e353f2429229e20a74c5aa"
+  },
+  "shared_pg_source_manifest_sha256": "9385cb218b402e9943d7616241b296987e693df37bb35187351e89d670e319f6",
+  "shared_sources": [
+    {
+      "source": "acl",
+      "version": "2.3.2-2"
+    },
+    {
+      "source": "adduser",
+      "version": "3.152"
+    },
+    {
+      "source": "apt",
+      "version": "3.0.4"
+    },
+    {
+      "source": "attr",
+      "version": "1:2.5.2-3"
+    },
+    {
+      "source": "audit",
+      "version": "1:4.0.2-2+deb13u1"
+    },
+    {
+      "source": "base-files",
+      "version": "13.8+deb13u8"
+    },
+    {
+      "source": "base-passwd",
+      "version": "3.6.7"
+    },
+    {
+      "source": "bash",
+      "version": "5.2.37-2"
+    },
+    {
+      "source": "bzip2",
+      "version": "1.0.8-6"
+    },
+    {
+      "source": "cdebconf",
+      "version": "0.280"
+    },
+    {
+      "source": "coreutils",
+      "version": "9.7-3"
+    },
+    {
+      "source": "cyrus-sasl2",
+      "version": "2.1.28+dfsg1-9"
+    },
+    {
+      "source": "dash",
+      "version": "0.5.12-12"
+    },
+    {
+      "source": "db5.3",
+      "version": "5.3.28+dfsg2-9"
+    },
+    {
+      "source": "debconf",
+      "version": "1.5.91"
+    },
+    {
+      "source": "debian-archive-keyring",
+      "version": "2025.1"
+    },
+    {
+      "source": "debianutils",
+      "version": "5.23.2"
+    },
+    {
+      "source": "diffutils",
+      "version": "1:3.10-4"
+    },
+    {
+      "source": "dpkg",
+      "version": "1.22.22"
+    },
+    {
+      "source": "e2fsprogs",
+      "version": "1.47.2-3"
+    },
+    {
+      "source": "findutils",
+      "version": "4.10.0-3"
+    },
+    {
+      "source": "gcc-14",
+      "version": "14.2.0-19"
+    },
+    {
+      "source": "gdbm",
+      "version": "1.24-2"
+    },
+    {
+      "source": "glibc",
+      "version": "2.41-12+deb13u6"
+    },
+    {
+      "source": "gmp",
+      "version": "2:6.3.0+dfsg-3"
+    },
+    {
+      "source": "grep",
+      "version": "3.11-4"
+    },
+    {
+      "source": "gzip",
+      "version": "1.13-1+deb13u1"
+    },
+    {
+      "source": "hostname",
+      "version": "3.25"
+    },
+    {
+      "source": "init-system-helpers",
+      "version": "1.69~deb13u1"
+    },
+    {
+      "source": "keyutils",
+      "version": "1.6.3-6"
+    },
+    {
+      "source": "krb5",
+      "version": "1.21.3-5+deb13u2"
+    },
+    {
+      "source": "libbsd",
+      "version": "0.12.2-2"
+    },
+    {
+      "source": "libcap-ng",
+      "version": "0.8.5-4"
+    },
+    {
+      "source": "libcap2",
+      "version": "1:2.75-10+deb13u1"
+    },
+    {
+      "source": "libffi",
+      "version": "3.4.8-2"
+    },
+    {
+      "source": "libmd",
+      "version": "1.1.0-2"
+    },
+    {
+      "source": "libseccomp",
+      "version": "2.6.0-2"
+    },
+    {
+      "source": "libselinux",
+      "version": "3.8.1-1"
+    },
+    {
+      "source": "libsemanage",
+      "version": "3.8.1-1"
+    },
+    {
+      "source": "libsepol",
+      "version": "3.8.1-1"
+    },
+    {
+      "source": "libxcrypt",
+      "version": "1:4.4.38-1"
+    },
+    {
+      "source": "libzstd",
+      "version": "1.5.7+dfsg-1+deb13u1"
+    },
+    {
+      "source": "lz4",
+      "version": "1.10.0-4"
+    },
+    {
+      "source": "mawk",
+      "version": "1.3.4.20250131-1"
+    },
+    {
+      "source": "ncurses",
+      "version": "6.5+20250216-2"
+    },
+    {
+      "source": "netbase",
+      "version": "6.5"
+    },
+    {
+      "source": "nettle",
+      "version": "3.10.1-1"
+    },
+    {
+      "source": "openldap",
+      "version": "2.6.10+dfsg-1"
+    },
+    {
+      "source": "openssl",
+      "version": "3.5.10-1~deb13u1"
+    },
+    {
+      "source": "pam",
+      "version": "1.7.0-5"
+    },
+    {
+      "source": "pcre2",
+      "version": "10.46-1~deb13u3"
+    },
+    {
+      "source": "perl",
+      "version": "5.40.1-6+deb13u1"
+    },
+    {
+      "source": "readline",
+      "version": "8.2-6"
+    },
+    {
+      "source": "rust-sequoia-sqv",
+      "version": "1.3.0-3"
+    },
+    {
+      "source": "sed",
+      "version": "4.9-2+deb13u1"
+    },
+    {
+      "source": "shadow",
+      "version": "1:4.17.5-0+deb13u1"
+    },
+    {
+      "source": "sqlite3",
+      "version": "3.46.1-7+deb13u2"
+    },
+    {
+      "source": "systemd",
+      "version": "257.13-1~deb13u1"
+    },
+    {
+      "source": "sysvinit",
+      "version": "3.14-4"
+    },
+    {
+      "source": "tar",
+      "version": "1.35+dfsg-3.1"
+    },
+    {
+      "source": "tzdata",
+      "version": "2026f-0+deb13u1"
+    },
+    {
+      "source": "util-linux",
+      "version": "2.41.5-0+deb13u1"
+    },
+    {
+      "source": "xxhash",
+      "version": "0.8.3-2"
+    },
+    {
+      "source": "xz-utils",
+      "version": "5.8.1-1+deb13u2"
+    },
+    {
+      "source": "zlib",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+    }
+  ],
+  "sources": [
+    {
+      "source": "ca-certificates",
+      "version": "20250419+deb13u1",
+      "origin": "debian-trixie",
+      "directory": "pool/main/c/ca-certificates",
+      "files": [
+        {
+          "sha256": "347487e99c0b9f09150c8d78ad03e3552545c3904d5e0d7f731ef2ef79d484d4",
+          "size": 1924,
+          "file": "ca-certificates_20250419+deb13u1.dsc"
+        },
+        {
+          "sha256": "1b2e3d0b90cfc62ac8033d64e18ea4649fbb2a01c937c9ac9d36e762da6b9446",
+          "size": 277284,
+          "file": "ca-certificates_20250419+deb13u1.tar.xz"
+        }
+      ]
+    },
+    {
+      "source": "fonts-dejavu",
+      "version": "2.37-8",
+      "origin": "debian-trixie",
+      "directory": "pool/main/f/fonts-dejavu",
+      "files": [
+        {
+          "sha256": "219f7f8fba98827caaa296520730171ec230d3090ed8b6d663edb66839b48847",
+          "size": 2156,
+          "file": "fonts-dejavu_2.37-8.dsc"
+        },
+        {
+          "sha256": "4b21c5203f792343d5e90ab1cb0cf07e99887218abe3d83cd9a98cea9085e799",
+          "size": 12050109,
+          "file": "fonts-dejavu_2.37.orig.tar.bz2"
+        },
+        {
+          "sha256": "2401402245dec8a59fc5f0f8eff76d203a38440797f7f223e1d044e07c2d41fb",
+          "size": 13176,
+          "file": "fonts-dejavu_2.37-8.debian.tar.xz"
+        }
+      ]
+    },
+    {
+      "source": "postgresql-17",
+      "version": "17.12-0+deb13u1",
+      "origin": "debian-trixie",
+      "directory": "pool/main/p/postgresql-17",
+      "files": [
+        {
+          "sha256": "e406fdcde8e58a616e65b84237ca1f1d92605ad4c3fc5a5264815439b8fc1611",
+          "size": 4522,
+          "file": "postgresql-17_17.12-0+deb13u1.dsc"
+        },
+        {
+          "sha256": "9cf136a703d8ee2f83465c43be4e9e8e7930c82b0bfba13be7e2537be769ac55",
+          "size": 22292547,
+          "file": "postgresql-17_17.12.orig.tar.bz2"
+        },
+        {
+          "sha256": "2e02b8b27ec24abf8ee8ed3395703b02708bdf35284b65b254e84bc27351b5b6",
+          "size": 35996,
+          "file": "postgresql-17_17.12-0+deb13u1.debian.tar.xz"
+        }
+      ]
+    }
+  ],
+  "indexes": {
+    "debian-trixie": {
+      "base_url": "https://deb.debian.org/debian/",
+      "suite": "trixie",
+      "index": "Sources.xz",
+      "index_sha256": "b449439c113900c8607c1005f7a1ec0704d0f3b7376ba312b2150c79e4e4e06c",
+      "inrelease_sha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+      "keyring": "debian-archive-keyring.gpg",
+      "keyring_sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017"
+    },
+    "debian-updates": {
+      "base_url": "https://deb.debian.org/debian/",
+      "suite": "trixie-updates",
+      "index": "Sources.xz",
+      "index_sha256": "810077786dba4b427b1f8aa18a6a3e72cf3e4226cd1c52dea02e91de020bdf50",
+      "inrelease_sha256": "ee4f0ff08231b30476595c8cc0df593a2ed88405c37bf8ea915fa1bd1eff1ca7",
+      "keyring": "debian-archive-keyring.gpg",
+      "keyring_sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017"
+    },
+    "debian-security": {
+      "base_url": "https://security.debian.org/debian-security/",
+      "suite": "trixie-security",
+      "index": "Sources.xz",
+      "index_sha256": "b1e36f9febe590ba66df19980a3656db93eddb40d53e0d6ef9e13d1809933314",
+      "inrelease_sha256": "a582f9b02be5ec8a40a4af422e046b361f57d268b475f5091164a45a638b0b55",
+      "keyring": "debian-archive-keyring.gpg",
+      "keyring_sha256": "506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017"
+    },
+    "pgdg": {
+      "base_url": "https://apt.postgresql.org/pub/repos/apt/",
+      "suite": "trixie-pgdg",
+      "index": "Sources.gz",
+      "index_sha256": "6e6f21c84c7a46d700af26a6edbc34af86cd4a7baae464f87e14a2b9612976b9",
+      "inrelease_sha256": "8916b73a62855fdfefd18e63f568b34084f5e19c7a11d57aab898c414f2d03d2",
+      "keyring": "postgres.gpg",
+      "keyring_sha256": "48edcdf3abaa96ef21006f4d1bd6f4c0d9114795d0fe8ef0180d354516fdb4c7"
+    }
+  },
+  "shared_pg_artifact": {
+    "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-postgres-16.16-9385cb218b40/postgres-16.16-apt-sources.zip",
+    "sha256": "5982592bbba9f1a17b10774bfaa3857dec3100e6cb4f236a61cb864a44d1814c",
+    "source_manifest_sha256": "9385cb218b402e9943d7616241b296987e693df37bb35187351e89d670e319f6",
+    "bytes": 642043937
+  }
+}

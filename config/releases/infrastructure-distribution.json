@@ -13,13 +13,29 @@
   ],
   "source_delivery_references": [
     "https://github.com/PatrikSi/threatlens/releases/download/sources-postgres-16.16-9385cb218b40/postgres-16.16-apt-sources.zip",
+    "https://github.com/PatrikSi/threatlens/releases/download/sources-backend-apt-d7ce9158a3e9/backend-apt-sources.zip",
+    "https://github.com/PatrikSi/threatlens/releases/download/sources-web-alpine-16bcd7ec822f/web-alpine-sources.zip",
     "docs/reference/postgresql-source-delivery.md"
   ],
-  "note": "Redis is consumed directly from the official image and is not redistributed by ThreatLens. Exact PostgreSQL source bytes and anonymous public access are verified; final scoped distribution disposition remains pending application source closure and final committed runtime/release qualification. No legal-clearance claim or license change.",
+  "note": "Exact PostgreSQL, backend and web source bytes/controls and both native package inventories are independently verified. PostgreSQL public access is verified; backend/web source assets and the combined anonymous delivery gate are prepared but not yet publicly qualified. Disposition remains pending until actual public source verification; runtime/source/code gates are separate and no legal clearance is claimed.",
   "source_artifact": {
     "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-postgres-16.16-9385cb218b40/postgres-16.16-apt-sources.zip",
     "sha256": "5982592bbba9f1a17b10774bfaa3857dec3100e6cb4f236a61cb864a44d1814c",
     "source_manifest_sha256": "9385cb218b402e9943d7616241b296987e693df37bb35187351e89d670e319f6",
     "bytes": 642043937
+  },
+  "application_source_artifacts": {
+    "backend": {
+      "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-backend-apt-d7ce9158a3e9/backend-apt-sources.zip",
+      "source_manifest_sha256": "d7ce9158a3e9db04035c1ba32c029effca4bcaa0e9f907a64a25498e7190c610",
+      "sha256": "2705d68b6938f735afda34ec04965e98aa69c13dfffed2949536b24e6dc7dcba",
+      "bytes": 46334632
+    },
+    "web": {
+      "bytes": 135047288,
+      "sha256": "ac1ae4e1fc6798137c67f748aac01ca5d6960ae4067469a242604ec7c866db3b",
+      "source_manifest_sha256": "16bcd7ec822f4190b729288a16edd5232d49dda84a92edfe1ecc63b446109a5c",
+      "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-web-alpine-16bcd7ec822f/web-alpine-sources.zip"
+    }
   }
 }

@@ -61,6 +61,10 @@ RUN chmod +x /tmp/generate_frontend_os_package_artifacts.sh \
 COPY compliance/LICENSE /usr/share/doc/threatlens/LICENSE
 COPY compliance/README.md /usr/share/doc/threatlens/README.md
 COPY compliance/licenses/ /usr/share/doc/threatlens/licenses/
+COPY compliance/SOURCE-ACCESS.md compliance/source-access.json compliance/source-coverage.json compliance/source-coverage.tsv compliance/source-inventories.tsv compliance/source-notice-paths.txt compliance/source-materials.sha256 /usr/share/doc/threatlens/
+COPY compliance/verify_source_coverage.sh /tmp/verify_source_coverage.sh
+RUN /bin/sh /tmp/verify_source_coverage.sh /usr/share/doc/threatlens \
+    && rm -f /tmp/verify_source_coverage.sh
 COPY --from=build /tmp/frontend-runtime-dependencies.txt /usr/share/doc/threatlens/frontend-runtime-dependencies.txt
 COPY --from=build /tmp/frontend-docs/frontend-runtime-package-metadata.json /usr/share/doc/threatlens/frontend-runtime-package-metadata.json
 COPY --from=build /tmp/frontend-docs/frontend-runtime-package-legal /usr/share/doc/threatlens/frontend-runtime-package-legal

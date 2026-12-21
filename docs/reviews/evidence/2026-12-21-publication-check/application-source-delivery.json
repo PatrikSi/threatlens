@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "assessed": "2026-12-21",
+  "status": "Actual complete local source archives and independently reviewed build/publication controls; new application source assets not yet public",
+  "backend": {
+    "artifact": {
+      "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-backend-apt-d7ce9158a3e9/backend-apt-sources.zip",
+      "source_manifest_sha256": "d7ce9158a3e9db04035c1ba32c029effca4bcaa0e9f907a64a25498e7190c610",
+      "sha256": "2705d68b6938f735afda34ec04965e98aa69c13dfffed2949536b24e6dc7dcba",
+      "bytes": 46334632
+    },
+    "actual_architectures": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "packages_each": 100,
+    "source_versions_each": 68,
+    "shared_pg_source_versions": 65,
+    "supplemental_source_versions": 3,
+    "supplemental_source_files": 8,
+    "actual_raw_capture_revision": "f05403dd562e3b48501fdbfd922ffdd77f610dbd",
+    "actual_raw_capture_tree": "dd496f19524a401c343dd5f1753c0cc8d48fcda2",
+    "capture_tree_equals_committed_0f79_tree": true,
+    "build_guard_default_app_read_only": "passed",
+    "source_aggregate_sha256": "1b8780b54bb3e18c7fbe6da76067cf4d57ae7f5f02dd501840dd8aef586c0c50",
+    "public_availability_verified": false
+  },
+  "web": {
+    "artifact": {
+      "bytes": 135047288,
+      "sha256": "ac1ae4e1fc6798137c67f748aac01ca5d6960ae4067469a242604ec7c866db3b",
+      "source_manifest_sha256": "16bcd7ec822f4190b729288a16edd5232d49dda84a92edfe1ecc63b446109a5c",
+      "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-web-alpine-16bcd7ec822f/web-alpine-sources.zip"
+    },
+    "actual_architectures": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "packages_each": 72,
+    "declared_source_required_packages_each": 21,
+    "exact_recipe_groups": 14,
+    "recipe_files": 181,
+    "checksum_source_members": 172,
+    "upstream_source_bytes": 129579781,
+    "nginx_vendor_notice_records": 12,
+    "nginx_packages_with_separate_bsd_route": 6,
+    "active_archive_symlinks": false,
+    "original_git_modes_and_link_blobs_preserved": true,
+    "source_aggregate_sha256": "1aa2dc3c0c46647e08247552f81a28662eb5fc348780cb622b8aa2aa766ac59d",
+    "public_availability_verified": false
+  },
+  "global_gate": {
+    "actual_three_asset_verification_required": true,
+    "shared_pg_dependency_exactly_bound": true,
+    "backend_web_namespaces_distinct": true,
+    "project_tokens_forwarded": false,
+    "malformed_url_values_fail_closed": true,
+    "timeout_minutes": 15,
+    "focused_application_gate_cases": 7,
+    "distribution_record_cases": 6,
+    "legacy_pg_delivery_cases": 16
+  },
+  "legal_clearance": false,
+  "application_images_published": false
+}

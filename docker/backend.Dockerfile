@@ -64,6 +64,7 @@ RUN chmod +x /app/scripts/start-api.sh \
     && cp /app/compliance/README.md /usr/share/doc/threatlens/README.md \
     && cp /app/compliance/licenses/*.txt /usr/share/doc/threatlens/licenses/ \
     && cp /app/compliance/psycopg-source.json /app/compliance/python-sources.json /app/compliance/psycopg-build.md /usr/share/doc/threatlens/psycopg-build/ \
+    && cp /app/compliance/backend-apt-source-*.json /app/compliance/SOURCE-ACCESS.md /usr/share/doc/threatlens/ \
     && cp /app/compliance/psycopg/*.txt /usr/share/doc/threatlens/psycopg-build/ \
     && cp /app/compliance/recipes/backend.Dockerfile /usr/share/doc/threatlens/psycopg-build/backend.Dockerfile \
     && cp /app/scripts/verify_psycopg_runtime.py /usr/share/doc/threatlens/psycopg-build/verify_psycopg_runtime.py \
@@ -78,6 +79,7 @@ RUN chmod +x /app/scripts/start-api.sh \
       --skip-frontend
 RUN python /app/scripts/verify_psycopg_runtime.py --output /usr/share/doc/threatlens/psycopg-build/runtime-verification.json
 RUN python /app/scripts/verify_python_source_materials.py --output /usr/share/doc/threatlens/psycopg-build/python-source-verification.json
+RUN python /app/scripts/verify_backend_source_coverage.py --output /usr/share/doc/threatlens/backend-source-verification.json
 RUN chmod -R a+rX /usr/share/doc/threatlens \
     && addgroup --system app && adduser --system --ingroup app app && chown -R app:app /app
 
@@ -85,7 +87,8 @@ ENV PYTHONPATH=/app
 USER app
 RUN python /app/scripts/verify_psycopg_runtime.py --output /tmp/threatlens-psycopg-final-check.json \
     && python /app/scripts/verify_python_source_materials.py --output /tmp/threatlens-python-source-final-check.json \
-    && rm /tmp/threatlens-psycopg-final-check.json /tmp/threatlens-python-source-final-check.json
+    && python /app/scripts/verify_backend_source_coverage.py --output /tmp/threatlens-backend-source-final-check.json \
+    && rm /tmp/threatlens-psycopg-final-check.json /tmp/threatlens-python-source-final-check.json /tmp/threatlens-backend-source-final-check.json
 
 ARG BUILD_DATE=unknown
 ARG APP_VERSION=2.3.0

@@ -1,0 +1,4142 @@
+{
+  "kind": "web-alpine-corresponding-source",
+  "legal_clearance": false,
+  "packages": {
+    "linux/amd64": [
+      {
+        "architecture": "x86_64",
+        "commit": "60a7585bbab2fa0f762504eb617dbca90216e31f",
+        "homepage": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+        "license": "GPL-2.0-only",
+        "origin": "alpine-baselayout",
+        "package": "alpine-baselayout",
+        "requires_source": true,
+        "version": "3.7.2-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "60a7585bbab2fa0f762504eb617dbca90216e31f",
+        "homepage": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+        "license": "GPL-2.0-only",
+        "origin": "alpine-baselayout",
+        "package": "alpine-baselayout-data",
+        "requires_source": true,
+        "version": "3.7.2-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "b9f23becced4d7b3ccc0fa0f28530243ccd314a0",
+        "homepage": "https://alpinelinux.org",
+        "license": "MIT",
+        "origin": "alpine-keys",
+        "package": "alpine-keys",
+        "requires_source": false,
+        "version": "2.6-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "105b835acd9971b9770fb61f5a1ddcc133c180dc",
+        "homepage": "https://alpinelinux.org",
+        "license": "MIT",
+        "origin": "alpine-base",
+        "package": "alpine-release",
+        "requires_source": false,
+        "version": "3.24.4-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "ca6a710df98ad5e2b596cf06b44cd82a5ceefc4e",
+        "homepage": "https://aomedia.org/",
+        "license": "BSD-2-Clause AND custom",
+        "origin": "aom",
+        "package": "aom-libs",
+        "requires_source": false,
+        "version": "3.14.1-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "ec050a76f2de9eb905cd6e07905f30b1a6d5cd06",
+        "homepage": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+        "license": "GPL-2.0-only",
+        "origin": "apk-tools",
+        "package": "apk-tools",
+        "requires_source": true,
+        "version": "3.0.13-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "8313352127992a9d82e2c2024494f6c38a4dffb4",
+        "homepage": "https://github.com/google/brotli",
+        "license": "MIT",
+        "origin": "brotli",
+        "package": "brotli-libs",
+        "requires_source": false,
+        "version": "1.2.1-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+        "homepage": "https://busybox.net/",
+        "license": "GPL-2.0-only",
+        "origin": "busybox",
+        "package": "busybox",
+        "requires_source": true,
+        "version": "1.37.0-r35"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+        "homepage": "https://busybox.net/",
+        "license": "GPL-2.0-only",
+        "origin": "busybox",
+        "package": "busybox-binsh",
+        "requires_source": true,
+        "version": "1.37.0-r35"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "50f178d7a4c30ea44b54b7d4731ab58558c38b14",
+        "homepage": "https://c-ares.org/",
+        "license": "MIT",
+        "origin": "c-ares",
+        "package": "c-ares",
+        "requires_source": false,
+        "version": "1.34.9-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "e78f5987166c6ffbe23f6472e2e8f040298fe2da",
+        "homepage": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+        "license": "MPL-2.0 AND MIT",
+        "origin": "ca-certificates",
+        "package": "ca-certificates",
+        "requires_source": true,
+        "version": "20261020-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "e78f5987166c6ffbe23f6472e2e8f040298fe2da",
+        "homepage": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+        "license": "MPL-2.0 AND MIT",
+        "origin": "ca-certificates",
+        "package": "ca-certificates-bundle",
+        "requires_source": true,
+        "version": "20261020-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "c65a7b3f6d6bc4b3c0a8a6fff759d8fd05a167ce",
+        "homepage": "https://curl.se/",
+        "license": "curl",
+        "origin": "curl",
+        "package": "curl",
+        "requires_source": false,
+        "version": "8.23.0-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "07061cb5a28861b108b09adc09ebd4fd962e549f",
+        "homepage": "https://www.freedesktop.org/wiki/Software/fontconfig",
+        "license": "MIT",
+        "origin": "fontconfig",
+        "package": "fontconfig",
+        "requires_source": false,
+        "version": "2.17.1-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "ad16b0afc1a315c4095a75ff72ebbe3cfa29b671",
+        "homepage": "https://www.freetype.org/",
+        "license": "FTL OR GPL-2.0-or-later",
+        "origin": "freetype",
+        "package": "freetype",
+        "requires_source": true,
+        "version": "2.14.3-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "6db81e6559d66572861f28962c24459c4a583da1",
+        "homepage": "http://www.maxmind.com/app/ip-location",
+        "license": "LGPL-2.1-or-later",
+        "origin": "geoip",
+        "package": "geoip",
+        "requires_source": true,
+        "version": "1.6.12-r6"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391",
+        "homepage": "https://www.gnu.org/software/gettext/gettext.html",
+        "license": "GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT",
+        "origin": "gettext",
+        "package": "gettext-envsubst",
+        "requires_source": true,
+        "version": "1.0-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "ec050a76f2de9eb905cd6e07905f30b1a6d5cd06",
+        "homepage": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+        "license": "GPL-2.0-only",
+        "origin": "apk-tools",
+        "package": "libapk",
+        "requires_source": true,
+        "version": "3.0.13-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "7c091e42619c47958002c5de53dd7f02dd4c83ac",
+        "homepage": "https://aomediacodec.github.io/av1-avif/",
+        "license": "BSD-2-Clause",
+        "origin": "libavif",
+        "package": "libavif",
+        "requires_source": false,
+        "version": "1.4.1-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "02365e78d654a7beb23fd35d7d69f4a649009ede",
+        "homepage": "https://libbsd.freedesktop.org/",
+        "license": "BSD-3-Clause",
+        "origin": "libbsd",
+        "package": "libbsd",
+        "requires_source": false,
+        "version": "0.12.2-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "33283848034c9885d984c8e8697c645c57324938",
+        "homepage": "https://sourceware.org/bzip2/",
+        "license": "bzip2-1.0.6",
+        "origin": "bzip2",
+        "package": "libbz2",
+        "requires_source": false,
+        "version": "1.0.8-r6"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "cfb6d6707229d0229667025f983ba271d3c02bec",
+        "homepage": "https://www.openssl.org/",
+        "license": "Apache-2.0",
+        "origin": "openssl",
+        "package": "libcrypto3",
+        "requires_source": false,
+        "version": "3.5.10-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "c65a7b3f6d6bc4b3c0a8a6fff759d8fd05a167ce",
+        "homepage": "https://curl.se/",
+        "license": "curl",
+        "origin": "curl",
+        "package": "libcurl",
+        "requires_source": false,
+        "version": "8.23.0-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "6a13170ddff8fdf27712aa7d0e5437aa2407ff56",
+        "homepage": "https://code.videolan.org/videolan/dav1d",
+        "license": "BSD-2-Clause",
+        "origin": "dav1d",
+        "package": "libdav1d",
+        "requires_source": false,
+        "version": "1.5.3-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "7c805161e588c028cdee3f19f500849fb2c75d42",
+        "homepage": "https://www.thrysoee.dk/editline",
+        "license": "BSD-3-Clause",
+        "origin": "libedit",
+        "package": "libedit",
+        "requires_source": false,
+        "version": "20260508.3.1-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "e3335f476c69ffe92817447e265ce2f18323e4ae",
+        "homepage": "https://libexpat.github.io/",
+        "license": "MIT",
+        "origin": "expat",
+        "package": "libexpat",
+        "requires_source": false,
+        "version": "2.11.0-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "423a8ad043d07f2c7546c8ec3e2b0384cda360ae",
+        "homepage": "https://gcc.gnu.org",
+        "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+        "origin": "gcc",
+        "package": "libgcc",
+        "requires_source": true,
+        "version": "15.2.0-r5"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "bf4ebac970366eda6cc26aa61c8dddae0d6916ee",
+        "homepage": "https://libgd.github.io/",
+        "license": "GD",
+        "origin": "gd",
+        "package": "libgd",
+        "requires_source": false,
+        "version": "2.3.3-r10"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "d4941e833167c30aa1172e6d8420d084698254ab",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "X11",
+        "origin": "libice",
+        "package": "libice",
+        "requires_source": false,
+        "version": "1.1.2-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "8240e09aa2fdd8f9979b2016be082273965aff0c",
+        "homepage": "https://www.gnu.org/software/libidn#libidn2",
+        "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+        "origin": "libidn2",
+        "package": "libidn2",
+        "requires_source": true,
+        "version": "2.3.8-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391",
+        "homepage": "https://www.gnu.org/software/gettext/gettext.html",
+        "license": "LGPL-2.1-or-later",
+        "origin": "gettext",
+        "package": "libintl",
+        "requires_source": true,
+        "version": "1.0-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "5fe6bebf850fc964a8525c81548397c39cb6f7cd",
+        "homepage": "https://libjpeg-turbo.org/",
+        "license": "BSD-3-Clause AND IJG AND Zlib",
+        "origin": "libjpeg-turbo",
+        "package": "libjpeg-turbo",
+        "requires_source": false,
+        "version": "3.1.3-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "08a54817abfdc81f83ae2cac4c37057632fbfab7",
+        "homepage": "https://github.com/maxmind/libmaxminddb",
+        "license": "Apache-2.0",
+        "origin": "libmaxminddb",
+        "package": "libmaxminddb-libs",
+        "requires_source": false,
+        "version": "1.13.3-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "87b78bc6890645c317d3167bdbb0187502d0cda9",
+        "homepage": "https://www.hadrons.org/software/libmd/",
+        "license": "BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain",
+        "origin": "libmd",
+        "package": "libmd",
+        "requires_source": false,
+        "version": "1.2.0-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "2cee8a7328d061418336ad327b512d96bcd7bc5e",
+        "homepage": "https://invisible-island.net/ncurses/",
+        "license": "X11",
+        "origin": "ncurses",
+        "package": "libncursesw",
+        "requires_source": false,
+        "version": "6.6_p20260516-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "8f222b50cd6e31c83f7dd69ab7c00e7471e11d4b",
+        "homepage": "http://www.libpng.org",
+        "license": "Libpng",
+        "origin": "libpng",
+        "package": "libpng",
+        "requires_source": false,
+        "version": "1.6.59-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "6bd45b53fb316dc01bda59f5feaf1e127eb64f22",
+        "homepage": "https://rockdaboot.github.io/libpsl",
+        "license": "MIT",
+        "origin": "libpsl",
+        "package": "libpsl",
+        "requires_source": false,
+        "version": "0.21.5-r3"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "af8b48fabd19b69b00f5efe192f461896a38cf74",
+        "homepage": "https://developers.google.com/speed/webp",
+        "license": "BSD-3-Clause",
+        "origin": "libwebp",
+        "package": "libsharpyuv",
+        "requires_source": false,
+        "version": "1.6.0-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "4eaa957537767ad0344894ad0e609068b26bf85d",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libsm",
+        "package": "libsm",
+        "requires_source": false,
+        "version": "1.2.6-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "cfb6d6707229d0229667025f983ba271d3c02bec",
+        "homepage": "https://www.openssl.org/",
+        "license": "Apache-2.0",
+        "origin": "openssl",
+        "package": "libssl3",
+        "requires_source": false,
+        "version": "3.5.10-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "423a8ad043d07f2c7546c8ec3e2b0384cda360ae",
+        "homepage": "https://gcc.gnu.org",
+        "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+        "origin": "gcc",
+        "package": "libstdc++",
+        "requires_source": true,
+        "version": "15.2.0-r5"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c",
+        "homepage": "https://www.gnu.org/software/libunistring/",
+        "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+        "origin": "libunistring",
+        "package": "libunistring",
+        "requires_source": true,
+        "version": "1.4.2-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "d98c55af59055e6ca60fbe36e171546918709965",
+        "homepage": "https://git.kernel.org/cgit/utils/util-linux/util-linux.git",
+        "license": "BSD-3-Clause",
+        "origin": "util-linux",
+        "package": "libuuid",
+        "requires_source": false,
+        "version": "2.42.3-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "af8b48fabd19b69b00f5efe192f461896a38cf74",
+        "homepage": "https://developers.google.com/speed/webp",
+        "license": "BSD-3-Clause",
+        "origin": "libwebp",
+        "package": "libwebp",
+        "requires_source": false,
+        "version": "1.6.0-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "e129d974905f6cf078e41390b58241a73519f572",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "X11",
+        "origin": "libx11",
+        "package": "libx11",
+        "requires_source": false,
+        "version": "1.8.14-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "6bd45b53fb316dc01bda59f5feaf1e127eb64f22",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libxau",
+        "package": "libxau",
+        "requires_source": false,
+        "version": "1.0.12-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "5e1b822309fb17cc2ebd46d6fbacb1763acbcdd1",
+        "homepage": "https://xcb.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libxcb",
+        "package": "libxcb",
+        "requires_source": false,
+        "version": "1.17.0-r2"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "614e9166706cec427fc3d907b8d981390a42e088",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libxdmcp",
+        "package": "libxdmcp",
+        "requires_source": false,
+        "version": "1.1.5-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "4ec252fa3e6e8edf16d0d6da3fe6dd39e2263942",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libxext",
+        "package": "libxext",
+        "requires_source": false,
+        "version": "1.3.7-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "ec25eb188b4f924b346a39bbb40c15c5d384459f",
+        "homepage": "https://gitlab.gnome.org/GNOME/libxml2",
+        "license": "MIT",
+        "origin": "libxml2",
+        "package": "libxml2",
+        "requires_source": false,
+        "version": "2.13.9-r5"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "f5d3a71d8949514ce4a8057ae2002180a6f42321",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "X11",
+        "origin": "libxpm",
+        "package": "libxpm",
+        "requires_source": false,
+        "version": "3.5.20-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "e85ecba78539486bd0a685963ca5da3e1652fbd0",
+        "homepage": "http://xmlsoft.org/XSLT/",
+        "license": "X11",
+        "origin": "libxslt",
+        "package": "libxslt",
+        "requires_source": false,
+        "version": "1.1.43-r4"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "60222ebeadec75e483e49194130c6963d0fcbf75",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libxt",
+        "package": "libxt",
+        "requires_source": false,
+        "version": "1.3.1-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "6d055fa770a2fbbd807ee496c4dc8c69d00fbee4",
+        "homepage": "https://chromium.googlesource.com/libyuv/libyuv/",
+        "license": "BSD-3-Clause",
+        "origin": "libyuv",
+        "package": "libyuv",
+        "requires_source": false,
+        "version": "0.0.1928-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "8f79d39391b46d6dbf1800fb68b8212a21d5ee2e",
+        "homepage": "https://musl.libc.org/",
+        "license": "MIT",
+        "origin": "musl",
+        "package": "musl",
+        "requires_source": false,
+        "version": "1.2.6-r3"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "8f79d39391b46d6dbf1800fb68b8212a21d5ee2e",
+        "homepage": "https://musl.libc.org/",
+        "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later",
+        "origin": "musl",
+        "package": "musl-utils",
+        "requires_source": true,
+        "version": "1.2.6-r3"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "2cee8a7328d061418336ad327b512d96bcd7bc5e",
+        "homepage": "https://invisible-island.net/ncurses/",
+        "license": "X11",
+        "origin": "ncurses",
+        "package": "ncurses-terminfo-base",
+        "requires_source": false,
+        "version": "6.6_p20260516-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "d5a34efc88bbe8d18737fda28125071c4aef8517",
+        "homepage": "https://nghttp2.org",
+        "license": "MIT",
+        "origin": "nghttp2",
+        "package": "nghttp2-libs",
+        "requires_source": false,
+        "version": "1.70.0-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx",
+        "package": "nginx",
+        "requires_source": false,
+        "version": "1.31.11-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx-module-acme",
+        "package": "nginx-module-acme",
+        "requires_source": false,
+        "version": "1.31.11.0.4.2-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx-module-geoip",
+        "package": "nginx-module-geoip",
+        "requires_source": false,
+        "version": "1.31.11-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx-module-image-filter",
+        "package": "nginx-module-image-filter",
+        "requires_source": false,
+        "version": "1.31.11-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx-module-njs",
+        "package": "nginx-module-njs",
+        "requires_source": false,
+        "version": "1.31.11.1.0.2-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx-module-xslt",
+        "package": "nginx-module-xslt",
+        "requires_source": false,
+        "version": "1.31.11-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "3d497cbb3217749c4fb85f90f3b6f7908b0c1f95",
+        "homepage": "https://pcre.org/",
+        "license": "BSD-3-Clause",
+        "origin": "pcre2",
+        "package": "pcre2",
+        "requires_source": false,
+        "version": "10.49-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "c61801eeacb3ffcd9c2025b09e402153bb93fb39",
+        "homepage": "https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities",
+        "license": "GPL-2.0-only",
+        "origin": "pax-utils",
+        "package": "scanelf",
+        "requires_source": true,
+        "version": "1.3.9-r1"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+        "homepage": "https://busybox.net/",
+        "license": "GPL-2.0-only",
+        "origin": "busybox",
+        "package": "ssl_client",
+        "requires_source": true,
+        "version": "1.37.0-r35"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "bbcfbafeadf5dac4744d065ac69338c1b58fc0d1",
+        "homepage": "https://gitlab.com/libtiff/libtiff",
+        "license": "libtiff",
+        "origin": "tiff",
+        "package": "tiff",
+        "requires_source": false,
+        "version": "4.7.2-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "63faba7f731ad47f4cd60d3ff34ff1aadd49c091",
+        "homepage": "https://www.iana.org/time-zones",
+        "license": "Public-Domain",
+        "origin": "tzdata",
+        "package": "tzdata",
+        "requires_source": false,
+        "version": "2026f-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "5504df8c8b316d71b6c1aa4eae2d6f9665326536",
+        "homepage": "https://tukaani.org/xz/",
+        "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
+        "origin": "xz",
+        "package": "xz-libs",
+        "requires_source": true,
+        "version": "5.8.5-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "bdf501c870a92a05c097857401f69c48c4810384",
+        "homepage": "https://zlib.net/",
+        "license": "Zlib",
+        "origin": "zlib",
+        "package": "zlib",
+        "requires_source": false,
+        "version": "1.4-r0"
+      },
+      {
+        "architecture": "x86_64",
+        "commit": "8875de0237da8c118a74218f07ab60adf722e419",
+        "homepage": "https://facebook.github.io/zstd/",
+        "license": "BSD-3-Clause OR GPL-2.0-or-later",
+        "origin": "zstd",
+        "package": "zstd-libs",
+        "requires_source": true,
+        "version": "1.6.0-r1"
+      }
+    ],
+    "linux/arm64": [
+      {
+        "architecture": "aarch64",
+        "commit": "60a7585bbab2fa0f762504eb617dbca90216e31f",
+        "homepage": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+        "license": "GPL-2.0-only",
+        "origin": "alpine-baselayout",
+        "package": "alpine-baselayout",
+        "requires_source": true,
+        "version": "3.7.2-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "60a7585bbab2fa0f762504eb617dbca90216e31f",
+        "homepage": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+        "license": "GPL-2.0-only",
+        "origin": "alpine-baselayout",
+        "package": "alpine-baselayout-data",
+        "requires_source": true,
+        "version": "3.7.2-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "b9f23becced4d7b3ccc0fa0f28530243ccd314a0",
+        "homepage": "https://alpinelinux.org",
+        "license": "MIT",
+        "origin": "alpine-keys",
+        "package": "alpine-keys",
+        "requires_source": false,
+        "version": "2.6-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "105b835acd9971b9770fb61f5a1ddcc133c180dc",
+        "homepage": "https://alpinelinux.org",
+        "license": "MIT",
+        "origin": "alpine-base",
+        "package": "alpine-release",
+        "requires_source": false,
+        "version": "3.24.4-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "ca6a710df98ad5e2b596cf06b44cd82a5ceefc4e",
+        "homepage": "https://aomedia.org/",
+        "license": "BSD-2-Clause AND custom",
+        "origin": "aom",
+        "package": "aom-libs",
+        "requires_source": false,
+        "version": "3.14.1-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "ec050a76f2de9eb905cd6e07905f30b1a6d5cd06",
+        "homepage": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+        "license": "GPL-2.0-only",
+        "origin": "apk-tools",
+        "package": "apk-tools",
+        "requires_source": true,
+        "version": "3.0.13-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "8313352127992a9d82e2c2024494f6c38a4dffb4",
+        "homepage": "https://github.com/google/brotli",
+        "license": "MIT",
+        "origin": "brotli",
+        "package": "brotli-libs",
+        "requires_source": false,
+        "version": "1.2.1-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+        "homepage": "https://busybox.net/",
+        "license": "GPL-2.0-only",
+        "origin": "busybox",
+        "package": "busybox",
+        "requires_source": true,
+        "version": "1.37.0-r35"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+        "homepage": "https://busybox.net/",
+        "license": "GPL-2.0-only",
+        "origin": "busybox",
+        "package": "busybox-binsh",
+        "requires_source": true,
+        "version": "1.37.0-r35"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "50f178d7a4c30ea44b54b7d4731ab58558c38b14",
+        "homepage": "https://c-ares.org/",
+        "license": "MIT",
+        "origin": "c-ares",
+        "package": "c-ares",
+        "requires_source": false,
+        "version": "1.34.9-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "e78f5987166c6ffbe23f6472e2e8f040298fe2da",
+        "homepage": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+        "license": "MPL-2.0 AND MIT",
+        "origin": "ca-certificates",
+        "package": "ca-certificates",
+        "requires_source": true,
+        "version": "20261020-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "e78f5987166c6ffbe23f6472e2e8f040298fe2da",
+        "homepage": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+        "license": "MPL-2.0 AND MIT",
+        "origin": "ca-certificates",
+        "package": "ca-certificates-bundle",
+        "requires_source": true,
+        "version": "20261020-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "c65a7b3f6d6bc4b3c0a8a6fff759d8fd05a167ce",
+        "homepage": "https://curl.se/",
+        "license": "curl",
+        "origin": "curl",
+        "package": "curl",
+        "requires_source": false,
+        "version": "8.23.0-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "07061cb5a28861b108b09adc09ebd4fd962e549f",
+        "homepage": "https://www.freedesktop.org/wiki/Software/fontconfig",
+        "license": "MIT",
+        "origin": "fontconfig",
+        "package": "fontconfig",
+        "requires_source": false,
+        "version": "2.17.1-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "ad16b0afc1a315c4095a75ff72ebbe3cfa29b671",
+        "homepage": "https://www.freetype.org/",
+        "license": "FTL OR GPL-2.0-or-later",
+        "origin": "freetype",
+        "package": "freetype",
+        "requires_source": true,
+        "version": "2.14.3-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "6db81e6559d66572861f28962c24459c4a583da1",
+        "homepage": "http://www.maxmind.com/app/ip-location",
+        "license": "LGPL-2.1-or-later",
+        "origin": "geoip",
+        "package": "geoip",
+        "requires_source": true,
+        "version": "1.6.12-r6"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391",
+        "homepage": "https://www.gnu.org/software/gettext/gettext.html",
+        "license": "GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT",
+        "origin": "gettext",
+        "package": "gettext-envsubst",
+        "requires_source": true,
+        "version": "1.0-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "ec050a76f2de9eb905cd6e07905f30b1a6d5cd06",
+        "homepage": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+        "license": "GPL-2.0-only",
+        "origin": "apk-tools",
+        "package": "libapk",
+        "requires_source": true,
+        "version": "3.0.13-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "7c091e42619c47958002c5de53dd7f02dd4c83ac",
+        "homepage": "https://aomediacodec.github.io/av1-avif/",
+        "license": "BSD-2-Clause",
+        "origin": "libavif",
+        "package": "libavif",
+        "requires_source": false,
+        "version": "1.4.1-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "02365e78d654a7beb23fd35d7d69f4a649009ede",
+        "homepage": "https://libbsd.freedesktop.org/",
+        "license": "BSD-3-Clause",
+        "origin": "libbsd",
+        "package": "libbsd",
+        "requires_source": false,
+        "version": "0.12.2-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "33283848034c9885d984c8e8697c645c57324938",
+        "homepage": "https://sourceware.org/bzip2/",
+        "license": "bzip2-1.0.6",
+        "origin": "bzip2",
+        "package": "libbz2",
+        "requires_source": false,
+        "version": "1.0.8-r6"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "cfb6d6707229d0229667025f983ba271d3c02bec",
+        "homepage": "https://www.openssl.org/",
+        "license": "Apache-2.0",
+        "origin": "openssl",
+        "package": "libcrypto3",
+        "requires_source": false,
+        "version": "3.5.10-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "c65a7b3f6d6bc4b3c0a8a6fff759d8fd05a167ce",
+        "homepage": "https://curl.se/",
+        "license": "curl",
+        "origin": "curl",
+        "package": "libcurl",
+        "requires_source": false,
+        "version": "8.23.0-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "6a13170ddff8fdf27712aa7d0e5437aa2407ff56",
+        "homepage": "https://code.videolan.org/videolan/dav1d",
+        "license": "BSD-2-Clause",
+        "origin": "dav1d",
+        "package": "libdav1d",
+        "requires_source": false,
+        "version": "1.5.3-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "7c805161e588c028cdee3f19f500849fb2c75d42",
+        "homepage": "https://www.thrysoee.dk/editline",
+        "license": "BSD-3-Clause",
+        "origin": "libedit",
+        "package": "libedit",
+        "requires_source": false,
+        "version": "20260508.3.1-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "e3335f476c69ffe92817447e265ce2f18323e4ae",
+        "homepage": "https://libexpat.github.io/",
+        "license": "MIT",
+        "origin": "expat",
+        "package": "libexpat",
+        "requires_source": false,
+        "version": "2.11.0-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "423a8ad043d07f2c7546c8ec3e2b0384cda360ae",
+        "homepage": "https://gcc.gnu.org",
+        "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+        "origin": "gcc",
+        "package": "libgcc",
+        "requires_source": true,
+        "version": "15.2.0-r5"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "bf4ebac970366eda6cc26aa61c8dddae0d6916ee",
+        "homepage": "https://libgd.github.io/",
+        "license": "GD",
+        "origin": "gd",
+        "package": "libgd",
+        "requires_source": false,
+        "version": "2.3.3-r10"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "d4941e833167c30aa1172e6d8420d084698254ab",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "X11",
+        "origin": "libice",
+        "package": "libice",
+        "requires_source": false,
+        "version": "1.1.2-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "8240e09aa2fdd8f9979b2016be082273965aff0c",
+        "homepage": "https://www.gnu.org/software/libidn#libidn2",
+        "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+        "origin": "libidn2",
+        "package": "libidn2",
+        "requires_source": true,
+        "version": "2.3.8-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391",
+        "homepage": "https://www.gnu.org/software/gettext/gettext.html",
+        "license": "LGPL-2.1-or-later",
+        "origin": "gettext",
+        "package": "libintl",
+        "requires_source": true,
+        "version": "1.0-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "5fe6bebf850fc964a8525c81548397c39cb6f7cd",
+        "homepage": "https://libjpeg-turbo.org/",
+        "license": "BSD-3-Clause AND IJG AND Zlib",
+        "origin": "libjpeg-turbo",
+        "package": "libjpeg-turbo",
+        "requires_source": false,
+        "version": "3.1.3-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "08a54817abfdc81f83ae2cac4c37057632fbfab7",
+        "homepage": "https://github.com/maxmind/libmaxminddb",
+        "license": "Apache-2.0",
+        "origin": "libmaxminddb",
+        "package": "libmaxminddb-libs",
+        "requires_source": false,
+        "version": "1.13.3-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "87b78bc6890645c317d3167bdbb0187502d0cda9",
+        "homepage": "https://www.hadrons.org/software/libmd/",
+        "license": "BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain",
+        "origin": "libmd",
+        "package": "libmd",
+        "requires_source": false,
+        "version": "1.2.0-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "2cee8a7328d061418336ad327b512d96bcd7bc5e",
+        "homepage": "https://invisible-island.net/ncurses/",
+        "license": "X11",
+        "origin": "ncurses",
+        "package": "libncursesw",
+        "requires_source": false,
+        "version": "6.6_p20260516-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "8f222b50cd6e31c83f7dd69ab7c00e7471e11d4b",
+        "homepage": "http://www.libpng.org",
+        "license": "Libpng",
+        "origin": "libpng",
+        "package": "libpng",
+        "requires_source": false,
+        "version": "1.6.59-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "6bd45b53fb316dc01bda59f5feaf1e127eb64f22",
+        "homepage": "https://rockdaboot.github.io/libpsl",
+        "license": "MIT",
+        "origin": "libpsl",
+        "package": "libpsl",
+        "requires_source": false,
+        "version": "0.21.5-r3"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "af8b48fabd19b69b00f5efe192f461896a38cf74",
+        "homepage": "https://developers.google.com/speed/webp",
+        "license": "BSD-3-Clause",
+        "origin": "libwebp",
+        "package": "libsharpyuv",
+        "requires_source": false,
+        "version": "1.6.0-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "4eaa957537767ad0344894ad0e609068b26bf85d",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libsm",
+        "package": "libsm",
+        "requires_source": false,
+        "version": "1.2.6-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "cfb6d6707229d0229667025f983ba271d3c02bec",
+        "homepage": "https://www.openssl.org/",
+        "license": "Apache-2.0",
+        "origin": "openssl",
+        "package": "libssl3",
+        "requires_source": false,
+        "version": "3.5.10-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "423a8ad043d07f2c7546c8ec3e2b0384cda360ae",
+        "homepage": "https://gcc.gnu.org",
+        "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+        "origin": "gcc",
+        "package": "libstdc++",
+        "requires_source": true,
+        "version": "15.2.0-r5"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c",
+        "homepage": "https://www.gnu.org/software/libunistring/",
+        "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+        "origin": "libunistring",
+        "package": "libunistring",
+        "requires_source": true,
+        "version": "1.4.2-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "d98c55af59055e6ca60fbe36e171546918709965",
+        "homepage": "https://git.kernel.org/cgit/utils/util-linux/util-linux.git",
+        "license": "BSD-3-Clause",
+        "origin": "util-linux",
+        "package": "libuuid",
+        "requires_source": false,
+        "version": "2.42.3-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "af8b48fabd19b69b00f5efe192f461896a38cf74",
+        "homepage": "https://developers.google.com/speed/webp",
+        "license": "BSD-3-Clause",
+        "origin": "libwebp",
+        "package": "libwebp",
+        "requires_source": false,
+        "version": "1.6.0-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "e129d974905f6cf078e41390b58241a73519f572",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "X11",
+        "origin": "libx11",
+        "package": "libx11",
+        "requires_source": false,
+        "version": "1.8.14-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "6bd45b53fb316dc01bda59f5feaf1e127eb64f22",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libxau",
+        "package": "libxau",
+        "requires_source": false,
+        "version": "1.0.12-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "5e1b822309fb17cc2ebd46d6fbacb1763acbcdd1",
+        "homepage": "https://xcb.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libxcb",
+        "package": "libxcb",
+        "requires_source": false,
+        "version": "1.17.0-r2"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "614e9166706cec427fc3d907b8d981390a42e088",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libxdmcp",
+        "package": "libxdmcp",
+        "requires_source": false,
+        "version": "1.1.5-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "4ec252fa3e6e8edf16d0d6da3fe6dd39e2263942",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libxext",
+        "package": "libxext",
+        "requires_source": false,
+        "version": "1.3.7-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "ec25eb188b4f924b346a39bbb40c15c5d384459f",
+        "homepage": "https://gitlab.gnome.org/GNOME/libxml2",
+        "license": "MIT",
+        "origin": "libxml2",
+        "package": "libxml2",
+        "requires_source": false,
+        "version": "2.13.9-r5"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "f5d3a71d8949514ce4a8057ae2002180a6f42321",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "X11",
+        "origin": "libxpm",
+        "package": "libxpm",
+        "requires_source": false,
+        "version": "3.5.20-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "e85ecba78539486bd0a685963ca5da3e1652fbd0",
+        "homepage": "http://xmlsoft.org/XSLT/",
+        "license": "X11",
+        "origin": "libxslt",
+        "package": "libxslt",
+        "requires_source": false,
+        "version": "1.1.43-r4"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "60222ebeadec75e483e49194130c6963d0fcbf75",
+        "homepage": "https://xorg.freedesktop.org/",
+        "license": "MIT",
+        "origin": "libxt",
+        "package": "libxt",
+        "requires_source": false,
+        "version": "1.3.1-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "6d055fa770a2fbbd807ee496c4dc8c69d00fbee4",
+        "homepage": "https://chromium.googlesource.com/libyuv/libyuv/",
+        "license": "BSD-3-Clause",
+        "origin": "libyuv",
+        "package": "libyuv",
+        "requires_source": false,
+        "version": "0.0.1928-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "8f79d39391b46d6dbf1800fb68b8212a21d5ee2e",
+        "homepage": "https://musl.libc.org/",
+        "license": "MIT",
+        "origin": "musl",
+        "package": "musl",
+        "requires_source": false,
+        "version": "1.2.6-r3"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "8f79d39391b46d6dbf1800fb68b8212a21d5ee2e",
+        "homepage": "https://musl.libc.org/",
+        "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later",
+        "origin": "musl",
+        "package": "musl-utils",
+        "requires_source": true,
+        "version": "1.2.6-r3"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "2cee8a7328d061418336ad327b512d96bcd7bc5e",
+        "homepage": "https://invisible-island.net/ncurses/",
+        "license": "X11",
+        "origin": "ncurses",
+        "package": "ncurses-terminfo-base",
+        "requires_source": false,
+        "version": "6.6_p20260516-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "d5a34efc88bbe8d18737fda28125071c4aef8517",
+        "homepage": "https://nghttp2.org",
+        "license": "MIT",
+        "origin": "nghttp2",
+        "package": "nghttp2-libs",
+        "requires_source": false,
+        "version": "1.70.0-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx",
+        "package": "nginx",
+        "requires_source": false,
+        "version": "1.31.11-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx-module-acme",
+        "package": "nginx-module-acme",
+        "requires_source": false,
+        "version": "1.31.11.0.4.2-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx-module-geoip",
+        "package": "nginx-module-geoip",
+        "requires_source": false,
+        "version": "1.31.11-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx-module-image-filter",
+        "package": "nginx-module-image-filter",
+        "requires_source": false,
+        "version": "1.31.11-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx-module-njs",
+        "package": "nginx-module-njs",
+        "requires_source": false,
+        "version": "1.31.11.1.0.2-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "homepage": "https://nginx.org/",
+        "license": "2-clause BSD-like license",
+        "origin": "nginx-module-xslt",
+        "package": "nginx-module-xslt",
+        "requires_source": false,
+        "version": "1.31.11-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "3d497cbb3217749c4fb85f90f3b6f7908b0c1f95",
+        "homepage": "https://pcre.org/",
+        "license": "BSD-3-Clause",
+        "origin": "pcre2",
+        "package": "pcre2",
+        "requires_source": false,
+        "version": "10.49-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "c61801eeacb3ffcd9c2025b09e402153bb93fb39",
+        "homepage": "https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities",
+        "license": "GPL-2.0-only",
+        "origin": "pax-utils",
+        "package": "scanelf",
+        "requires_source": true,
+        "version": "1.3.9-r1"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+        "homepage": "https://busybox.net/",
+        "license": "GPL-2.0-only",
+        "origin": "busybox",
+        "package": "ssl_client",
+        "requires_source": true,
+        "version": "1.37.0-r35"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "bbcfbafeadf5dac4744d065ac69338c1b58fc0d1",
+        "homepage": "https://gitlab.com/libtiff/libtiff",
+        "license": "libtiff",
+        "origin": "tiff",
+        "package": "tiff",
+        "requires_source": false,
+        "version": "4.7.2-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "63faba7f731ad47f4cd60d3ff34ff1aadd49c091",
+        "homepage": "https://www.iana.org/time-zones",
+        "license": "Public-Domain",
+        "origin": "tzdata",
+        "package": "tzdata",
+        "requires_source": false,
+        "version": "2026f-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "5504df8c8b316d71b6c1aa4eae2d6f9665326536",
+        "homepage": "https://tukaani.org/xz/",
+        "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
+        "origin": "xz",
+        "package": "xz-libs",
+        "requires_source": true,
+        "version": "5.8.5-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "bdf501c870a92a05c097857401f69c48c4810384",
+        "homepage": "https://zlib.net/",
+        "license": "Zlib",
+        "origin": "zlib",
+        "package": "zlib",
+        "requires_source": false,
+        "version": "1.4-r0"
+      },
+      {
+        "architecture": "aarch64",
+        "commit": "8875de0237da8c118a74218f07ab60adf722e419",
+        "homepage": "https://facebook.github.io/zstd/",
+        "license": "BSD-3-Clause OR GPL-2.0-or-later",
+        "origin": "zstd",
+        "package": "zstd-libs",
+        "requires_source": true,
+        "version": "1.6.0-r1"
+      }
+    ]
+  },
+  "platforms": {
+    "linux/amd64": {
+      "capture_sha256": "5de72af602d956a9c0ecb01c4b02de9f14ca29881e75174a975b40e8ff5d64d1",
+      "image_id": "sha256:31cac843b80509c6c12670d9ec0a34134fb94ac28e583fd053fd341f6e74715f",
+      "input_capture_sha256": "ff4028fb216929270d70b1271fe244c30a596a355befb654675c04f9ced5a696",
+      "input_inspection_sha256": "c8ca210a0b1b951190145dc2bddd0b0f859f8701e7bcb05ad4b19c256fcb1dc1",
+      "inspection_sha256": "d6fa2f0b05991184db7aa7785b51a1bfaf6c0dc0ed1ae87757e2eaad889ef243",
+      "inventory_sha256": "5730d0eee253a20bea772c2d2908982a390dfa970f95059f37de0183a2e4e3f3",
+      "source_revision": "f05403dd562e3b48501fdbfd922ffdd77f610dbd",
+      "version": "2.3.0"
+    },
+    "linux/arm64": {
+      "capture_sha256": "aabd9167896e859d0091528698a70ff70430e747daf3023e2099ccd5bc32f051",
+      "image_id": "sha256:f731b037a9926c23906c4cf7b388b906ac37a699706ddfb0b2fae20699fc496d",
+      "input_capture_sha256": "fd4c29c4b1ac4038dca5515c98c89faedbd77c0cd9e2456892e860e65fb1c416",
+      "input_inspection_sha256": "8c1c5bdce076a6fddc836198e0252562abd3b25a4a51bf85d2297f5526e1a5b0",
+      "inspection_sha256": "11f1b10c7b7afc211d52a06db3104bb04102e8e48eeba185305771cf5f7b85a5",
+      "inventory_sha256": "286d6952a800f6c6be1fca720834ce5f1bd517e6b1037fede2508238de5ed099",
+      "source_revision": "f05403dd562e3b48501fdbfd922ffdd77f610dbd",
+      "version": "2.3.0"
+    }
+  },
+  "recipes": [
+    {
+      "commit": "60a7585bbab2fa0f762504eb617dbca90216e31f",
+      "files": [
+        {
+          "git_blob_sha1": "9b9fde51f510e8d4ddb79f3ea0423ec75efb9297",
+          "mode": "100644",
+          "path": "20locale.sh",
+          "sha256": "284a6ef56ab97a13a777c6b01ae14f2cc3d2b7a29c19e750e622e70cc3c73186",
+          "size": 97
+        },
+        {
+          "git_blob_sha1": "d79c198a0a923f2781242b9553afaecd65d95afc",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "aef255516b71e39109860b92eb027a0986d90197427fb93ec91ebcd04bf59763",
+          "size": 8670
+        },
+        {
+          "git_blob_sha1": "b1790179608c46f117fd36073e2316546ca08acd",
+          "mode": "100644",
+          "path": "aliases.conf",
+          "sha256": "3ebaba946f213670170c7d69949f690a3854553bd0b1560f1d980cba4c83a942",
+          "size": 1545
+        },
+        {
+          "git_blob_sha1": "88966d35c3327efc03e5d383fa577782ea256c5d",
+          "mode": "100644",
+          "path": "alpine-baselayout.post-install",
+          "sha256": "dd30b63bfbe4f7d8085f57840e15b84015b3518d6f282a3e0924f73a61000016",
+          "size": 453
+        },
+        {
+          "git_blob_sha1": "0e73fc07f3bfd966d5ed2e4be2a4838422dab0ed",
+          "mode": "120000",
+          "path": "alpine-baselayout.post-upgrade",
+          "sha256": "53f570f015ac2086597ab62accc6ad08600e2994577ac622263f17e9de39d2e2",
+          "size": 30
+        },
+        {
+          "git_blob_sha1": "fc0d0b9f5dab5ce07189ead013e0fb8a6fbc0bc8",
+          "mode": "100644",
+          "path": "alpine-baselayout.pre-install",
+          "sha256": "28ecff91a36f438ca26bc8cc08d857863378aa94eab399a1f413e52501b86f85",
+          "size": 56
+        },
+        {
+          "git_blob_sha1": "b89ad05a74debf8a6f6001b05526770feb40ee88",
+          "mode": "100644",
+          "path": "alpine-baselayout.pre-upgrade",
+          "sha256": "3f35fa5402d397389f366e8934ba0f800a017a149f4281dc8c22762419e47e10",
+          "size": 944
+        },
+        {
+          "git_blob_sha1": "f14a1233af1c6160f3ed507283b09853ee8ad5ca",
+          "mode": "100644",
+          "path": "blacklist.conf",
+          "sha256": "0e9ab848289bfb20b9b066d05c8b1383a7c92b97ff8072a50806054b5d3fd739",
+          "size": 2247
+        },
+        {
+          "git_blob_sha1": "96e47891b31f72ed8f4073061ff48288a4d3cb7b",
+          "mode": "100644",
+          "path": "color_prompt.sh.disabled",
+          "sha256": "ba24425c6864a5d17fa0fdaf914c4d21419e47c4d62080c33830af059fe46617",
+          "size": 447
+        },
+        {
+          "git_blob_sha1": "fd8acd8b9a27203f33bd213e9a38d975cbef8dcc",
+          "mode": "100644",
+          "path": "crontab",
+          "sha256": "575d810a9fae5f2f0671c9b2c0ce973e46c7207fbe5cb8d1b0d1836a6a0470e3",
+          "size": 283
+        },
+        {
+          "git_blob_sha1": "4a0d291366667f110e5f4d890c585f929fba517e",
+          "mode": "100644",
+          "path": "group",
+          "sha256": "6fb6ab5a5526e6f4896b70c7e3c350fd475158a1f0d7b5fc0f3f9bd57f1c3be8",
+          "size": 510
+        },
+        {
+          "git_blob_sha1": "7faad97aaf042a21cdf44b33d7aba1d60b512fb4",
+          "mode": "100644",
+          "path": "hier.7",
+          "sha256": "8a91913d8a05ad57316355ee74d966210a6eae7bd850d46dac53e799d3981cc2",
+          "size": 6855
+        },
+        {
+          "git_blob_sha1": "b89459f1ef675fced8b3fcf97cca1a4ed0e55f01",
+          "mode": "100644",
+          "path": "i386.conf",
+          "sha256": "6c46c4cbfb8b7594f19eb94801a350fa2221ae9ac5239a8819d15555caa76ae8",
+          "size": 122
+        },
+        {
+          "git_blob_sha1": "5294b8f53b1c9946e66bf75b37644af6cd94cfb1",
+          "mode": "100644",
+          "path": "inittab",
+          "sha256": "7326d8ad56bf5fea63b1ca516a747ff6e6723e25ae84a93c31620b03de6c001d",
+          "size": 570
+        },
+        {
+          "git_blob_sha1": "1130fa0b21cc1bf66f41206ffad4748ffe457af1",
+          "mode": "100644",
+          "path": "passwd",
+          "sha256": "31a94f06f17bc3b9085fccab1d0fa6ee9e79c4a1e4d91f617fa5de95863be015",
+          "size": 702
+        },
+        {
+          "git_blob_sha1": "fbc3ba0cd506424c1b67b1a2397aa1097803ad25",
+          "mode": "100644",
+          "path": "profile",
+          "sha256": "87e8643d3ce156de0c09370d4d39446f30bd00d264bea248abc191c4d7b9df3e",
+          "size": 547
+        },
+        {
+          "git_blob_sha1": "83ad6e5d9b869d17b7ac98f5b4d753fc6fa6d584",
+          "mode": "100644",
+          "path": "usr_merge_nag.sh",
+          "sha256": "ffab41e32add88a13483309172c22da013f50a82bc552b488765254a6e92115c",
+          "size": 677
+        }
+      ],
+      "origin": "alpine-baselayout",
+      "proofs": [
+        {
+          "path": "metadata/alpine-baselayout-60a7585bbab2fa0f762504eb617dbca90216e31f/main.json",
+          "sha256": "1d7b9fcc1b4c195d1d40c20f6b8dbfc4ccae93b2dfc73d2b3c9dccfc3abc613f"
+        },
+        {
+          "path": "metadata/alpine-baselayout-60a7585bbab2fa0f762504eb617dbca90216e31f/recipe.json",
+          "sha256": "8cfe398111e3a79c2a5e8da9b902bc22ed79e98cf7f082ac3024d14a0971bf90"
+        },
+        {
+          "path": "metadata/alpine-baselayout-60a7585bbab2fa0f762504eb617dbca90216e31f/root.json",
+          "sha256": "1d7d8b52c8b6141f2cb2135cdfa1f07a684478093e2d527f2cc4976cab972d25"
+        }
+      ],
+      "recipe_tree": "09b8f57d1c2c06a9360f84c6aa1f7cc1076e9ae6",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "bd87df18fc6b55d69cd8115275ebca8e91fbf1ac",
+      "sources": [
+        {
+          "kind": "recipe",
+          "name": "20locale.sh",
+          "sha512": "03361d912cf29c127608697ee14bfa5972f82a5c475e653378ca5f7670cbd8183efc7c8c339ff046ff6537944fe00c4a732bb6b552aecaecd1214ed3e11bdf90",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "aliases.conf",
+          "sha512": "bfe947bdd69e7d93b32c8cb4e2cabe5717cb6c1e1f49a74015ac2cfb13e96d1f12c4be23ae93a1d61aaa3760d33a032fa9bd99f227fb21223a76b5f5908acc65",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "blacklist.conf",
+          "sha512": "b5a098097592612d244e03c295d660701c15deba25b6da6c32817d562a1c0b7e1c4f5ed260979780251b2e66a640324b1819469beb8cd2687a61fb789d81afd3",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "color_prompt.sh.disabled",
+          "sha512": "558071efdce2fe92afe4277006235b1a6368b070337c7567e5632a1a3fe531f87ca692eb36f3dda498d4d29d1f834fc8f7139f2985669ae3400b6d103d6f4c5e",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "crontab",
+          "sha512": "6e169c0975a1ad1ad871a863e8ee83f053de9ad0b58d94952efa4c28a8c221445d9e9732ad8b52832a50919c2f39aa965a929b3d5b3f9e62f169e2b2e0813d82",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "group",
+          "sha512": "b5eb01165c714861e860f17c0156911ff882a9010306b7fc4cdb22251acf8b1c91a3fa1d44cc41cb3d9b50892e2f98f43da57b002c5c33200c1bf49c3d2d587d",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "hier.7",
+          "sha512": "1088668c3bad677c47ef772f2d3af6cd23edfe95c6aeb3b83434a4c767ceccda56b9ffe98a002de49c2642d08b6468c1491913d1c017ec457ca20f7bb7019550",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "i386.conf",
+          "sha512": "49109d434b577563849c43dd8141961ca798dada74d4d3f49003dac1911f522c43438b8241fa254e4faacdd90058f4d39a7d69b1f493f6d57422c1f706547c95",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "inittab",
+          "sha512": "37d7b8348e604b12c055d9d7e79afb568ededea7153ff552c9f383cffd537d9c78cfd9facd612d2a6753fc626ff608a6d22d62637585a33166aa28f59fabed22",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "passwd",
+          "sha512": "f0d12f365839e7e262ec91e151119de7f2f253e9d0443157de4d52e183f421fbbb9eb0a83b9267a9ee850bebe41bff3c3cef553f9bda6e70d59a754a955be57d",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "profile",
+          "sha512": "4eb857ed59c2edb257636d2bf196989e514a273e9701e9f076c9ae8c1589b4898269180569960acf072c0981ec7ea54014fd230f014401d6bb92314285d1e6aa",
+          "url": null
+        },
+        {
+          "kind": "remote",
+          "name": "protocols-6.4",
+          "sha512": "3a00083bcdf5a9e884c9d07877d52311e3d99e79cbee656e236ba06e08ba0dddb7ba76494fdc9dd1a826c48e197a790a69e6bb458e9df64832d6b5e904e9fd15",
+          "url": "https://salsa.debian.org/md/netbase/-/raw/v6.4/etc/protocols"
+        },
+        {
+          "kind": "remote",
+          "name": "services-6.4",
+          "sha512": "47b0f3ee73af2d259bd206a026204be0ea25531a895a0b035a904b38fe5407bc3dd2beab7f8fcb3d760587e6159702ebdb9cbc4f508942befdf7f10c10c87888",
+          "url": "https://salsa.debian.org/md/netbase/-/raw/v6.4/etc/services"
+        },
+        {
+          "kind": "recipe",
+          "name": "usr_merge_nag.sh",
+          "sha512": "a3783aaebd3df882c3b946cd79cfca5cbe5e830bbaf4347ca66c5af51c803db70684f5ae3fe91b34d966f43b3979074200ddfb0cad24e94e0cca3516acc9cecb",
+          "url": null
+        }
+      ],
+      "version": "3.7.2-r1"
+    },
+    {
+      "commit": "ec050a76f2de9eb905cd6e07905f30b1a6d5cd06",
+      "files": [
+        {
+          "git_blob_sha1": "08f942e1626bbd7e9a737ec3bbb1fcebd0cfad53",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "e2a0c674dce7ad51ce4e053b57f3f4e2054ddaca3987f519201ae9f2dcef5dda",
+          "size": 3964
+        },
+        {
+          "git_blob_sha1": "33ad944259835f90e0f7dd6b28f78f0f2daa1c89",
+          "mode": "100644",
+          "path": "repo-hash-sha1.patch",
+          "sha256": "0ef3ecc88a5c627ee9486632bbc26e66dd0073e6a9be0c143b25c6e366162df0",
+          "size": 1245
+        }
+      ],
+      "origin": "apk-tools",
+      "proofs": [
+        {
+          "path": "metadata/apk-tools-ec050a76f2de9eb905cd6e07905f30b1a6d5cd06/main.json",
+          "sha256": "50c8dd50c9206d42d366c38f79119ba1f5d5b7c5e692815b58ad286396482197"
+        },
+        {
+          "path": "metadata/apk-tools-ec050a76f2de9eb905cd6e07905f30b1a6d5cd06/recipe.json",
+          "sha256": "15aa2c66345169f7995bde49e715ff349850e47a86e62cb291cccdea236e315e"
+        },
+        {
+          "path": "metadata/apk-tools-ec050a76f2de9eb905cd6e07905f30b1a6d5cd06/root.json",
+          "sha256": "7b1480138148c064fa23f7d6cff165bc2b9192e8eae457e2f984a42b74bdd23f"
+        }
+      ],
+      "recipe_tree": "6aab082c588c0262753e4aa32fd2e2c3798fa051",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "2c16b32182f53bfb97541f840f1935d36b5e0209",
+      "sources": [
+        {
+          "kind": "remote",
+          "name": "apk-tools-v3.0.13.tar.gz",
+          "sha512": "f8eaf545ab3a336273fc10cc69707f2957acbc6c2ee9d5f76e962dce7ec5c526c9c5e0990683b1261d564590a5279b3e251fb77ff2b5f7a8d0f996d1a12db754",
+          "url": "https://gitlab.alpinelinux.org/alpine/apk-tools/-/archive/v3.0.13/apk-tools-v3.0.13.tar.gz"
+        },
+        {
+          "kind": "recipe",
+          "name": "repo-hash-sha1.patch",
+          "sha512": "6f6442d73d994964d78f06433a611902cbb066a457f3532544278b1422aa0aa276ccec1f2438ea7e93a8a048d3fdbf72ccd9a79d210f44870fda467bc43cb9fd",
+          "url": null
+        }
+      ],
+      "version": "3.0.13-r0"
+    },
+    {
+      "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+      "files": [
+        {
+          "git_blob_sha1": "3ff61ace0646523576ff583ebdcece18c4563c38",
+          "mode": "100644",
+          "path": "0001-awk-fix-handling-of-literal-backslashes-in-replaceme.patch",
+          "sha256": "522e48b25b320b854885419f3ee3a092bd58ad2ed111da87a57cafbc8420feae",
+          "size": 2187
+        },
+        {
+          "git_blob_sha1": "a89dd69b39f0e08c9820b84e1d797c1123674d70",
+          "mode": "100644",
+          "path": "0001-blkdiscard-ship-link-to-sbin-instead-of-usr-bin.patch",
+          "sha256": "f490ce643412a33dfd3c92aaaeff501a10c0f78662172d1cf55e5d632b7f8033",
+          "size": 1100
+        },
+        {
+          "git_blob_sha1": "8b714b2eb4858232ab8e3460d03e534f606ec723",
+          "mode": "100644",
+          "path": "0001-hexdump-fix-regression-with-n4-e-u.patch",
+          "sha256": "c289b3ed7096557846069f6814e063226b2552e6d26a959c9e35116469dddf35",
+          "size": 1619
+        },
+        {
+          "git_blob_sha1": "fccb39f4927f579a93fe340267a17d4ab50de92a",
+          "mode": "100644",
+          "path": "0001-init-add-support-for-separate-reboot-action.patch",
+          "sha256": "df5b272582ebf19de062341469ade926b1c747278871190855ac0d16c079f519",
+          "size": 7263
+        },
+        {
+          "git_blob_sha1": "85e65967f3c6df4655cbe43faf04a523a21757f9",
+          "mode": "100644",
+          "path": "0001-mount-fix-parsing-proc-mounts-with-long-lines.patch",
+          "sha256": "5971026ad9e4b252370bf4be615f7da6ab146cccc58a7e5cb3f21b92c32ae50d",
+          "size": 2098
+        },
+        {
+          "git_blob_sha1": "4d7adaf3410747cd0c624ebee46a71cc906d405d",
+          "mode": "100644",
+          "path": "0001-netstat-sanitize-process-names.patch",
+          "sha256": "daf4282120acbc4eb1d90721565d2e01c9ddc3eeeabed4c5f5faa04fe3d33dd3",
+          "size": 970
+        },
+        {
+          "git_blob_sha1": "9ff81d3fb282e737022f2017b576b635b7ab085b",
+          "mode": "100644",
+          "path": "0001-tar-fix-16018-masking-of-potentially-malicious-tar-cpio-content.patch",
+          "sha256": "8b4262ffbaaa721d3c1d6a2b1deb84a794a99252b1b15e974ec76ccb9eb3c517",
+          "size": 3442
+        },
+        {
+          "git_blob_sha1": "4514d6df2a6d4a9762f312865dd6f2e7c66155c4",
+          "mode": "100644",
+          "path": "0001-tar-fix-TOCTOU-symlink-race-condition.patch",
+          "sha256": "1a65d0870075fc83d58d75e91a2e518d1bee1898083086fb950281eb79b7d3a8",
+          "size": 1103
+        },
+        {
+          "git_blob_sha1": "d2b9e307eacdbc7a7a92e33c73d06e3d8e6ffc07",
+          "mode": "100644",
+          "path": "0001-tunctl-fix-segfault-on-ioctl-failure.patch",
+          "sha256": "d8488651d7af4450310dce234bc62cf5737a473478f67e298a1ad50c6205a78c",
+          "size": 1387
+        },
+        {
+          "git_blob_sha1": "2b2ee3780a3ee8601581cec8762f60faf0b8e69e",
+          "mode": "100644",
+          "path": "0001-wget-add-header-Accept.patch",
+          "sha256": "0edc53c34e0b7f82efb4010ac417c42c182890088f83944f1fb557ba5826968b",
+          "size": 3158
+        },
+        {
+          "git_blob_sha1": "e6d8f6ace28b4305c85d97f76949f04299d2491f",
+          "mode": "100644",
+          "path": "0002-adduser-default-to-sbin-nologin-as-shell-for-system-.patch",
+          "sha256": "1f7d95849b0cda0a75d608afca994d782f0a67fe0f1cb47578424ebadeb266c7",
+          "size": 789
+        },
+        {
+          "git_blob_sha1": "5e397b2401ad2542d46017844159f095412fd1e1",
+          "mode": "100644",
+          "path": "0003-ash-add-built-in-BB_ASH_VERSION-variable.patch",
+          "sha256": "9059fe07e7a872ed16e66f9cb711dbfcf4d5d28308f20dd9a6c36956326911c9",
+          "size": 3423
+        },
+        {
+          "git_blob_sha1": "c17164c85164405a24995096d7d2d6a42a972fea",
+          "mode": "100644",
+          "path": "0004-Avoid-redefined-warnings-when-buiding-with-utmps.patch",
+          "sha256": "8ac54787fe6bfeb42a6c13e49b39ac7c61e839c4cea243d273c71ba10f1b4a2c",
+          "size": 3226
+        },
+        {
+          "git_blob_sha1": "1d37b08e2ebec463f338a31e984190f6823a643d",
+          "mode": "100644",
+          "path": "0005-libbb-sockaddr2str-ensure-only-printable-characters-.patch",
+          "sha256": "3d16e43c11fa3afeb441c64129071168ce9a7a9e584fc78ccc18bbae99feda87",
+          "size": 1313
+        },
+        {
+          "git_blob_sha1": "30f342cfdfb48c68504be1148cc4cb701610098d",
+          "mode": "100644",
+          "path": "0006-modinfo-add-k-option-for-kernel-version.patch",
+          "sha256": "6832669fa413d9a236a22bb4d0519e6cc89771a0ef24abd723afd99ce52e900f",
+          "size": 4906
+        },
+        {
+          "git_blob_sha1": "c0a1cb5bb43779455c1a07c3fb5551a0aee54e50",
+          "mode": "100644",
+          "path": "0007-nologin-Install-applet-to-sbin-instead-of-usr-sbin.patch",
+          "sha256": "3bf06e5cdd1a0d4a0ad541c8a838004fd0c4e46e44ad3af6d146ad2f69967d3b",
+          "size": 1064
+        },
+        {
+          "git_blob_sha1": "bb362304b4bb8c245a48eb7a6b66386d1b60c8e9",
+          "mode": "100644",
+          "path": "0008-pgrep-add-support-for-matching-against-UID-and-RUID.patch",
+          "sha256": "c43b6ede059656adb473481aff2aa29239d232b998f735302e97a324650e77a3",
+          "size": 4704
+        },
+        {
+          "git_blob_sha1": "849bd15b01fce9004397b03e311ebc0b5b53ba41",
+          "mode": "100644",
+          "path": "0009-properly-fix-wget-https-support.patch",
+          "sha256": "4be0a9d28acaa4c117c694a4816fad4a2d3f78e224676dfc2d1407d3ad0dc17a",
+          "size": 2560
+        },
+        {
+          "git_blob_sha1": "d5dc8b2e44463fddeddf147cf745abca875053a7",
+          "mode": "100644",
+          "path": "0010-fsck-resolve-LABEL-.-UUID-.-spec-to-device.patch",
+          "sha256": "f45615c7a985b30465da5d93a3535404636f45a83cbeefafbd0bcb6b0c86371f",
+          "size": 1986
+        },
+        {
+          "git_blob_sha1": "3263d61f2a3630875f4a66ee873da4a85edf7df1",
+          "mode": "100644",
+          "path": "0011-nslookup-sanitize-all-printed-strings-with-printable.patch",
+          "sha256": "a1f28268047e9e268f9760f3f3c9bf53f41eb5a712e0922f105dd23b96c00dc7",
+          "size": 2412
+        },
+        {
+          "git_blob_sha1": "7d49daee94b5b757d1b13cff06a869d8b5bf7329",
+          "mode": "100644",
+          "path": "0012-ash-exec-busybox.static.patch",
+          "sha256": "813555bb69bc9b97ff3d7ec14569eb2763ec16bfd9650bba5f1f08ba5cd4226c",
+          "size": 841
+        },
+        {
+          "git_blob_sha1": "b3ee65f19cf1682152bb7009f44cb91510c1edc4",
+          "mode": "100644",
+          "path": "0013-app-location-for-cpio-vi-and-lspci.patch",
+          "sha256": "7f083b5705dac1cfa80953e32e83aaa65e4234c41a59f1578bfc403a1abf4eed",
+          "size": 1730
+        },
+        {
+          "git_blob_sha1": "bab8bcd15f2c5b3e912974bddbb9e8be274f9b87",
+          "mode": "100644",
+          "path": "0014-udhcpc-set-default-discover-retries-to-5.patch",
+          "sha256": "3e306b052a2df4134de61012de907893aebeb9cd107e9410e81770d60608c41d",
+          "size": 2459
+        },
+        {
+          "git_blob_sha1": "fc75470021d48c5ad7f723acaf6bef446887fd48",
+          "mode": "100644",
+          "path": "0015-ping-make-ping-work-without-root-privileges.patch",
+          "sha256": "802827589eb1c04f634ba8f69158cf0ba87e41061935ba5047ccc8322bf20f41",
+          "size": 6389
+        },
+        {
+          "git_blob_sha1": "8bba26a6d8379bf9198a5dc9a493ad75bf1ff35b",
+          "mode": "100644",
+          "path": "0016-fbsplash-support-console-switching.patch",
+          "sha256": "4db1b0fe9178c1a04f8ea63a9915db86159120398e8bd619c0231afa303472d4",
+          "size": 5465
+        },
+        {
+          "git_blob_sha1": "bec3e08dd5509eabb974a60a33b1d871169f8149",
+          "mode": "100644",
+          "path": "0017-fbsplash-support-image-and-bar-alignment-and-positio.patch",
+          "sha256": "d128fa633cfad0845d6bd5f0aee634ab9971b2edd6001ad91d99b3c1be8aee91",
+          "size": 5655
+        },
+        {
+          "git_blob_sha1": "f37b637af3d94a784c6e1de3d60dd223ef11f59c",
+          "mode": "100644",
+          "path": "0018-depmod-support-generating-kmod-binary-index-files.patch",
+          "sha256": "6817e14f68dae612a91aa7d75e76b1212a5bba8e9cfdff11336e606bdeed98eb",
+          "size": 14161
+        },
+        {
+          "git_blob_sha1": "466bd5646750d677f028356bf0d59b78d4459c3b",
+          "mode": "100644",
+          "path": "0019-Add-flag-for-not-following-symlinks-when-recursing.patch",
+          "sha256": "a4f0e598874e0229071c6fe59380cd6c739d68ecbc74e1eef2de76e60ea49030",
+          "size": 2471
+        },
+        {
+          "git_blob_sha1": "eb76936fa85c891a7cfa02f6004112641915f25c",
+          "mode": "100644",
+          "path": "0020-udhcpc-Don-t-background-if-n-is-given.patch",
+          "sha256": "3cc2b21429514b57d75e66a48b6e4c2068c931f91e993e8625a8f22d04daad4b",
+          "size": 3578
+        },
+        {
+          "git_blob_sha1": "57a89693ae9e0c1e1f37dd7c2ea5ab572f0f730b",
+          "mode": "100644",
+          "path": "0021-tests-fix-tarball-creation.patch",
+          "sha256": "dd4c10e0d2a1479d2367cf116e05bda09f0f2921636f65af99428d0cff542412",
+          "size": 1012
+        },
+        {
+          "git_blob_sha1": "ee49449e7f362e3955e455c1f282e4af216ef218",
+          "mode": "100644",
+          "path": "0022-tests-musl-doesn-t-seem-to-recognize-UTC0-as-a-timez.patch",
+          "sha256": "ab1f225416915acf048a2cce3571dbbe942ecd7b114492401b9e0634567e633a",
+          "size": 1258
+        },
+        {
+          "git_blob_sha1": "5bf2387d9352cd6ab3e340a57caa1daa9b652d78",
+          "mode": "100644",
+          "path": "0023-Hackfix-to-disable-HW-acceleration-for-MD5-SHA1-on-x.patch",
+          "sha256": "bb9858725f62c1aec9baeeace4a217a4a216ae8488a4a04e92fc225ef4f063c5",
+          "size": 1731
+        },
+        {
+          "git_blob_sha1": "6110c04b29d7468abe4624acfab823a180ed626f",
+          "mode": "100644",
+          "path": "0024-umount-Implement-O-option-to-unmount-by-mount-option.patch",
+          "sha256": "fe1b1ed4983c26960bf9d88062e52f6f1f2735a54d15234361d2b2c53eef14ce",
+          "size": 6560
+        },
+        {
+          "git_blob_sha1": "7363ea6df521e46b454018a7ac8027adf13a630f",
+          "mode": "100644",
+          "path": "0025-find-fix-xdev-depth-and-delete.patch",
+          "sha256": "d88146dbec6996345b825805408a8c855e616decb4ad25555012b37d605c6b62",
+          "size": 8172
+        },
+        {
+          "git_blob_sha1": "1e2bce7c2b142617e8f9c04684f03e1229599d44",
+          "mode": "100644",
+          "path": "0026-awk.c-fix-CVE-2023-42366-bug-15874.patch",
+          "sha256": "34a52455ba3866c43d53558047fa40edba5118218930a3f860d1d343dc7d09a8",
+          "size": 926
+        },
+        {
+          "git_blob_sha1": "2c2931587f947d3c9d9afbd8a6294f90990adbfc",
+          "mode": "100644",
+          "path": "0027-awk-Mark-test-for-handling-of-start-of-word-pattern-.patch",
+          "sha256": "f478b2c38a12fad318b43839f4aa97c6116087d4c986ed6ce11320e19b8409c1",
+          "size": 1572
+        },
+        {
+          "git_blob_sha1": "e2747465cc1bc2a4ce8c4b57225f9694f03e4559",
+          "mode": "100644",
+          "path": "0028-od-Skip-od-B-on-big-endian.patch",
+          "sha256": "83483a14589224a6f7e7c03883abd8b54d68dc46f00628be59a61ecc68d79067",
+          "size": 785
+        },
+        {
+          "git_blob_sha1": "49b8171bad19780b45bf1b9f66a815e015b04596",
+          "mode": "100644",
+          "path": "0029-ash-reject-unknown-long-options.patch",
+          "sha256": "4ed1b9592b75abb740878804dc8cc48cffc5e6da6cd6d4319a8c35082b6b1a77",
+          "size": 1500
+        },
+        {
+          "git_blob_sha1": "f1ba3bd7cc859f1fd4a3d66764a450b177531495",
+          "mode": "100644",
+          "path": "0030-hexdump-Skip-a-single-test-on-big-endian-systems.patch",
+          "sha256": "a03e66c5768d4fa5acb2778943019c1ccc96c9f7f5b8b56206df917c9d28967c",
+          "size": 1101
+        },
+        {
+          "git_blob_sha1": "efb1410b2280b68f6d39578d1ba9dd18b853bd7a",
+          "mode": "100644",
+          "path": "0031-syslogd-fix-wrong-OPT_locallog-flag-detection.patch",
+          "sha256": "a4b8e95aefd53ac360bfc898f0f08ca7d86ef5178058a3499783a99e37247412",
+          "size": 1225
+        },
+        {
+          "git_blob_sha1": "c78be1d03cf9d1f1f1082dc328409c46d2ba767b",
+          "mode": "100644",
+          "path": "0032-lineedit-fix-some-tab-completions-written-to-stdout.patch",
+          "sha256": "032a2e416980a21a6dca1b702543b29b675a8ef843998d9c24d31eacb7fc27cb",
+          "size": 1551
+        },
+        {
+          "git_blob_sha1": "e5238e3e8773c183f34e7126b583c35be6f2e214",
+          "mode": "100644",
+          "path": "0033-lineedit-use-stdout-for-shell-history-builtin.patch",
+          "sha256": "61265873d32d0d0b12c429a736de6c949f0dbcd434e1ead1765bf3fd19cfc084",
+          "size": 1499
+        },
+        {
+          "git_blob_sha1": "aeb47b83e248a27fd8450be5517331d525f246f8",
+          "mode": "100644",
+          "path": "0034-adduser-remove-preconfigured-GECOS-full-name-field.patch",
+          "sha256": "b1b62318d5b4550c2a4ae6cad74330bbb9159dacdd8f0617759311d9d977dbbf",
+          "size": 1602
+        },
+        {
+          "git_blob_sha1": "49e6ed2796c5b511595efa0ab57a5eae029385d2",
+          "mode": "100644",
+          "path": "0035-cpio-map-F-to-file-long-option.patch",
+          "sha256": "6a65af49b8497220eb8ef502167d76bf12a30f7cf1a12eb620041e1efd0747b5",
+          "size": 998
+        },
+        {
+          "git_blob_sha1": "7b1e6498e9460908ab488a70176f38f503dc58af",
+          "mode": "100644",
+          "path": "0036-ash-fix-out-of-bounds-read-in-ifsbreakup.patch",
+          "sha256": "2d21feeb85f455aa177bd3c0c1626c9872a1baca0cc7fca89401cf1e95cd5c5a",
+          "size": 5300
+        },
+        {
+          "git_blob_sha1": "024d66f1cd92ae74554c72201a4a60394b1b57a8",
+          "mode": "100644",
+          "path": "0037-awk-fix-use-after-free-when-evaluating-args-changes-.patch",
+          "sha256": "cb786c619c5fcbaae1966ca92c5a3ad4aac71d725954a2a462b8de43d7f20a4e",
+          "size": 9253
+        },
+        {
+          "git_blob_sha1": "95d13c0d0c3d485e2cd9dfa92388a01408bbc391",
+          "mode": "100644",
+          "path": "0044-wget-control-chars-or-spaces-in-url.patch",
+          "sha256": "c56756143146da02eb576df3edc6910501761266748cc01a56acbcd912bcb301",
+          "size": 1501
+        },
+        {
+          "git_blob_sha1": "50119664e7b2a6b9e424d9d8e94cf78b97ab5268",
+          "mode": "100644",
+          "path": "0045-wget-fix-heap-overflow-on-FTP-resume-past-reported-file-size.patch",
+          "sha256": "8a454b048ba4bb16617278ed44645e81bd47924eb16abf8df96d630f4b2fde0a",
+          "size": 2115
+        },
+        {
+          "git_blob_sha1": "bb3828a17b1cc4efdaa49910c3e01935d1c143ec",
+          "mode": "100644",
+          "path": "0046-ash-fix-stack-overflow-in-evalfun.patch",
+          "sha256": "ab7162d5f2e8b75a32b344a7d229fe91200882eb1a5dc2e9fe46e9aa132f32a1",
+          "size": 2151
+        },
+        {
+          "git_blob_sha1": "97d2998b370d51fca25db566f676b61a613a3555",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "3c679c0e210fcbb15a403f7eefdb7d7d913ceaf611af5b550ada055c32bc6a4a",
+          "size": 26142
+        },
+        {
+          "git_blob_sha1": "7836c5a609795cfd99e7181416be5cf5c7f6b6fc",
+          "mode": "100644",
+          "path": "acpid-poweroff.sh",
+          "sha256": "745a5f25dd586f7574f5867fdb3d9b0f7cda97224cadc7a178fc72e26b51b7e7",
+          "size": 19
+        },
+        {
+          "git_blob_sha1": "ec31833ad7fa3e81591061d9062c4f160f439e68",
+          "mode": "100644",
+          "path": "acpid.initd",
+          "sha256": "e9a57d04084733e20b57c4f17e94e8d277ef42f2836f33d96be1250e9672b2a8",
+          "size": 267
+        },
+        {
+          "git_blob_sha1": "4cf5fdda97e154c56e55a1d75925fe361a35b2b9",
+          "mode": "100644",
+          "path": "acpid.logrotate",
+          "sha256": "d608a3b7715886b5735def0cc50a6359fd364fac2e0e0a459c588c04be471031",
+          "size": 140
+        },
+        {
+          "git_blob_sha1": "24d0d7d3e3abe077b4cdc0615df066f7ca3b6462",
+          "mode": "100644",
+          "path": "bbsuid.c",
+          "sha256": "99f6275a53a4005d8f03d87e5361699419b33a52b2b2e2fe1c45e90ab6d51f58",
+          "size": 2182
+        },
+        {
+          "git_blob_sha1": "dc663a554fd7a8fc1a3c1e15477fae249a399dee",
+          "mode": "100644",
+          "path": "busybox-extras.post-install",
+          "sha256": "d9fc2353305920237a46b75c8b184166e6a2f9b6aaba5c96ed80d5234534141c",
+          "size": 79
+        },
+        {
+          "git_blob_sha1": "2634c6a31cb022233b8e111d3884e9a768c1f9b9",
+          "mode": "100644",
+          "path": "busybox-extras.pre-deinstall",
+          "sha256": "921289ece87e6a645d15dcd7fea4cd96e3c1a3ad393f7a98f6cad03bb7266aea",
+          "size": 195
+        },
+        {
+          "git_blob_sha1": "f575396bb1a66c0a4f07c838ee908fc08201cc2d",
+          "mode": "100644",
+          "path": "busybox.post-install",
+          "sha256": "13c120a1c714ecafa7fe1fc748406a89dfffc549118ebce324b53d4bbb4ba75f",
+          "size": 335
+        },
+        {
+          "git_blob_sha1": "5e3263c7cb6d1b9c32ce2e00a35efc488c922349",
+          "mode": "100644",
+          "path": "busybox.post-upgrade",
+          "sha256": "3cf0a22d2d6c6ed34be6b77ed3973b7c0b7434525744026c0159f5a76f827f49",
+          "size": 1640
+        },
+        {
+          "git_blob_sha1": "4f80847e37adacf84a2ab7f6087fec4656e94647",
+          "mode": "100644",
+          "path": "busybox.trigger",
+          "sha256": "c7840b111dd82669de2074ea3c7e345c063928db2bbff650a81289777b3ff98f",
+          "size": 576
+        },
+        {
+          "git_blob_sha1": "f94784573735b83ad7129c92ef37c170a676bf8e",
+          "mode": "100644",
+          "path": "busyboxconfig",
+          "sha256": "65b29f6085cd79ab5f032d7e4299534a86c3efad240e78c16186a19bf847fcca",
+          "size": 31637
+        },
+        {
+          "git_blob_sha1": "2345ed1f3d651132d13c7b5b0df7008d0e5583ec",
+          "mode": "100644",
+          "path": "busyboxconfig-extras",
+          "sha256": "1d539797a78b17e815acb6afb97e8883fe65d0c094801395c014ac5f7b3a7e98",
+          "size": 37893
+        },
+        {
+          "git_blob_sha1": "542af1ed1d75d417aafbe2b14741ef2ce0b3d645",
+          "mode": "100644",
+          "path": "crond.confd",
+          "sha256": "d058d9ed0824f877b4e88158fe25d71ad76fca4b71542c4c6d7991ee2ecd20f8",
+          "size": 54
+        },
+        {
+          "git_blob_sha1": "992037210b694e3dd6a849fc2b97fd6351b4c61c",
+          "mode": "100644",
+          "path": "crond.initd",
+          "sha256": "9c7955d5227326ea4a1e55c225606e34d148a831cca3e05b23ad5c58f525c8e0",
+          "size": 204
+        },
+        {
+          "git_blob_sha1": "7903822c8fd25941ea82c12b30ec7a90bf5b710b",
+          "mode": "100644",
+          "path": "dad.if-up",
+          "sha256": "2fd20d1bc67d9ee711990002b24f156635a73f56b8935b2f76592938817fa4e7",
+          "size": 285
+        },
+        {
+          "git_blob_sha1": "9395587148be2bf89e0fc29cd882de485d7c6531",
+          "mode": "100644",
+          "path": "default.script",
+          "sha256": "c7b39bba4d7f1ce05dbdeba7d2fd97b96a8c3c0c1ebc0259f641fb8e1c3827d2",
+          "size": 4010
+        },
+        {
+          "git_blob_sha1": "42e4a34c13a96091c62ea81f6124125a08bddfb1",
+          "mode": "100644",
+          "path": "dnsd.initd",
+          "sha256": "4a2b86475c9a3e06729265093cfc71711575089472b68671fe59158999f829c3",
+          "size": 198
+        },
+        {
+          "git_blob_sha1": "bf053264cc2b93a741ccf7393f2878e042ffea6b",
+          "mode": "100644",
+          "path": "httpd.confd",
+          "sha256": "7dfc9491d4ce0c25aa12785932bd83fc4ceba8c9ed58a5b0f0c4579e84c676ea",
+          "size": 347
+        },
+        {
+          "git_blob_sha1": "cfc0d82584bf03870e5efd4c91b29f84f8c4c590",
+          "mode": "100644",
+          "path": "httpd.initd",
+          "sha256": "d29cd14891556fb491481f0e95721573b2ae30b3390b8076540b163c437a1b20",
+          "size": 278
+        },
+        {
+          "git_blob_sha1": "5ef7b395ff9b2b406ea3f081258bbe9b52251d43",
+          "mode": "100644",
+          "path": "inetd.initd",
+          "sha256": "bc35f55a9cb9930f5ffbde4cd93037b29a384b155a45a9bd1e1c7ea0a9139138",
+          "size": 216
+        },
+        {
+          "git_blob_sha1": "100deedaac53882975ef8f037f91abd5ab44b0b2",
+          "mode": "100644",
+          "path": "klogd.confd",
+          "sha256": "f6cd63d6e5f384dcb01a4906c9a0b6c5923794380235dfe0d79b48a686b03c5d",
+          "size": 14
+        },
+        {
+          "git_blob_sha1": "274b7d969131d6c6ccc2282d9048d92c8a77a18e",
+          "mode": "100644",
+          "path": "klogd.initd",
+          "sha256": "855bf399d4c689dcb8c67a1062e02f1f925297eb18e7ac6942219ab84330a547",
+          "size": 280
+        },
+        {
+          "git_blob_sha1": "2bdbc0608c2a843dff2c498854b7095e1c4269dc",
+          "mode": "100644",
+          "path": "loadkmap.confd",
+          "sha256": "85de66e8a23c60061d8ddf20075ce89ae3cab368a4b995aa863a6e9ec552a0d0",
+          "size": 111
+        },
+        {
+          "git_blob_sha1": "8c6746e896230fddd427820a3977d1a592197155",
+          "mode": "100644",
+          "path": "loadkmap.initd",
+          "sha256": "99f679902e7addf649a54a5cea0cf9aec63922aa886100419c11184339eed22d",
+          "size": 293
+        },
+        {
+          "git_blob_sha1": "630d83777d61314f47cf2ecdf33c02cc54b23551",
+          "mode": "100644",
+          "path": "mdev.initd",
+          "sha256": "754d37775157f138ed8834e041765ee6aed3a14915a783be480d1f34a6d5783d",
+          "size": 745
+        },
+        {
+          "git_blob_sha1": "c5b4c1c1d435f7c360bc047dac623e3469912a13",
+          "mode": "100644",
+          "path": "ntpd.confd",
+          "sha256": "4224e5c6b5ffeb815c15f3e9f17ddaa169d4e6b7da169dbd0939fe06dbe8914d",
+          "size": 106
+        },
+        {
+          "git_blob_sha1": "17ca150e9e91db826f0080ed507357d307b67d3b",
+          "mode": "100644",
+          "path": "ntpd.initd",
+          "sha256": "7c64ee24b972bee7397407955198d3d336c71deb83a784c7e2656709802c0040",
+          "size": 305
+        },
+        {
+          "git_blob_sha1": "03eadfdb1fbcba276898135d23b6d2da492038fa",
+          "mode": "100644",
+          "path": "rdate.confd",
+          "sha256": "521f5171e20a353e68155620ce7c847c53dcfb7c45ab02d7566efd99cff2dbf2",
+          "size": 48
+        },
+        {
+          "git_blob_sha1": "708429f17bb025adc6eba9638f182011f6867d71",
+          "mode": "100644",
+          "path": "rdate.initd",
+          "sha256": "0c6eb4dc269386472f475cf9c549ba53b73aa33f044fbfb3b6bc6dd2574bb341",
+          "size": 253
+        },
+        {
+          "git_blob_sha1": "f33a1c15c821d17233d2813606d69b6f3b523fa7",
+          "mode": "100644",
+          "path": "securetty",
+          "sha256": "713fcea5109728883b9147e822429133fcc8b5e253afd3c2a197b10cd0bc3b4d",
+          "size": 156
+        },
+        {
+          "git_blob_sha1": "45c62a5c80b64f3ef212d76d7cdd11a14b3013b1",
+          "mode": "100644",
+          "path": "ssl_client.c",
+          "sha256": "f36fb83637a12fe0706f828a3e9a4181ac6ed452b59d5d30fcf4dbe1884b8aed",
+          "size": 3418
+        },
+        {
+          "git_blob_sha1": "2f00667118c696126cdc6266f0a98c9dbd19e6ad",
+          "mode": "100644",
+          "path": "syslog.confd",
+          "sha256": "47b6e2ae625578903f8cf78410a981ab3103cb6de156a853034c57363bf39e0a",
+          "size": 18
+        },
+        {
+          "git_blob_sha1": "3b20345d7065a89aeca61212f0c9d8f9d5357d59",
+          "mode": "100644",
+          "path": "syslog.initd",
+          "sha256": "f5e471c5bf96a706655b043516403f7aabe2c893f9597e345aa625b6a6375a7f",
+          "size": 292
+        },
+        {
+          "git_blob_sha1": "0407c553ffb5ab4ac52f9a14a4c2bddd1b4365c1",
+          "mode": "100644",
+          "path": "udhcpc.conf",
+          "sha256": "5b372209e01cda07c87b8afa6d1ab3d7e8daf18a1f2332d744203a6dc289eb1a",
+          "size": 287
+        },
+        {
+          "git_blob_sha1": "e4dabd5b343f0fc717990a8d9372dec4d6846765",
+          "mode": "100644",
+          "path": "udhcpd.initd",
+          "sha256": "5c2d05f2cb2a47847c345881ea41de15afe7d1c10f76f8e3cbbadeb0cba4dc50",
+          "size": 202
+        },
+        {
+          "git_blob_sha1": "5cfd2c2cc40ae9a6d0cd96ac7d993d000b6a8564",
+          "mode": "100644",
+          "path": "watchdog.confd",
+          "sha256": "77f6f9069afdbb477a7e822aa2c7265d64fd22fdd9338bb3beb0cee901d202ce",
+          "size": 40
+        },
+        {
+          "git_blob_sha1": "d87210044a0d1c73908dc06ee34acc6613bb84a3",
+          "mode": "100644",
+          "path": "watchdog.initd",
+          "sha256": "8bf9f4caa14f2e0a1ded5f76130bfec07c325e89045e5ba6fc10f890270b5752",
+          "size": 315
+        }
+      ],
+      "origin": "busybox",
+      "proofs": [
+        {
+          "path": "metadata/busybox-6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c/main.json",
+          "sha256": "4656eb8b9a7b5346798a6a41bc118d459764c6da9745ce12fc508f350c65fc5f"
+        },
+        {
+          "path": "metadata/busybox-6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c/recipe.json",
+          "sha256": "ba8b4a29b78d0e45d382dca606108896e68a1f806d3ad15cecb198e43ea241a0"
+        },
+        {
+          "path": "metadata/busybox-6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c/root.json",
+          "sha256": "3eecf955ef97d85efbaa30be2b7333eb5a662617c9c051ad25d7fbb40b42fedf"
+        }
+      ],
+      "recipe_tree": "6e7f5d47ac2d4c42813d297d4a7b9254a7bb051f",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "4a76545a40b139297218b8937503d67fc27431be",
+      "sources": [
+        {
+          "kind": "recipe",
+          "name": "0001-awk-fix-handling-of-literal-backslashes-in-replaceme.patch",
+          "sha512": "7165661f3972f1800faf8d263126e3f238bb26bb7891230dbaad2d085e49e2ababc555294ecefed9d8ff00d93c8c3963e786db796cf3d03d68bf9e0492305d0c",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0001-blkdiscard-ship-link-to-sbin-instead-of-usr-bin.patch",
+          "sha512": "b8b408974dbcf803889786500d37970c3c3fc3ff7b651998616301691c29287e786ecca07a5b959ed31cf22b0c54b9da82385650c3961afb9f7c09233f46f864",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0001-hexdump-fix-regression-with-n4-e-u.patch",
+          "sha512": "ac026f8b289d1431c46d51a8c512eb0184aa81de1c41971a87c99bcdc5c63c2d9abed412cad20d3032b480d87a52ee2602411149eb5f271fa9d051165a7b8188",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0001-init-add-support-for-separate-reboot-action.patch",
+          "sha512": "211d8a70b7e40d885e2961bb1a1143af3666901dd81c79d1a5b1ddb1d3c069bd1083417188e35513f9a678791d9cd2a08373c6151596a5162904131e489baf46",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0001-mount-fix-parsing-proc-mounts-with-long-lines.patch",
+          "sha512": "626078b2d05c5821e5d23e8cb35c7bb5ea8bd76b54aa49a00844ab698d4b88b7084381b30fe5ce2e3796aa5f3559db16f0cc6a949d70a8725b153f2090999889",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0001-netstat-sanitize-process-names.patch",
+          "sha512": "bc6dcd9651f02da3d848e8c848b536fe412311f7bdc66ff65912a1aa175c96c8d5336e5a4e21f8a73b76438c9d1bae444736994ec460d5645917fa46273fff88",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0001-tar-fix-16018-masking-of-potentially-malicious-tar-cpio-content.patch",
+          "sha512": "fa200c556a8b79506aa398e0d81eb2690726860ab15e48ba80c1680abab2a48e9093bf3c5a67dc5d8eef90a3e15e5a873a9eef1047cef0c031b233f8a211ee68",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0001-tar-fix-TOCTOU-symlink-race-condition.patch",
+          "sha512": "906d6c9ff1a9b911997f8ca9debfc07c48c7f5ac8eac51860b076e8483979ea175028f7207cbe878769e58213e8293ada155b03c9691077ce2f6a91820ab319a",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0001-tunctl-fix-segfault-on-ioctl-failure.patch",
+          "sha512": "9548603cbadf690ab31354642ab3f7bef1b9f696df6b661ea644548fb831b2f78a47a9b09b5489aa43da7061dcc6808864d130d053906f44090983f5cb3dc169",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0001-wget-add-header-Accept.patch",
+          "sha512": "b148e37fc23d65ac011fa85142fcd645a55171593e889a86743b1557d9be05b6c39e8d0a798a536dfa29d17f71d6fb0b422f031128415b07ddec3c209ce93814",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0002-adduser-default-to-sbin-nologin-as-shell-for-system-.patch",
+          "sha512": "c725043253cae924b989cfba739d024b172b20a300de63acd26d4ec0624a13b5ea4b07f53cf991c4991cb611454c70ebe5bdb8e1a8e62d5d5d7e2e3823bed2bf",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0003-ash-add-built-in-BB_ASH_VERSION-variable.patch",
+          "sha512": "e9ba4f56bd0841f6b998f79aaf73a09c4096fec0f817594be294c12a03ba712f1103fb8b0716fcf2fb04f5dc9efa04aa6dc9b61150b3df00b302ab6f9608d313",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0004-Avoid-redefined-warnings-when-buiding-with-utmps.patch",
+          "sha512": "c6acd1a4cbbc8b7b6c66b20c4cb958c12e887a43edbea35c0c4db3b4139afc5b4246058f503a5aaac0d05badffee93e6bf91111ad0cc856d9f5074baa7194df8",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0005-libbb-sockaddr2str-ensure-only-printable-characters-.patch",
+          "sha512": "0c4eba3a6690b4989ced7f40a2f2369fe8ca97caa226838bde6412031290722d380a27203c67f8a2bfb3319590c67a0a108f8d8a04cff9add54085bdea520c25",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0006-modinfo-add-k-option-for-kernel-version.patch",
+          "sha512": "68637265f28f73e1538045bb23f6a585248a73d60eb81b1fb75a67e9946b9f3928ebb6d8794976f724a6f0e0324748e3eafbf1dff5e1c78254200cb3acbc51cd",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0007-nologin-Install-applet-to-sbin-instead-of-usr-sbin.patch",
+          "sha512": "6a0714d051dc29e39d62271c317455bb7d1b28117f60cdc3e887dddbb38df28ae5c17da8033b4250c1bed76f1e8e29b2c013e87f9d547a5bdf75c4b9433fc2bd",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0008-pgrep-add-support-for-matching-against-UID-and-RUID.patch",
+          "sha512": "220da5e908ae3c6f836faf8549f5c610e74a76563103152f9d20e2b2ca1663ba7baf803067286684753a2c737427c5fcf317d7da60293412f601b4ca17e77e00",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0009-properly-fix-wget-https-support.patch",
+          "sha512": "b4697696c2c44f5c2c2be167774784b87f45d7d1433db8ed040ae37a99d01275a2a0b79db7e6314636f76db0f7b69288f1f7d2fb96c097929524d49832ea0913",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0010-fsck-resolve-LABEL-.-UUID-.-spec-to-device.patch",
+          "sha512": "16e490902496cfe199551432dd3cce480d20d79b98056b6fd5086a5b5a16ace0cda8357d8fb7bdc3e758273c3ec91e416f926c3e54dbeb54136c6853ce23bc7e",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0011-nslookup-sanitize-all-printed-strings-with-printable.patch",
+          "sha512": "6671165e7dc3546b42edc7cf3304ddb755c707a7c7976bc544f7da6ad974c09bfa5e7cc2e83a98ece8e919808ae73199b19930d390c8ac34527f58f28ba836b6",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0012-ash-exec-busybox.static.patch",
+          "sha512": "f2a44cf6903d6ecac3bd226b2abb2fbd692f883dc0d296df0a8d2c34350673c51f18d68bc9819d7badbab0541839f4e91361d85f014159af8e0fab82e324f84e",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0013-app-location-for-cpio-vi-and-lspci.patch",
+          "sha512": "9788eed96fc490ea393e760657b8d8d7a09696e24515e30099dffe8c3d534a6018ca2cf17e689e8740438b2fdcc0c3ed67dc841e6c03f39322d12b60edc66a97",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0014-udhcpc-set-default-discover-retries-to-5.patch",
+          "sha512": "52094fb50723d924feeb31b86d8b71143505b8d66f6b881c43859c1a346d5a52ef8fb5aa7806f1f1892cbd083b03fc294d1181761eef01ffb564717e121a2300",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0015-ping-make-ping-work-without-root-privileges.patch",
+          "sha512": "dae2f3a137edcbf31e0afb8565f372a549ba67997c391e755a9f29b4c986219a9516b1e1be589fddf81f136d6c7700c91fb83c46aed74c018a58ab06ea2d0567",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0016-fbsplash-support-console-switching.patch",
+          "sha512": "6ede756c01ce7fdcd02a38188a86f4cacff4066eb5032bbb716edf8d4eb3e437de767f04cd0ed8a3e915ee10270465be59248f72d2e7a15abc3d865feba0a361",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0017-fbsplash-support-image-and-bar-alignment-and-positio.patch",
+          "sha512": "85209a0fb5368dfbb831095d381ec135313c26030f3eb4c5df8a40051fa6932e6b49a91965ea745b670efbc7a8e32707a08bfde36c923912f5e67fe2d6bbb1a5",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0018-depmod-support-generating-kmod-binary-index-files.patch",
+          "sha512": "67a21b4754534b5faceee3da1c24e037e8e259924fd415cdfd5aabfff6c2bea3d15d58cd32c29359bf5b311e666ad1ff01a1ec043be1051ba359c52921449c18",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0019-Add-flag-for-not-following-symlinks-when-recursing.patch",
+          "sha512": "b74cb8d9c635432f7a2205a91debf023cc4e5fcf5cf8b25e690711afaf24956f772aa70782f266a9b997e16069b828f993a015e93248842808a721e00a8530b7",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0020-udhcpc-Don-t-background-if-n-is-given.patch",
+          "sha512": "95b82ac5cd0367c15008dd3568ffb68f6489065618fe3f5d04c30650a5492d1314374a3d83b5aeea078b003b43c1b856a0a1b52434fdfe0e3eb299fd44d16a59",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0021-tests-fix-tarball-creation.patch",
+          "sha512": "65a62f6013d2ee55e0ba32836adf48fd572fe7f931b50bb56bf778673a5ea6883d85c08bda0df4b87f5181433a3663bd15d805f75cdef3974e355a05f5b13c70",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0022-tests-musl-doesn-t-seem-to-recognize-UTC0-as-a-timez.patch",
+          "sha512": "99f3469a057040b38f4a66053109fb874bac7b4ec0481c515fe675c24ed8f99a89b756fce977ad122edff43aedf722ebdd7e7e475adb5edbae207fdcc4429b5d",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0023-Hackfix-to-disable-HW-acceleration-for-MD5-SHA1-on-x.patch",
+          "sha512": "d82c99af216d8f4a90cf7dae78ca73ad348fa1c70cd50a65376a768a6426e87071e1036cc9c3ab3606986cc99886b4a4f53685d4f26f3aec20c0cb07df5a936a",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0024-umount-Implement-O-option-to-unmount-by-mount-option.patch",
+          "sha512": "a67640383d0b02c1a1eb177543270776922c09bdf8ac442d5dfa16ba63b99cf31f105b8db4f5ca21413be1057e55cc4a42314143bea505027d3a36e7e7e786a9",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0025-find-fix-xdev-depth-and-delete.patch",
+          "sha512": "e6aaa90843082ee01d4a0e14756399bbed386e6ff30ed853bb1420bc351a8a15b773be60d5f86f9a3ddbe5106e08e2b185b44e64a6ef210eb26b270dc32b211f",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0026-awk.c-fix-CVE-2023-42366-bug-15874.patch",
+          "sha512": "e2c6367162b886654d64a1988e383c05e2792183265c3542d68e535daa5a9509c3e6a42b9aad0367a872fd494089a7b3911e8a438c47db16fbf21b656b030382",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0027-awk-Mark-test-for-handling-of-start-of-word-pattern-.patch",
+          "sha512": "82b203472b8cdb790c15dbdb5374de45dbe2fcf926c16910b890540278d4ff6bb843fed3a8840a0eb6d340e0eac27ced0c2a4103d37848b51c61e94a3f0436da",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0028-od-Skip-od-B-on-big-endian.patch",
+          "sha512": "711c92902f4d99863c0433e0670999a456c588cf8a1a4729678244d61607aa82269c1944942617650902ce242fbfe3f9d68593ae0a21e4c17bfc04470f4253ba",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0029-ash-reject-unknown-long-options.patch",
+          "sha512": "d9625580bdfe7036e0a3e01c33ddffcc8c70737dfa031c9f97a5a45635910dbd5cf3ebb8d28256a10ee7a13efa1e396a93404099db7a5143adf924a953d4cbe7",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0030-hexdump-Skip-a-single-test-on-big-endian-systems.patch",
+          "sha512": "3b9542d3ec24d9d3fd12b69f60ca1014b49240b92d8517e4467f62b0e266102a73cdac784766a5548a909e08a497c577b1e880604d1859eee18ac455d8bc56b2",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0031-syslogd-fix-wrong-OPT_locallog-flag-detection.patch",
+          "sha512": "4c2b7d7c623b318087f20b0bef9140cfa3f83111bfc922bba50ddd16edb8844c848c8b93c5d31303b7f253673fbff8ccf3d4ab4b9dad52fde3e04744b0782170",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0032-lineedit-fix-some-tab-completions-written-to-stdout.patch",
+          "sha512": "ac56a170a31f4329d00155a2a7d3950c4fe365e69e2e6b773a28fe3faa214a1330f0dd910bf0712453f033abc9e8465f9cec80f4e3e820a5d6ffafbf36e503e7",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0033-lineedit-use-stdout-for-shell-history-builtin.patch",
+          "sha512": "82c328921c4034b561f31fe5da77fd1a03033911bb6f50383b59885b184e010bbf66065ce0d90e0bc138a7608a4a5b51cab5d3598f974ee600d06eb161d5b0c3",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0034-adduser-remove-preconfigured-GECOS-full-name-field.patch",
+          "sha512": "04ed80099092bf6cafa293d13039184307197d5b71e2052a7b5650eed4364845cca3910e701e01c67a23dff7c9552506b682d553d6bdd7dfcbc7724e98595c4d",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0035-cpio-map-F-to-file-long-option.patch",
+          "sha512": "8ea1f59ad19c4dc42d95af3a1e590180483689536dbd6932fd500e1f6bcbc1eb12b50e81b6ea26ea93297ce527d1aa850fbe0b23210a3db79039409392935242",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0036-ash-fix-out-of-bounds-read-in-ifsbreakup.patch",
+          "sha512": "41a21ea8e908f3861d22c78c5edcf0fb001dfd378f78e533b36dad4b6ac090c3af31232c882bad3d7c8a46bd1b78cecc2566725465840d2cbd33473e76de4b60",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0037-awk-fix-use-after-free-when-evaluating-args-changes-.patch",
+          "sha512": "ef15d1a91c4bdfa18a6d450df558be44976769ec3a4e8fe1482b8298ed48da714a6c7653fd82199524d98d437cd511c24d76f83a67ce55fcf5d904282acb402f",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0044-wget-control-chars-or-spaces-in-url.patch",
+          "sha512": "63a5c9072195a0279d7865becca228f79ca848aad5b19476edcbffd6da78f479e78f82c602a4706d9bae1bbb775c0adbedea2ee6deccd82b6c98d057db174bf0",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0045-wget-fix-heap-overflow-on-FTP-resume-past-reported-file-size.patch",
+          "sha512": "4e275bc981a168e2d408d5bf04425ac43c403c285585cc8645dcfdc678fc2d43dad7d82e06a988ecd43a070395d1c61b82ffe5ab6be3c07054458a2b36e83c25",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0046-ash-fix-stack-overflow-in-evalfun.patch",
+          "sha512": "8ee48be07346f8c4a1641127d5b4e3634ba3cbb1cdb6d8e8aaf2b0888f8f90fbad1e6340100a124c69362373ba8a4929b4863711d8488f9fe5442f2fbe6a62d9",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "acpid-poweroff.sh",
+          "sha512": "95187d7f4f91a1be353d9c5922238da6ff1f688a1a7366678c10163c683ba7fd82b3fecc71e86e04197aa322322e0152a3cf86b4ceca19dd04e9a9c763fede2f",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "acpid.initd",
+          "sha512": "fcb532233fd7ba8cad302d037b88cff00ee8b96b37c90b34fc823479208cf7cdda48818c972ce2c4703b7283fd58e99ba8a724818f884f3b09eaa7e2d6ffad21",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "acpid.logrotate",
+          "sha512": "aa93095e20de88730f526c6f463cef711b290b9582cdbd8c1ba2bd290019150cbeaa7007c2e15f0362d5b9315dd63f60511878f0ea05e893f4fdfb4a54af3fb1",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "bbsuid.c",
+          "sha512": "0becc2186d6c32fb0c401cf7bc0e46268b38ce8892db33be1daf40273024c1c02d518283f44086a313a2ccef34230a1d945ec148cc173f26e6aa9d88a7426e54",
+          "url": null
+        },
+        {
+          "kind": "remote",
+          "name": "busybox-1.37.0.tar.bz2",
+          "sha512": "ad8fd06f082699774f990a53d7a73b189ed404fe0a2166aff13eae4d9d8ee5c9239493befe949c98801fe7897520dbff3ed0224faa7205854ce4fa975e18467e",
+          "url": "https://busybox.net/downloads/busybox-1.37.0.tar.bz2"
+        },
+        {
+          "kind": "recipe",
+          "name": "busyboxconfig",
+          "sha512": "b45b8a3e3433cb271035135904aa0376d70c397f291c63cd2d4fdf4848998a1e172b21eacbddbb6edf1d2207172318fa18e90646408b2562453d3f80a55c3274",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "busyboxconfig-extras",
+          "sha512": "2f6efba02078647137f0518284c60004bf28d29a77146d488f813c4db6971ccf6ec5157734c521516e6f3aa570c804fe3ed2c69c46a3ef8636c5f88758948eb7",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "crond.confd",
+          "sha512": "34c6f3197064bb91619b899b28a201bd4d920b18bded3845440b2cb36dc6f16cabf447c96878349b16e46c30184cbe48bac00a01c5f7cf1be038c0b7136064c5",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "crond.initd",
+          "sha512": "0e8266b1bf1d533de7531f32b27c815db00378df6e9ee98232ba3b9cb4f3e1770db65290d338ac0745aca52dd99c3c128dde3fa81ed110dd02c4a298a2f62b1b",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "dad.if-up",
+          "sha512": "afc27da5f95bec3e3ccb5b1fcb5bd80a8317d8753e6c70cc0750d0875313e44bf2e487472c8499d7bbe5afba3e583c75548ccdcff4dcadc94bb791f53fb77ba3",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "default.script",
+          "sha512": "6a34185447d48537317379181abc703f47f93f6a5399d8dcb33fcb0d9247c8659ef739b011ec9e16052505d9a5e4950d557d7f5a8236f5744be0b206390e9a10",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "dnsd.initd",
+          "sha512": "8af4a5652c418274c3f9ea2698d5026ebea78cd6cbd78e7779125d039aa5807fe92a44e70062b53fe6b830c3fe479f0e6d6ee4a61f37cf4814e895cf1b6ea215",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "httpd.confd",
+          "sha512": "814f7fd5bae85881f28c928c68d508abea863689c12b9a003ccd4b7e9994f0bea7744ae3bf84b5932e6d8bc8e9ad1325a56a484ce80e2ac451faf79a960228e1",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "httpd.initd",
+          "sha512": "e1f7a53923858ff4ce0c2ef2cee7b2f48362c03cc4afb99f546d002ff92509c8dc61cb38a1a307394fdb8f4263ace6e0dc6d2a2acf11860301965d0c5f1b3b0d",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "inetd.initd",
+          "sha512": "7b286eaba66a4c86366eec38cd94d8547a15bff72923456edf8c683d4e02bf55d85628adbdb7c1c44f3b16b545ea0ca238afa14a73fc1ade0c33ed7e9fcf2b49",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "klogd.confd",
+          "sha512": "f9bf43b72142bbb4c0665c1268a3d91586ef8a057dfe64c53b6923815d2db1f669b8080a38311ad89cda0b783a8628700fc5414d834a21d8e48515760bb910f7",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "klogd.initd",
+          "sha512": "50b975ac94722e8584249a73b7f36134cb954ad19716b7f3437a6e2cde2a81465ef153b04a0b8e734fc7971320df71cd8c75e669bb4da86233c1991bc516260f",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "loadkmap.confd",
+          "sha512": "acbba3385fb2c416362eb9176f24146b617a2e394ee0e00b9eff89350f82468a5ab8396f4f52b0aaf03d341ac6150c73182e808fa3f29a2dc71c69271cdfb811",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "loadkmap.initd",
+          "sha512": "d01dcfcf721cd6cd7ec13c53108745f55c9d3427a6d5b394dd047d2327f48fd145c8364deaff24005723b168b5a33b6528abbcd5d1d8d2e61b37de78133ee4d7",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "mdev.initd",
+          "sha512": "6ce0b2a8fe69cc7ea657c5b9076aba51c8f0beeaafa4a887d8673bcc9f9cf8ee40f4b07d2d901ec7a1a1e4f29c150c496559559e803595d0bd487dec56b530a2",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "ntpd.confd",
+          "sha512": "b0ba67585f39d83320ed6de183d7463a0e163807b9f3dc6f0baa212236056f22aeb2c5399dfdcd54929eb5ae06a15714c2fed133b5888869ed9d9cf589cef843",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "ntpd.initd",
+          "sha512": "49d3b84e7f3fde1fe4f8d38e74fa175c55e6edd1c82e3e41c5ea368abdeea359207c984c644550bc6f96949e09cd4a8da6a473c495287a163a0248a9bb452411",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "rdate.confd",
+          "sha512": "11b2a71c38c87d95cd19307481b5f05d9aa980f1ee8348a90b14d698a78b5d0109974fef782ae6538177bcf8bb9fc9cd6f8e4a368ff6b6266276745f1394c2e0",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "rdate.initd",
+          "sha512": "a95d03564712803fc58c48534f2fbbf23dd8418ffd3a6a06f840e969627892eea518b4fe17f059850665fc056cedf972c26aee52c309805987fb5c59a710bd30",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "securetty",
+          "sha512": "38d6ce0dfff65ce7ec644f5d7aca70de943f4d5fb8820c772f5d945926b678de280f19831d3f3d0dc0dcda16812841748b57eaa745b784a5e216a59657afbd71",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "ssl_client.c",
+          "sha512": "1c7c78afb274d1316725b22585452efd7de9a80ad326f099f25e34d0877c5d81ced579e2dc795314221e316f58071374f61ee22c6ffd34072266525f65d3614c",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "syslog.confd",
+          "sha512": "bf8173ee33a5d2b61cbdbc1b070e599a17a21e5433a0d8aa9beef71e4ac831304076af8e7e58dc594cdee61562329793afdc57af91e5496bf5fffb9b734a3d9c",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "syslog.initd",
+          "sha512": "a13a6add6f7fb10a3a2563391b6f8b68161249147e9f50e6d857c5689123f6d974368ce4f13b8d93312fa38d05f604d67c4c976d8a7eef301af50a3a6ad50c23",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "udhcpc.conf",
+          "sha512": "5f9ff70f99a970e88460c0de81a6637d8a82252fba6715e259833f16ed8cbfc3440972b1fa454eb77dbbcd1e244774c96b4eef96f71a2b67a9039a0dd5e6fc1e",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "udhcpd.initd",
+          "sha512": "4a8d1e924284fca730a262fedc3cb76b4f4689a6c650b0c5544b65eeab6cfd9e8eb91f448d9ebbba6efbb056695428c1b26e5eaeb7233bae090676d1789954cc",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "watchdog.confd",
+          "sha512": "359af0a4a1841dd6557eaf3e71d39f0d7a2687bad6a8fc6ef436eccf72a40f85c6400a3b7880c7f64d8e460b6af8a0ff3dd5ffc3a4b1aa8eb0d8f7eaf99ee3e4",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "watchdog.initd",
+          "sha512": "53d19009e571dcd3920890c88da815709bfadfffc6946e2dec347d80291622475381a61e9b5cccc15f69f15c0778c192c0112a9f70f379205490b1924ad44a20",
+          "url": null
+        }
+      ],
+      "version": "1.37.0-r35"
+    },
+    {
+      "commit": "e78f5987166c6ffbe23f6472e2e8f040298fe2da",
+      "files": [
+        {
+          "git_blob_sha1": "c76805bafbc2a5867c1fe67aa0437573022a36fd",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "7b35fb8e11790105578f47d57a3b22831227b0d8ad7d064e575bad146023f3da",
+          "size": 2520
+        },
+        {
+          "git_blob_sha1": "10d219f03f526641af8a366db975b010b3c260e1",
+          "mode": "100644",
+          "path": "ca-certificates.post-deinstall",
+          "sha256": "9523860edc396093bd41270c6e33a569a30657e2ffd729829514ee6b6d54d652",
+          "size": 137
+        },
+        {
+          "git_blob_sha1": "0ed2ac4980c97739fb6addfbf41a5700c6d286a1",
+          "mode": "100644",
+          "path": "ca-certificates.trigger",
+          "sha256": "1bf77c8eae3220b1bd7dd86561d0899315f51d72257c1aeb4066072ed4304fe5",
+          "size": 67
+        }
+      ],
+      "origin": "ca-certificates",
+      "proofs": [
+        {
+          "path": "metadata/ca-certificates-e78f5987166c6ffbe23f6472e2e8f040298fe2da/main.json",
+          "sha256": "d616dcd409e709f9cf313c1ff85cf0624a9e72c81a983b5eb9af59b2cf0ebc0c"
+        },
+        {
+          "path": "metadata/ca-certificates-e78f5987166c6ffbe23f6472e2e8f040298fe2da/recipe.json",
+          "sha256": "c3f22d7c3c1f0db3a1f3e1f7e90a17e627e9bfff912488da26491f6a98367400"
+        },
+        {
+          "path": "metadata/ca-certificates-e78f5987166c6ffbe23f6472e2e8f040298fe2da/root.json",
+          "sha256": "cbf1a3a6442360a8a14d441f9e305475a638c9354750e3b9e0f16577c0d0ab10"
+        }
+      ],
+      "recipe_tree": "cf049142e972ade53e9a4d9afbdaeb6b0a2cf277",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "f8cf1b218b97cae3dde58903c8a6fe424f8b1e40",
+      "sources": [
+        {
+          "kind": "remote",
+          "name": "ca-certificates-20261020.tar.bz2",
+          "sha512": "d28eb01751b1a914ffb5d8cb99e662f0a35a95148c21dcf98de1ab3108b54db9714a99472d07715023867f4f76a21f2a79a2bc1c7e9876ce5167fdd865ad2dd7",
+          "url": "https://gitlab.alpinelinux.org/alpine/ca-certificates/-/archive/20261020/ca-certificates-20261020.tar.bz2"
+        }
+      ],
+      "version": "20261020-r0"
+    },
+    {
+      "commit": "ad16b0afc1a315c4095a75ff72ebbe3cfa29b671",
+      "files": [
+        {
+          "git_blob_sha1": "f58f2e01d3d6bb64da6ee69340e09734ce587613",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "f3a9cd80e85de497c7811222fbdb2ce5805b8fbc4866b214171e10ee809c8609",
+          "size": 2275
+        },
+        {
+          "git_blob_sha1": "773f1a442656b7fb7cc5606476493f1b1d2f65c4",
+          "mode": "100644",
+          "path": "pcf-family-names.patch",
+          "sha256": "5fc0fa5b1ea27721df648e3b1510b89f749f3a8a381c83a4324471efa46be0a1",
+          "size": 550
+        },
+        {
+          "git_blob_sha1": "e5da0d74442501e599105ec8547fb866e9cd6827",
+          "mode": "100644",
+          "path": "subpixel.patch",
+          "sha256": "2842df91ec228e40e34ffaea5f60137a311106e1e1a125a5af67fcf530eeb5e0",
+          "size": 586
+        },
+        {
+          "git_blob_sha1": "968475e3916bf8107f972d3b8779197ccaaf73c6",
+          "mode": "100644",
+          "path": "table-validation-modules.patch",
+          "sha256": "90a6a88e59ad8dabfe8e66145e77d6a7c648b0c3439ac341766e3667d144f33f",
+          "size": 558
+        }
+      ],
+      "origin": "freetype",
+      "proofs": [
+        {
+          "path": "metadata/freetype-ad16b0afc1a315c4095a75ff72ebbe3cfa29b671/main.json",
+          "sha256": "addde7333da650283ea958faa31b7936efd27a24e818af80326caed0e287c026"
+        },
+        {
+          "path": "metadata/freetype-ad16b0afc1a315c4095a75ff72ebbe3cfa29b671/recipe.json",
+          "sha256": "a7ec09b6a16f7a96f9abecea8a16cfbfde5de6eaaaa7ee15e7d9643aa0719de0"
+        },
+        {
+          "path": "metadata/freetype-ad16b0afc1a315c4095a75ff72ebbe3cfa29b671/root.json",
+          "sha256": "5f32f9ac3970e84541a843ec6e55268169dc8710e010aa7916f3991c5e4db39f"
+        }
+      ],
+      "recipe_tree": "c1a83b480f77ac85d95012d4699a6ad973299139",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "288e3c24244cad133d7303acbf2f70ddac33a558",
+      "sources": [
+        {
+          "kind": "remote",
+          "name": "freetype-2.14.3.tar.xz",
+          "sha512": "43de86ea70b4b47f6efaae67f3440f65a24ffac29dc6d11203a9764e4f1a749ce1ba7645acd23525220b3ba12ddad8687b962b9f1254e2c0a86070854e85d5a0",
+          "url": "https://download.savannah.gnu.org/releases/freetype/freetype-2.14.3.tar.xz"
+        },
+        {
+          "kind": "remote",
+          "name": "ft2demos-2.14.3.tar.xz",
+          "sha512": "e59c1266010330a8cbfd25dec096a72ce7539b64f9c057de062a281261b3ad658240f58e75b53d7a880d7ad5e020206316a6e9e82b03dec2e4d999f3f56cb39a",
+          "url": "https://download.savannah.gnu.org/releases/freetype/ft2demos-2.14.3.tar.xz"
+        },
+        {
+          "kind": "recipe",
+          "name": "pcf-family-names.patch",
+          "sha512": "78ad6b1de388d3986fd5a51a7076b0a9d782733e85f400fc8c070b40e5e48130a562a67a7a9b251169b74ae052f571ea8e6b0f9435c271520d93dd72c1845d59",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "subpixel.patch",
+          "sha512": "55fb06dbc7cc950129a99d9fd5480397b3e0720f32ab65fb3893768ed40e2de27be2cfd52ec6da490f79c79b4ddfecd0b7efcd32da4a95f2666a6b67a3cd9a31",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "table-validation-modules.patch",
+          "sha512": "580fe59acddfd41966e387bdb6a88336b8bc119cc3d60d8689be20c96fb0dd07c5138ea31f6cb9c854f497ecb41c3adc49eb3ec16a34b2e010e8294851770763",
+          "url": null
+        }
+      ],
+      "version": "2.14.3-r0"
+    },
+    {
+      "commit": "423a8ad043d07f2c7546c8ec3e2b0384cda360ae",
+      "files": [
+        {
+          "git_blob_sha1": "d10f4e51e62b9693797e6172be097286e7366e67",
+          "mode": "100644",
+          "path": "0001-LoongArch-Only-allow-valid-binary-op-when-optimize-c.patch",
+          "sha256": "cacd4041f1a0d7fcc74a13323b30b0e0c879adb90bc3642fa43fc53c85e20b5a",
+          "size": 4028
+        },
+        {
+          "git_blob_sha1": "bbc2db9ca8cf758f088410b60b63c0138abba51b",
+          "mode": "100644",
+          "path": "0001-posix_memalign.patch",
+          "sha256": "d7d611f683e53f42b8f4928ec044075f0f04e109fc4236260c9877abc3dbc882",
+          "size": 1435
+        },
+        {
+          "git_blob_sha1": "cc814d0d465bbb6e6c678cf0dd828a89540292ba",
+          "mode": "100644",
+          "path": "0001-tree-object-size.cc-Fix-assert-constant-offset-in-ch.patch",
+          "sha256": "a32d3f77984c4a551e3b6ef95559e85057dd3202906651a76ac1077ff13917f8",
+          "size": 2397
+        },
+        {
+          "git_blob_sha1": "de66b72d0d97f347fd7c140119b2a73c451073b9",
+          "mode": "100644",
+          "path": "0002-gcc-poison-system-directories.patch",
+          "sha256": "8466aa1b19d862e83c7c95b3b3e577139ad302829f4775fde6869fefd13b48f8",
+          "size": 9509
+        },
+        {
+          "git_blob_sha1": "be6a3dc60b217b4ddfddbad05ab75d121bbb4e29",
+          "mode": "100644",
+          "path": "0003-specs-turn-on-Wl-z-now-by-default.patch",
+          "sha256": "465bcd43c44591e19ce4b1aa0e5dd432e550f45542d65d0e99bb5ef1ab1ab66a",
+          "size": 1644
+        },
+        {
+          "git_blob_sha1": "cf5150f17fe2b8538f404479e23c1b37bd8817a3",
+          "mode": "100644",
+          "path": "0004-Turn-on-D_FORTIFY_SOURCE-2-by-default-for-C-C-ObjC-O.patch",
+          "sha256": "2dbb0fe518b6026999992a10781f39cf89ebd277580c1be87df1ed4aebe481bf",
+          "size": 1774
+        },
+        {
+          "git_blob_sha1": "630e5f8ada9618b9b06468b24b0a780079a96961",
+          "mode": "100644",
+          "path": "0005-On-linux-targets-pass-as-needed-by-default-to-the-li.patch",
+          "sha256": "460166779c04872acd684a30e90b0603cc22f96a2315d60f6af8e68feae94d3f",
+          "size": 12097
+        },
+        {
+          "git_blob_sha1": "501b8de245ab9739ba846bd414e1622bdf6e30a2",
+          "mode": "100644",
+          "path": "0006-Enable-Wformat-and-Wformat-security-by-default.patch",
+          "sha256": "a1e5c5b23cc7d4eb7c8e159d7186ecaffb7e1338d76cee22baaa31e6532b7758",
+          "size": 1437
+        },
+        {
+          "git_blob_sha1": "2179ff434d19e4661791e03183bd2c6ad6950a75",
+          "mode": "100644",
+          "path": "0007-Enable-Wtrampolines-by-default.patch",
+          "sha256": "db68b9e21f882ad271865ba619299217c5a8d5b5675d7c9666079eeb0e7638e6",
+          "size": 743
+        },
+        {
+          "git_blob_sha1": "d947fcc86b91eb2e7c51d7a408889767ac382838",
+          "mode": "100644",
+          "path": "0008-gcc-disable-SSP-on-ffreestanding-nostdlib-and-nodefa.patch",
+          "sha256": "5c8b38c74adcf2d87a5ac2eeee195fe60acdcf766aa50481baf5a96805987ae6",
+          "size": 1253
+        },
+        {
+          "git_blob_sha1": "d0c159df89bb2e1e2c7dfe913fc53c6ab58fd1d6",
+          "mode": "100644",
+          "path": "0009-gcc-params-set-default-ssp-buffer-size-to-4.patch",
+          "sha256": "ef0af1da070b627e6ff3a81f6f1d089645da6c080561a93d7fb47b58e8389eff",
+          "size": 963
+        },
+        {
+          "git_blob_sha1": "3ee3ad168a58a9fc1c8d68eb691446a5e1f463da",
+          "mode": "100644",
+          "path": "0010-Ensure-that-msgfmt-doesn-t-encounter-problems-during.patch",
+          "sha256": "8a094cbb17e832e7920915540030ac104d928e2ff0cf562883024ad60d42cd68",
+          "size": 1771
+        },
+        {
+          "git_blob_sha1": "2f12bd585a8a5fbb710d36e005931917c2d499f0",
+          "mode": "100644",
+          "path": "0011-Don-t-declare-asprintf-if-defined-as-a-macro.patch",
+          "sha256": "212eddf17bd479babe233f15c20b6379abad2ab8e4001f34ad81b339633e9d8c",
+          "size": 895
+        },
+        {
+          "git_blob_sha1": "e907d44c12283b9db72a82b5b9e875a6c90cc310",
+          "mode": "100644",
+          "path": "0012-libiberty-copy-PIC-objects-during-build-process.patch",
+          "sha256": "388080f5b65c4799aa475e71d47e301449c09eaff9a75b6cd99f5d8803a9e746",
+          "size": 716
+        },
+        {
+          "git_blob_sha1": "7f0987263de74e5831dadf503c6e7571a7f4f5ee",
+          "mode": "100644",
+          "path": "0013-libgcc_s.patch",
+          "sha256": "1fb11ba7b4a55517a6f78f44d9de0965d82a6c00c54d61bd27ee8ad5d37977cb",
+          "size": 2143
+        },
+        {
+          "git_blob_sha1": "303c80d2a6255294d53896062376219bf8ffbe24",
+          "mode": "100644",
+          "path": "0014-nopie.patch",
+          "sha256": "de050e328d18f085e50e9b59fecfb18229bbe31bab40335809f20a362e5d51c8",
+          "size": 2455
+        },
+        {
+          "git_blob_sha1": "09fbaa4d7241c0d25eddc726257e9d228ef714e6",
+          "mode": "100644",
+          "path": "0015-ada-fix-shared-linking.patch",
+          "sha256": "4df63c8c0353e717e9f3b27602760c0ce0d9f3e0472f65dc97d62bdfabfdbd14",
+          "size": 1614
+        },
+        {
+          "git_blob_sha1": "d7b8b1677efef9c5a0a57c5d1d8180ff213cda83",
+          "mode": "100644",
+          "path": "0016-build-fix-CXXFLAGS_FOR_BUILD-passing.patch",
+          "sha256": "9fc2ce9a2df8b498819fd4bc650f89c903801aab49a64f3d7c0c00a8d472495a",
+          "size": 696
+        },
+        {
+          "git_blob_sha1": "12e81eb8172a6051e2ea6716a6f436c99096ffc0",
+          "mode": "100644",
+          "path": "0017-add-fortify-headers-paths.patch",
+          "sha256": "0f378465137aa1c6b2d66a0c89e3a7359ec4125c50e73e0f200cf987b6aaab73",
+          "size": 821
+        },
+        {
+          "git_blob_sha1": "21e51a8250bb91e49ebe61c4553de78621f76460",
+          "mode": "100644",
+          "path": "0018-Alpine-musl-package-provides-libssp_nonshared.a.-We-.patch",
+          "sha256": "570197543425bf5e348f23179956a82562c3a701c5e7abc823d68f608d68a078",
+          "size": 1204
+        },
+        {
+          "git_blob_sha1": "a0585d80e5aa7822f3a2a567d63e48973904b863",
+          "mode": "100644",
+          "path": "0019-DP-Use-push-state-pop-state-for-gold-as-well-when-li.patch",
+          "sha256": "9e4ddf59a0ba5dd39e06b0864c8b7b71604190be6364ddba1743b89d3d4b1084",
+          "size": 3024
+        },
+        {
+          "git_blob_sha1": "5f250f594ae804ca80952f6370e3992538855889",
+          "mode": "100644",
+          "path": "0020-aarch64-disable-multilib-support.patch",
+          "sha256": "631a4068987630d1ffc053a0eee8c1bdf7ae4d58d6303a38730e6f6db4766721",
+          "size": 1044
+        },
+        {
+          "git_blob_sha1": "e994c6979d7a0900814b9922de2f654563fcf343",
+          "mode": "100644",
+          "path": "0021-s390x-disable-multilib-support.patch",
+          "sha256": "15127f91185858c0ea7994ecd1543037328e4727dcd76f37d1eb3a156dc4a27d",
+          "size": 885
+        },
+        {
+          "git_blob_sha1": "229fce89b96303ea5af9879c58f8aa1eb9ff5c92",
+          "mode": "100644",
+          "path": "0022-ppc64-le-disable-multilib-support.patch",
+          "sha256": "65eeb0637c8d52b2128e7c05199f2b0752cd503a28d4653ff177dbabe6de12ba",
+          "size": 3467
+        },
+        {
+          "git_blob_sha1": "2a56f0cd71c4c0531f9e727c32eb35c41d7c880b",
+          "mode": "100644",
+          "path": "0023-x86_64-disable-multilib-support.patch",
+          "sha256": "bfcf9bc83f7591e130b404d06ce5cab0903e727968854e9e3f98ff5f7c5b9c90",
+          "size": 1066
+        },
+        {
+          "git_blob_sha1": "b43715953c8882a4eb108cb77590912987ee51ff",
+          "mode": "100644",
+          "path": "0024-riscv-disable-multilib-support.patch",
+          "sha256": "40dff2d834668966111d58e9e817447e07c38e643e0059742bcb2ef6bccef889",
+          "size": 3506
+        },
+        {
+          "git_blob_sha1": "4246607270657ffdfd4b5a41edc2c3f61c898c92",
+          "mode": "100644",
+          "path": "0025-always-build-libgcc_eh.a.patch",
+          "sha256": "0105b6896dc54c33c3b296e42b8fd6409a74f7a27ac0d7d3adc0384fe5d8fac9",
+          "size": 1616
+        },
+        {
+          "git_blob_sha1": "d5f15cbd043b7e642ae59428814a3a26fd4d417a",
+          "mode": "100644",
+          "path": "0026-ada-libgnarl-remove-use-of-glibc-specific-pthread_rw.patch",
+          "sha256": "1b2ad766fdabb2d027ac025923aadd0a3c82c3a6ad33eefd8eff16fd42752b06",
+          "size": 2299
+        },
+        {
+          "git_blob_sha1": "cba042707803698e6a00bd74deb02eab7ad49aa9",
+          "mode": "100644",
+          "path": "0027-ada-libgnarl-use-posix_openpt-instead-of-glibc-speci.patch",
+          "sha256": "49aeaa495d1b9c533979b054d89c977cdfb2a4ae99b51572d63ef3902f81b3f7",
+          "size": 1790
+        },
+        {
+          "git_blob_sha1": "5dca2c462acfc183f728d99f0ae7bc8a8aea2ccf",
+          "mode": "100644",
+          "path": "0028-ada-libgnarl-adaint-fix-sched.h-inclusion-for-musl.patch",
+          "sha256": "2b3e713059e754e008f855985afbc44882bd193a8b43ec53b984d32347c4c732",
+          "size": 1365
+        },
+        {
+          "git_blob_sha1": "ceec7a739375a4c339ff0f86d3cdf30d3e4c4fd8",
+          "mode": "100644",
+          "path": "0029-configure-Add-enable-autolink-libatomic-use-in-LINK_.patch",
+          "sha256": "d4a73c034dd8ccfbbef46c3c5a65eda67673499cbe803a7abf459c9d7d83d6db",
+          "size": 9253
+        },
+        {
+          "git_blob_sha1": "f17da9cdb22b838d1c462e53d6000ffb942806ca",
+          "mode": "100644",
+          "path": "0030-configure-fix-detection-of-atomic-builtins-in-libato.patch",
+          "sha256": "351454d833a3ace7bf46d52529790a8062125d9895aff671665bc0b026528177",
+          "size": 2150
+        },
+        {
+          "git_blob_sha1": "5c5f63823d9a3e3f8e2370f9261fa3fa2e8ba18f",
+          "mode": "100644",
+          "path": "0031-libstdc-do-not-throw-exceptions-for-non-C-locales-on.patch",
+          "sha256": "e338ea3906c22671cbcce334d26edae80ea5fbce416de13dbd9cbe153152ef8b",
+          "size": 941
+        },
+        {
+          "git_blob_sha1": "51171b4ad057220eddb49b586a74b6c77341284b",
+          "mode": "100644",
+          "path": "0032-gdc-unconditionally-link-libgphobos-against-libucont.patch",
+          "sha256": "de4217bc5b6a357e1c539bb31cc63c7525d32aeb32383fe09f695080501566cc",
+          "size": 827
+        },
+        {
+          "git_blob_sha1": "d2c608a51a23c4a6083960a4bdc8620784e84297",
+          "mode": "100644",
+          "path": "0033-druntime-link-against-libucontext-on-all-platforms.patch",
+          "sha256": "d4ad893f9fbcf1188725b05f0d74cdd048adc5f7593df08381d1347f3d5243b0",
+          "size": 2056
+        },
+        {
+          "git_blob_sha1": "8f21b102951ac067599f244cf4e880c84b50bbac",
+          "mode": "100644",
+          "path": "0034-libgnat-time_t-is-always-64-bit-on-musl-libc.patch",
+          "sha256": "ac043f2500ad3ec79f11e3efd5f627289d1f64dffb88fbb11ba40d88a73cd807",
+          "size": 851
+        },
+        {
+          "git_blob_sha1": "89fc98ee602949e4807573e9a3e6c1400d3abf64",
+          "mode": "100644",
+          "path": "0035-libphobos-do-not-use-LFS64-symbols.patch",
+          "sha256": "62cb57a3d33912b1fbc1ab80ce57b1625a93fe8cbcb1c814985d11d8c5384106",
+          "size": 1081
+        },
+        {
+          "git_blob_sha1": "f5a64d64473bbfa643b509d238865ff6464f670e",
+          "mode": "100644",
+          "path": "0036-libgo-fix-lfs64-use.patch",
+          "sha256": "b0650eae7315da9afa11c7e2813ec3991ba07d79f30adf1c8a9c3479e5db7488",
+          "size": 6724
+        },
+        {
+          "git_blob_sha1": "f17391cdb249fc8b3e1019933ba32bac72f1890c",
+          "mode": "100644",
+          "path": "0037-loongarch-disable-multilib-support.patch",
+          "sha256": "e5c508cfdebfc73c19e21979e604f65010692e69e5f90ba06fdf20e8d688d4ff",
+          "size": 1227
+        },
+        {
+          "git_blob_sha1": "09162097520db7bb644728168cb96bdf76253f2a",
+          "mode": "100644",
+          "path": "0038-static-PIE-ensure-static-reaches-the-linker.patch",
+          "sha256": "07d87bb9aea8eecf86c6ea74f0a7d8a89c17afd12ebfea73c2977cbe84af0124",
+          "size": 4030
+        },
+        {
+          "git_blob_sha1": "b8a3620026a0d16d6a13871fa52c6afbe314c9be",
+          "mode": "100644",
+          "path": "0039-except-Don-t-use-the-cached-value-of-the-gcc_except_.patch",
+          "sha256": "f271babf2a4413e2eef9f5922cf53db4b93ff0b89a03375da7874e36d323a0fb",
+          "size": 2830
+        },
+        {
+          "git_blob_sha1": "901daa7df648aefd7c0dc3c30b6729a573c92dd6",
+          "mode": "100644",
+          "path": "0040-ada-libgnat-use-stub-symbolic-module-name-functions.patch",
+          "sha256": "ea960840a7a751e9be4c82c478cf25c1af7ad42b9f80a09a831f038a0dbf6484",
+          "size": 7320
+        },
+        {
+          "git_blob_sha1": "617bab5d595947410e9351411ce2788b33363c72",
+          "mode": "100644",
+          "path": "0041-ada-libgnat-recognize-linux-musleabi-and-linux-muslg.patch",
+          "sha256": "6e9c993a1ccf88762453b4686c7a01eadfdfb4958e796b8c2049e0f05432205c",
+          "size": 817
+        },
+        {
+          "git_blob_sha1": "5b7971d1ef538530a91a05866ff4e4a3d17e484a",
+          "mode": "100644",
+          "path": "0042-libsanitizer-struct_sock_fprog_sz.patch",
+          "sha256": "de29cfa21663011718cebca12b41d0a24759fb18a3176f513928255c9d26ce74",
+          "size": 1345
+        },
+        {
+          "git_blob_sha1": "56963453e7d741a190e1c3f249810f1e13959835",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "71d831dbef88c2b0ff7b36b7422e878a07751419583a44b06cda2e561cdb82d4",
+          "size": 31920
+        }
+      ],
+      "origin": "gcc",
+      "proofs": [
+        {
+          "path": "metadata/gcc-423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main.json",
+          "sha256": "18badafa1da4b13b2a67fe5e56d2931eaa87a32b0f639f8a700e7722a1c44230"
+        },
+        {
+          "path": "metadata/gcc-423a8ad043d07f2c7546c8ec3e2b0384cda360ae/recipe.json",
+          "sha256": "136a6ba9f5c98fb2e49dd78847265d2832e36cc56f4d020aabc3fe6dd4a623a2"
+        },
+        {
+          "path": "metadata/gcc-423a8ad043d07f2c7546c8ec3e2b0384cda360ae/root.json",
+          "sha256": "ee70e3e815c50a390f7afc95aa9f2495cb295dc96ee197f2a696af4b49ea372a"
+        }
+      ],
+      "recipe_tree": "f0d2c5afa42e2527e4456601614f35c63697606d",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "fdc22fc9917d617912bd2c28bfee03adf6d6337f",
+      "sources": [
+        {
+          "kind": "recipe",
+          "name": "0001-LoongArch-Only-allow-valid-binary-op-when-optimize-c.patch",
+          "sha512": "e91873055550eba051d9297bec5c6acd27abb9ee6ce8911cdd04b5faf37d77b6b2a7607ec588d2863f13f14b48af9398cb4ac42443d8567bfa5037dc6bd50404",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0001-posix_memalign.patch",
+          "sha512": "fd5cebc5deb1d588583424acbc1b5a6d8d6f5b1bfa9f4bdbc082cfd406723f423d87011ee30e04ed18128a7ed8021cbfc9262becff5419125dc1afb6f407defa",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0001-tree-object-size.cc-Fix-assert-constant-offset-in-ch.patch",
+          "sha512": "c3b64b05332bd4dd7fad3fff3cacd4f9de0512943f1548c6f1205fab1a74c83622024f30471805f57d625198cc32f647b32172914528fd5605d0bf61cb0c3ff1",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0002-gcc-poison-system-directories.patch",
+          "sha512": "6634004cb9feea9ee0d063d6b6984d7db3b10c692b6139bb99169a4f2d74f0e10b5ca0ab31ce346ffef34b8eb9c3f536aa4d94bce1b27f8e0b8a9fc5cc4b7057",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0003-specs-turn-on-Wl-z-now-by-default.patch",
+          "sha512": "37e089791dbcbad73af866b662cda611dc0970d93e28251c7a9aa898db3b96446654e8b778d7866eb8550ba7f4a57cf22e8514d562bfed0c66613e65550d9c85",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0004-Turn-on-D_FORTIFY_SOURCE-2-by-default-for-C-C-ObjC-O.patch",
+          "sha512": "d4d5bfeb20a9fac968f37497d86d7eff4a9ac863e015dadbffae24c08236f5efde69b615d95191e2546672ce2d4b30d3627528c64a83fc64b715e8fa6fd4c372",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0005-On-linux-targets-pass-as-needed-by-default-to-the-li.patch",
+          "sha512": "4806687c806154dd3d5423ea9ef1203db344dfb8fd21f3eb3543d9f05f4dc01aacc4f012f45db8e890eeddc7b1c75ec06a6b29e29a1ef7b9ec6f853d1854cfd0",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0006-Enable-Wformat-and-Wformat-security-by-default.patch",
+          "sha512": "6b225df0dd76339b06d5efbe07edd6648391a7b9415a219041189c35c084ceffe8fb96b2660d60d62099e7afdfeb8e053622a2b6660d2e8a13adb924f4bc8c8a",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0007-Enable-Wtrampolines-by-default.patch",
+          "sha512": "e419b7f20a74384bfb1ac792e3625f9bfe69f8031c2c0beb23f4015df9d48a6c6f107d89bea3c20fa56309b022637863c13e90c1565d027eb47c08154389b7a0",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0008-gcc-disable-SSP-on-ffreestanding-nostdlib-and-nodefa.patch",
+          "sha512": "e6307eec09196900bcd2c0154a62d6694576b4da48a1cf901750b97b4603cd694c4daee2476c33bce09f10bee92a72749face835eb18fbf2c2a50aa1dd251572",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0009-gcc-params-set-default-ssp-buffer-size-to-4.patch",
+          "sha512": "969797f99602c119e1632f0c5be02a566be5fb4c7e59affefb5eb6084a06b97120d99d5ee63fef0dab6c0278c7cecf1d8caa53521cc5b6622de2aaa7deabf86e",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0010-Ensure-that-msgfmt-doesn-t-encounter-problems-during.patch",
+          "sha512": "c15f062790367c9e786a4933deec33931438680176ec752b172c2a0504463a23d588ead4350d32e474603750ceb130ba0ccadfcde601bcf8e2eabca5af8322d0",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0011-Don-t-declare-asprintf-if-defined-as-a-macro.patch",
+          "sha512": "03a1012f1022cd68cf08440428e7d6cbf65ea2184e4a088a55976f34af627d80f42f15f713841ec9cbfc4afa39117d4fc384c3f27a4f9ad0ff3947bd45b71c4a",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0012-libiberty-copy-PIC-objects-during-build-process.patch",
+          "sha512": "8f098de9fcf4bbece0923dc4a2acfc67cf751c1d5c007535c5d88b8637a4482c1a42d5721a2760127498e327f6983bbc865a592a8e0db9ef7efc0e36b6d4102f",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0013-libgcc_s.patch",
+          "sha512": "bbe2b561b5288ca724af37353e17b413df8bf247bce724391e75373aee5cdcdb85e6489d51622c11f4041ed8f317278cf687aee14dfc8756398f03f1a796feb9",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0014-nopie.patch",
+          "sha512": "ae34ca2bc5a53ed1c832651e3f6425ca29b5873f1e112b45613277fb9611693be41986d5879593f09149777e3e57d04ba17b142c43eaa990375d31e4e0b4adde",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0015-ada-fix-shared-linking.patch",
+          "sha512": "2c91a1eadf7236efff42eb53037862a342807596e37c6cc3c270d25c2d89078bf8db68bb2e93e57a8ad39b3af825e33db72e2f48a6311951fff53776933bc48c",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0016-build-fix-CXXFLAGS_FOR_BUILD-passing.patch",
+          "sha512": "1366d696a952ed35e5e56ab5bd1eba67e58a8ce752c0ef7e7fe4ad3eef44f25ce6016342d11add9548f9e719dc9ee0772064dda68784257a1a3234ae5957f3fb",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0017-add-fortify-headers-paths.patch",
+          "sha512": "af739373285e89a4ab0000042b537ff7197b0b366019b56991008c43f3d2b76709d472841cda40e9fb61e6f0dacc0fe8c6b888abb31f393ec1a87acc1c0585b3",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0018-Alpine-musl-package-provides-libssp_nonshared.a.-We-.patch",
+          "sha512": "c18f3eef4d7d6fcbfa64570edb71157a62dad1f3d7276f10fe3424e49caa33f57a0a5952f03189199472802a2dd966e4832789685a94911fe9a86bb1fd6c1d50",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0019-DP-Use-push-state-pop-state-for-gold-as-well-when-li.patch",
+          "sha512": "341d39a40ffd896db152863c717798c6885bdde44c9ac645c5d099c2364cbd8f6f526f97cc98302c420682cb5d6d88bbe28d838c7141456f2ba5581f3edfd64f",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0020-aarch64-disable-multilib-support.patch",
+          "sha512": "e603652f341909820789a2cec173b8e547ee607b040863f1745b998b8a69d51cb412a4ac55d2c9e3c5192cc298f6288f9dd48fa06fe53ba8f6b1cabbe61c997a",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0021-s390x-disable-multilib-support.patch",
+          "sha512": "26819f3c3a5844c96cee89fc9766a4f8153e7bb22f6296c6c9fd6a13d45648e3f6c7059397ad7e5be66f55addc21054614b38f480b52a7c9a967cf389735644a",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0022-ppc64-le-disable-multilib-support.patch",
+          "sha512": "8e6e6ed84c8cb39ecc35ad0986a91168fedbae2426c8ec1c83dec85a293777e0ec29eac13130193b1bdc2d98b6ffa180abf574dad70740d4720b4bfdab992ab8",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0023-x86_64-disable-multilib-support.patch",
+          "sha512": "264eaa54a76ec5a12294d91ad2f995eddac9210a569ba85aef27176cb015354aa427840bb22f1e3ba2f7761f6f85cc98ddb3b00584b295c6a10a9770c59a2607",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0024-riscv-disable-multilib-support.patch",
+          "sha512": "47a1a407298b6c259d7faff774f26e4843c9d3764362d74230e7d3f77c46ea8bb51211e09a66bb51c04a9f276ea5b07570fb52312fdb1d354c72a0343bc40c57",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0025-always-build-libgcc_eh.a.patch",
+          "sha512": "b86fcf40e75861bdffb00069d3a0c9cec3fe8042d49d6ce2beae48ffeadccc576b8ab36e5a85421db5cffeb080a75f3a66dbcbb825d7f4462d40ec621964efe3",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0026-ada-libgnarl-remove-use-of-glibc-specific-pthread_rw.patch",
+          "sha512": "1425543ce064bfd8e33d7e6e07f45cc16d94f156adcfe190c842722652d5ea0c9ba60f6a3e1b444bb0e5bc906ec4f9ca54720b306f274b441600b79bff47dc57",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0027-ada-libgnarl-use-posix_openpt-instead-of-glibc-speci.patch",
+          "sha512": "b8851d0e7fc66201e323007f7c1d702ea8a0d0405aa5945621128ebfb93afd967ec8b3ab6fd4ea779ec10dca2a32e1797f7a2622124ccf8ace2a7596f66ff0bf",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0028-ada-libgnarl-adaint-fix-sched.h-inclusion-for-musl.patch",
+          "sha512": "12b09a171d61406a2bfa10bb25398cee8c92676b12506afe7aace7028e94cbf8d7df25f62ff7af07e8ed471c6edd3ab7811fa51dfaf3a221a6b367858b1f032c",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0029-configure-Add-enable-autolink-libatomic-use-in-LINK_.patch",
+          "sha512": "15bed06ee74a36e9f21f4b29d7bce9c4188769abb6391560e13ea6b165da51f5ae908e141de7510d3d7eec6b998d0fc53de1042fdb7bd056efa703d230a683b4",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0030-configure-fix-detection-of-atomic-builtins-in-libato.patch",
+          "sha512": "4c5501256669fd33527a5394eaa4b84451ee341a943dd24a179b661d3c53ef70e87ed5d5f3e76c6c3f9cb79cb5d120ea40101278a7b9d04a55d9405e4cbf9796",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0031-libstdc-do-not-throw-exceptions-for-non-C-locales-on.patch",
+          "sha512": "eecc77e2a9cf956fd752693ad7f8ff8253a7bb557e00564bb488bbc1deac895e63104cc1182a0bdd700e440763f4a72e29876f560e13e4f5e6de2a1d9438c2f6",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0032-gdc-unconditionally-link-libgphobos-against-libucont.patch",
+          "sha512": "2b09f90d9cb417170060c8ce198bd4aa2e4ef163286c8f24f6e6c5a673ae80f5a883b078b1a5dd5fa71bc1502e08c886687072694da039eb82baa1ea1948ac2c",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0033-druntime-link-against-libucontext-on-all-platforms.patch",
+          "sha512": "99c74242b6d79e6a814f1199b9fb0b56c6a43eb93e5d1a79b674cea750bb025363cdd1505d05cd2195a43c918831fa586c427556ee5bc826aa79cd82e7ee1c24",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0034-libgnat-time_t-is-always-64-bit-on-musl-libc.patch",
+          "sha512": "4f8f7876bf8647cda47cbd2b145ff31efe2a7ac21c012c4134174f93482aad1fbab2592c66aacc3b05fccd1a694ff97511b794139db4aac719e243c114373240",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0035-libphobos-do-not-use-LFS64-symbols.patch",
+          "sha512": "0069da1d8cb9adb9bab081a34fec680a9ebb1236e606a2497e4565e99bef434518a0f06474a9a1fdfa70811ed3da5d35ca95d267268328f2764bf41c50e924de",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0036-libgo-fix-lfs64-use.patch",
+          "sha512": "1cbe85b63ef13bdf2804bfd3173998a6e86752d8ffc09d4cc75a9ba80b98aec5a04efa732bce97a2f50a90c84b92c442ca8f6639841fe7d6618f928ea65916a6",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0037-loongarch-disable-multilib-support.patch",
+          "sha512": "98fcd5b893a1646edab961a5d00246151c47b449f8eca99c51f4026ffdb53f60b5b9f6426437c0a6411342da10db8983e20337a29cd46ed22b70e0478573ea30",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0038-static-PIE-ensure-static-reaches-the-linker.patch",
+          "sha512": "1ad48e39dab351b7bb3e17d9b4b8b78e7de7c736e212638c9d6874b1dde0360dcfc85586c39f515fbd2a6d9910fedc4f0c6ad7ff652b10a5c288c47173671ec7",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0039-except-Don-t-use-the-cached-value-of-the-gcc_except_.patch",
+          "sha512": "9f4c3fa0d17cfcd72626bdbaf51992ff3018f878d673ab19b9056047ee2630b581e5a5a4d4857444f08ba9bcdb0fc94f90dcda6180816e39690d1652843f0d8a",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0040-ada-libgnat-use-stub-symbolic-module-name-functions.patch",
+          "sha512": "d166475e340c91bbb24cf257240aab37129b04f2609e5ce323b530ab83853a4c34c525e0072c15732717f1681db07e6b3b0a4d268720c31f460435ccf4c99b7f",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0041-ada-libgnat-recognize-linux-musleabi-and-linux-muslg.patch",
+          "sha512": "c717764ef52c0226a23cbf434654cdefa6cbf38ec625648575d9143c5513b16d8914c25015db743033b8a46ac5b2c33ab75e1b67076128d67bb1319e5a83dd85",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "0042-libsanitizer-struct_sock_fprog_sz.patch",
+          "sha512": "5dd452a80c496a587a8826b04a4917045e4028631606e85cabd8e87e0460642d188a2156c4e0cf37a5d88e66ebd08a08393d48a6065045178c69eaba2edd063e",
+          "url": null
+        },
+        {
+          "kind": "remote",
+          "name": "gcc-15.2.0.tar.xz",
+          "sha512": "89047a2e07bd9da265b507b516ed3635adb17491c7f4f67cf090f0bd5b3fc7f2ee6e4cc4008beef7ca884b6b71dffe2bb652b21f01a702e17b468cca2d10b2de",
+          "url": "https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz"
+        }
+      ],
+      "version": "15.2.0-r5"
+    },
+    {
+      "commit": "6db81e6559d66572861f28962c24459c4a583da1",
+      "files": [
+        {
+          "git_blob_sha1": "2f430ffcbe3fb7f24c28700bde3826a72b633d6c",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "8f9e47a0405fbc2ba289cd690f98c9caeb3098a1b9853c90e098763cd573c370",
+          "size": 951
+        }
+      ],
+      "origin": "geoip",
+      "proofs": [
+        {
+          "path": "metadata/geoip-6db81e6559d66572861f28962c24459c4a583da1/main.json",
+          "sha256": "17061cdf69b986683ba0b2c6014d03689c7cebfab334fa01e383f351d4a44524"
+        },
+        {
+          "path": "metadata/geoip-6db81e6559d66572861f28962c24459c4a583da1/recipe.json",
+          "sha256": "756e14f556461ce744530f2e4d6ea8882577176ebf3631bae7925208f64e5ad5"
+        },
+        {
+          "path": "metadata/geoip-6db81e6559d66572861f28962c24459c4a583da1/root.json",
+          "sha256": "5a8022336e80cd34937cebe52832ba7b5ba533a19d1371c90edd81f174f5224e"
+        }
+      ],
+      "recipe_tree": "f329f52df26b57e2e309753acf1e6cb352a08211",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "02630893043395dcfdc23d49c11c9d3f8b9ead0a",
+      "sources": [
+        {
+          "kind": "remote",
+          "name": "GeoIP-1.6.12.tar.gz",
+          "sha512": "a1c8120692a7ba6de5836550917f86f4797dd236a8b7d71b6f92b5389e4b071d89e57036654f5de1d4b762730a2a5c331c31414eab0c889c9befaa097941fee7",
+          "url": "https://github.com/maxmind/geoip-api-c/releases/download/v1.6.12/GeoIP-1.6.12.tar.gz"
+        }
+      ],
+      "version": "1.6.12-r6"
+    },
+    {
+      "commit": "a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391",
+      "files": [
+        {
+          "git_blob_sha1": "9073071949d2d9b3204a4231ce8cc55ecfd5e06a",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "e22f0eecaf4e5f1f5febe725f47ee019481ded75cdcf76d3c9dd5e7a9e590d13",
+          "size": 3072
+        },
+        {
+          "git_blob_sha1": "cebc626bc9afb7356bb06b722d375f518b392451",
+          "mode": "100644",
+          "path": "cwd.patch",
+          "sha256": "26346ac90ef96e419b76a9540aac5918ddbb82c841480047c10276308d35895a",
+          "size": 361
+        },
+        {
+          "git_blob_sha1": "abe65cadf2ad6a4f91b76b806a1745804120c7e7",
+          "mode": "100644",
+          "path": "skip-meaningless-pthread-rwlock-test.patch",
+          "sha256": "37cbe713974f29740c46b8b0e02c8e9144bb98ccda4ae4c36dac337b9e964eeb",
+          "size": 522
+        },
+        {
+          "git_blob_sha1": "8b3e92141031337b9bd01a8712adc99a362d006e",
+          "mode": "100644",
+          "path": "skip-tests-musl.patch",
+          "sha256": "8cf472a6fb37da956fc016e018f1559136e164d48c865b5ca98ed838755557a0",
+          "size": 2214
+        },
+        {
+          "git_blob_sha1": "f1c6dc67a1318ea5402ef7dae7aff9766d0959b5",
+          "mode": "100644",
+          "path": "skip-unicode-16-tests.patch",
+          "sha256": "88876f0e62e8395a25467982129b4b57a9998d1e9e3cb4b1b9c1c7cde0e6e8dc",
+          "size": 2822
+        }
+      ],
+      "origin": "gettext",
+      "proofs": [
+        {
+          "path": "metadata/gettext-a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391/main.json",
+          "sha256": "c6b792db15e5dc144827124ccded3b0a75399c646587c641a6bfb8d782f58ea8"
+        },
+        {
+          "path": "metadata/gettext-a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391/recipe.json",
+          "sha256": "207f68513911827141934081a63b54f0f3a4f0d11a1820908a5dfeaed3621f2f"
+        },
+        {
+          "path": "metadata/gettext-a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391/root.json",
+          "sha256": "37e55ae9e9f0903fb9f8b4ddeb6f486ab58b87a270ce740a2cd8ad5cd28e23e7"
+        }
+      ],
+      "recipe_tree": "806802e00fe4a32978bf0a09263c9aea50a1a149",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "dda9d6ddebdd2bdd8b5ba98d6d48921aedf79bfc",
+      "sources": [
+        {
+          "kind": "recipe",
+          "name": "cwd.patch",
+          "sha512": "31796534e40c1569b08cf48e25375ca1d0f439df8aa0d24283769d52a290e28522760128f11f5bd04217605974ae1fdee9557ec189ed32b11b2a45b4af3b0f4a",
+          "url": null
+        },
+        {
+          "kind": "remote",
+          "name": "gettext-1.0.tar.xz",
+          "sha512": "fa657faf5685dae7121a9b0293d3308a3910a72b90943a7a493b88cf88e95f29c5758e1573320169fe9beac6f101ef76f4165a279a7f3294155d7a773e2fa09f",
+          "url": "https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.xz"
+        },
+        {
+          "kind": "recipe",
+          "name": "skip-meaningless-pthread-rwlock-test.patch",
+          "sha512": "e426f3a3bc39193e0dbf8d51e0019e672ddcab07b277281a1912fd0ec6a3fea5eb59bc4daeed465e152c567b05d6c3b457e4bc415a8d36dd768725fb72daf817",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "skip-tests-musl.patch",
+          "sha512": "a16963f804ce4abe8480da211228f7b24a0715d6ef3ff7d5e5c58a1387d6c4260ee237864081b05b164f082ef199a592494ce691dd0c96c61978e4c451707c7a",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "skip-unicode-16-tests.patch",
+          "sha512": "54a7b3fcb82bfb2859e58032c31833dde23f2583551f430582a930e39b1b766cda4d339994f0de282b681a40c1965e77a2a1ad031ab3df2877c7c591fa780096",
+          "url": null
+        }
+      ],
+      "version": "1.0-r0"
+    },
+    {
+      "commit": "8240e09aa2fdd8f9979b2016be082273965aff0c",
+      "files": [
+        {
+          "git_blob_sha1": "f83f454aa58d2c05fefb0b55f6fe65d5a6765b45",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "b10c820249ffdf9eea4864bee27618a56163a297f06708362203d553de54a34a",
+          "size": 1132
+        }
+      ],
+      "origin": "libidn2",
+      "proofs": [
+        {
+          "path": "metadata/libidn2-8240e09aa2fdd8f9979b2016be082273965aff0c/main.json",
+          "sha256": "3052abd3c29e9dfd4bc9e8f42cb5a328a26349e6ef99a3b84598a236e1ea3227"
+        },
+        {
+          "path": "metadata/libidn2-8240e09aa2fdd8f9979b2016be082273965aff0c/recipe.json",
+          "sha256": "0adb9708f61dc4a808cc2aebdc8d2dbe006e52324c73dc4544591dca02f5c071"
+        },
+        {
+          "path": "metadata/libidn2-8240e09aa2fdd8f9979b2016be082273965aff0c/root.json",
+          "sha256": "4948b8d99eaabb98da641c6bc21c6e9a3ea97075297aa3dc3a86e4416b1e13cd"
+        }
+      ],
+      "recipe_tree": "0f8082f38c715f10af6a80d1578ab316195f9819",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "72e6329c28fd8969ccf05194b3caca57eaeec772",
+      "sources": [
+        {
+          "kind": "remote",
+          "name": "libidn2-2.3.8.tar.gz",
+          "sha512": "4d8427c0f115268132f7544e80a808c883ab1406338f6c529b1a586b016d57aedb0857f66166eb8d9f37d70efc9dccf907b673b43b17bcf258c8797db1e829ce",
+          "url": "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz"
+        }
+      ],
+      "version": "2.3.8-r0"
+    },
+    {
+      "commit": "30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c",
+      "files": [
+        {
+          "git_blob_sha1": "007ad0c05a8c9c7f118f7d4b0dd3797adc5ab452",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "897e2505f928b37f16ebae9fa0b31d0ef67a8523f3dd5c4dcebc825c13d2fcfa",
+          "size": 926
+        }
+      ],
+      "origin": "libunistring",
+      "proofs": [
+        {
+          "path": "metadata/libunistring-30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c/main.json",
+          "sha256": "b47a3c498d6329103ee725a3a332e7e07da26112f66630236205b65ff0856dd9"
+        },
+        {
+          "path": "metadata/libunistring-30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c/recipe.json",
+          "sha256": "009ac728ca463e241c9ac686ddf981a3ee1b6c7f40207b5f5c527e687c8327f0"
+        },
+        {
+          "path": "metadata/libunistring-30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c/root.json",
+          "sha256": "8ad1ff18160e9154c0ed35704be7fbbac08855c9498916943137e7e00339a667"
+        }
+      ],
+      "recipe_tree": "a17fc5ce0f54d2a5fcfd9f1a5072513dace09bdf",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "70911b3f54d1da0cfe9dcbeaf57a637c9e91b094",
+      "sources": [
+        {
+          "kind": "remote",
+          "name": "libunistring-1.4.2.tar.xz",
+          "sha512": "0215f7f40f426227eca5174140654a3fa43ac1520eeb212c2ba08043470f905687b2703afdda12e9635359a6187643900136b6bb11b422bd7567d17ca71b555f",
+          "url": "https://ftp.gnu.org/gnu/libunistring/libunistring-1.4.2.tar.xz"
+        }
+      ],
+      "version": "1.4.2-r0"
+    },
+    {
+      "commit": "8f79d39391b46d6dbf1800fb68b8212a21d5ee2e",
+      "files": [
+        {
+          "git_blob_sha1": "0afb1fbc2e96c3f6a41d02635d64115184b8e614",
+          "mode": "100644",
+          "path": "0001-add-stub-for-pthread_mutexattr_setprioceiling.patch",
+          "sha256": "b2067680c66af9eb9f4fdc1fa5d9337a9fd62bdab2c437b416aa97d79eb884ee",
+          "size": 896
+        },
+        {
+          "git_blob_sha1": "b729315a72d9060cc69ba9bddec53c0691c05158",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "22c5adb3f3b68ab84e5ff7d20df68447063d1ecb5c7b39afd5a04a1dfd444a35",
+          "size": 6495
+        },
+        {
+          "git_blob_sha1": "2abae19db458c2b3e9b45281a6f4867347c7c26f",
+          "mode": "100644",
+          "path": "CVE-2026-107891.patch",
+          "sha256": "0cf0090ab433e8f9ed08ae03a0c93aff557c1d3e347260f62a61a10281f5333b",
+          "size": 5943
+        },
+        {
+          "git_blob_sha1": "88298ca471d38b2c8861f817caf394a591fcdc26",
+          "mode": "100644",
+          "path": "CVE-2026-40200.patch",
+          "sha256": "1ee29f64f9ca8e8ad7c349779d661ff6b52126a27575d3586981357a52c406fb",
+          "size": 5594
+        },
+        {
+          "git_blob_sha1": "4c52c0a3211ec70c5010bc6bce0446c183914380",
+          "mode": "100644",
+          "path": "CVE-2026-6042.patch",
+          "sha256": "1d0be2e72b9d5bd16546b923aa8af861d271322f01644716a81823bec4065c99",
+          "size": 7506
+        },
+        {
+          "git_blob_sha1": "2b403a6e046fb288af4b3d16eda76980a599aea4",
+          "mode": "100644",
+          "path": "__stack_chk_fail_local.c",
+          "sha256": "299a7d75a09de3e2e11e7fb4acc3182e4a14e868093d2f30938fce9bfcff13da",
+          "size": 133
+        },
+        {
+          "git_blob_sha1": "7955bddd4db379bdf668d80666a141cbf175c986",
+          "mode": "100644",
+          "path": "fix-loongarch64-zero-len-extcontext.patch",
+          "sha256": "92c8e965798ed516c15cb2a4e7c4ac45ec1eb68b6abff16c73adff2a3bae1b14",
+          "size": 738
+        },
+        {
+          "git_blob_sha1": "c4235242b0ef70bb7a99cb210a134d19c15dc0b9",
+          "mode": "100644",
+          "path": "getconf.c",
+          "sha256": "d87d0cbb3690ae2c5d8cc218349fd8278b93855dd625deaf7ae50e320aad247c",
+          "size": 11614
+        },
+        {
+          "git_blob_sha1": "bcc8b81c10bef1de5af8db7053dac48547c8e14d",
+          "mode": "100644",
+          "path": "getent.c",
+          "sha256": "a6171c2db641cdd99c164169d3c5c6ca323617483cedec4cbbe3eb39c5834df0",
+          "size": 11656
+        },
+        {
+          "git_blob_sha1": "7c9f2dc5fc05abaf82f2e7b59704862b325c0aab",
+          "mode": "100644",
+          "path": "handle-aux-at_base.patch",
+          "sha256": "2a65e03b94217063d72fe998e5fb2e25cd01716078a3ba1b0ab574ab205111e6",
+          "size": 1214
+        },
+        {
+          "git_blob_sha1": "f5d5ce2aa730461df126cdf8bc8b084b4ebb881c",
+          "mode": "100644",
+          "path": "iconv.c",
+          "sha256": "f79a2930a2e5bb0624321589edf8b889d1e9b603e01e6b7ae214616605b3fdd7",
+          "size": 2577
+        },
+        {
+          "git_blob_sha1": "9a6c05978d1bfae6871fb96a862dfd3e7bb9c326",
+          "mode": "100644",
+          "path": "ldconfig",
+          "sha256": "7065021e04a5060957b5c6907af671a7028230d91927fb0c25892cadd9312b7c",
+          "size": 393
+        }
+      ],
+      "origin": "musl",
+      "proofs": [
+        {
+          "path": "metadata/musl-8f79d39391b46d6dbf1800fb68b8212a21d5ee2e/main.json",
+          "sha256": "c9821a52d1bd09e22a4648e55563aa9c1586efd0ef0c0509c6453c05657a0ce8"
+        },
+        {
+          "path": "metadata/musl-8f79d39391b46d6dbf1800fb68b8212a21d5ee2e/recipe.json",
+          "sha256": "785d9b182202821719af550afb69d9f5a676813fe66666cd68a74259365055d2"
+        },
+        {
+          "path": "metadata/musl-8f79d39391b46d6dbf1800fb68b8212a21d5ee2e/root.json",
+          "sha256": "e1e65eb2d46e6c182bb832a65b1ff8f7bdea543bc5ee2a984a029fe73e233741"
+        }
+      ],
+      "recipe_tree": "91ac4452385f6c3e888fba5b4b085e905e58c4af",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "a2c974cbf55e94e4486872ef61f890e41eaed465",
+      "sources": [
+        {
+          "kind": "recipe",
+          "name": "0001-add-stub-for-pthread_mutexattr_setprioceiling.patch",
+          "sha512": "83ec0f774dbb5d4f4d4b917d149ea0ef609d028d18ae7624e90fedda6e3174c91ade93751bfd376adfa2848155110fc4dd02b6790363b98e5395c4787e8731e8",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "CVE-2026-107891.patch",
+          "sha512": "df73a35b9da531021ad5b1a6aad12b9d8d69de2bed7fc91b1156d9727476ab25c0d3c2341d60488152ee8ccbddb83786e91fff950cdb177b9b04673da98fdc4e",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "CVE-2026-40200.patch",
+          "sha512": "a64ab7688d1a85e560b5687783df482d2467a79a74400da5a1601382847d6b4e6a79b7529a8dc80c46ddda8dc2a812f2261557fc8ee98dc3bdf7322761bd6d9c",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "CVE-2026-6042.patch",
+          "sha512": "f7849abeab0e4eab992a80464afa07b9c8aae5cee76040523b9dbc0931435f28ea8f5792b8a4a0cd6d608ac2f37e3225e89afcb3171a0a6df44450ed57cee83b",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "__stack_chk_fail_local.c",
+          "sha512": "062bb49fa54839010acd4af113e20f7263dde1c8a2ca359b5fb2661ef9ed9d84a0f7c3bc10c25dcfa10bb3c5a4874588dff636ac43d5dbb3d748d75400756d0b",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "fix-loongarch64-zero-len-extcontext.patch",
+          "sha512": "6eae45aa82db69bc96386aedf3d1bfe83dfa0a7b4b824326c1c7e1bab31100d635ed0e8930c26a1694697fad59167a42e2b5f3a2ac51b07e36d85f047e268cff",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "getconf.c",
+          "sha512": "0d80f37b34a35e3d14b012257c50862dfeb9d2c81139ea2dfa101d981d093b009b9fa450ba27a708ac59377a48626971dfc58e20a3799084a65777a0c32cbc7d",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "getent.c",
+          "sha512": "246e029350d4295147fe311108dcfb991ef130271b856040c1fb6a9955414f263d2a51f978b8ae91f52ff49705e8e4572b8f0e6939801fa854e3f095a67d3d64",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "handle-aux-at_base.patch",
+          "sha512": "a76f79b801497ad994746cf82bb6eaf86f9e1ae646e6819fbae8532a7f4eee53a96ac1d4e789ec8f66aea2a68027b0597f7a579b3369e01258da8accfce41370",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "iconv.c",
+          "sha512": "9d42d66fb1facce2b85dad919be5be819ee290bd26ca2db00982b2f8e055a0196290a008711cbe2b18ec9eee8d2270e3b3a4692c5a1b807013baa5c2b70a2bbf",
+          "url": null
+        },
+        {
+          "kind": "recipe",
+          "name": "ldconfig",
+          "sha512": "29da5e89358103846a42987c2a5ff26ec131e29a6a7a714cd0e2941baf1f1e5cd9b1ee66f488c8e222135031bf2de507d7d05b037ab65c30482147dba63d2e52",
+          "url": null
+        },
+        {
+          "kind": "remote",
+          "name": "musl-1.2.6.tar.gz",
+          "sha512": "1adad96eddb3a2eb0cacb3e363b0046568925fcdd75cf8b0503f2139df1f693d64730779ca0ce8131b7624ab2d37f4247bb1d3393c523de6e30d2b1d7732555c",
+          "url": "https://musl.libc.org/releases/musl-1.2.6.tar.gz"
+        }
+      ],
+      "version": "1.2.6-r3"
+    },
+    {
+      "commit": "c61801eeacb3ffcd9c2025b09e402153bb93fb39",
+      "files": [
+        {
+          "git_blob_sha1": "5834ca11b5e341ffd4940624e7be1e9e6822ace7",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "f33df75f467601dcd73038b4e15029de60338a5f3f7d9a37574475a723b07c20",
+          "size": 1568
+        }
+      ],
+      "origin": "pax-utils",
+      "proofs": [
+        {
+          "path": "metadata/pax-utils-c61801eeacb3ffcd9c2025b09e402153bb93fb39/main.json",
+          "sha256": "9946e0d01a63a4addf9ea9b376cc857d0845ad0c669e378150667548c1684734"
+        },
+        {
+          "path": "metadata/pax-utils-c61801eeacb3ffcd9c2025b09e402153bb93fb39/recipe.json",
+          "sha256": "b41ca292ab845fa1c59222075d2132effa6d044ae53e0e56bbd21637d33e9e00"
+        },
+        {
+          "path": "metadata/pax-utils-c61801eeacb3ffcd9c2025b09e402153bb93fb39/root.json",
+          "sha256": "2b287a07ac73172d04b9f911e8d57c753e41f874a6dfaedf53c083e95a58919e"
+        }
+      ],
+      "recipe_tree": "31c18cc6a9bc15bde7224e984c0173bde716e692",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "f8a3582e820ce9f6e80141b7a5b4e4c5300243b2",
+      "sources": [
+        {
+          "kind": "remote",
+          "name": "pax-utils-1.3.9.tar.xz",
+          "sha512": "96caf7f2087bedc7949db828d966835f7d691e29ef8177dee00605c10d433d4c5b5770a3d7f2e25e3c0218f5b9a6c6967669a3dea18cf138d6f0111d2bb5288b",
+          "url": "https://dev.gentoo.org/~sam/distfiles/app-misc/pax-utils/pax-utils-1.3.9.tar.xz"
+        }
+      ],
+      "version": "1.3.9-r1"
+    },
+    {
+      "commit": "5504df8c8b316d71b6c1aa4eae2d6f9665326536",
+      "files": [
+        {
+          "git_blob_sha1": "82d7e3aa0632d1bc205f0990dde1f073d55fdb61",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "2328ffc23e31def6a60606085e95e09512de755399147ad6215d56a475816147",
+          "size": 1571
+        }
+      ],
+      "origin": "xz",
+      "proofs": [
+        {
+          "path": "metadata/xz-5504df8c8b316d71b6c1aa4eae2d6f9665326536/main.json",
+          "sha256": "9d04bf602a46f89afc0218c13b04d624c901da91e50d828a844414643c7316b7"
+        },
+        {
+          "path": "metadata/xz-5504df8c8b316d71b6c1aa4eae2d6f9665326536/recipe.json",
+          "sha256": "ad73de8681ff02e3915355ed0e5258f3a8fa63dd3135115a5dfd9e0849a769cf"
+        },
+        {
+          "path": "metadata/xz-5504df8c8b316d71b6c1aa4eae2d6f9665326536/root.json",
+          "sha256": "964f1ce207c8f0a271ea8cbd80e5a7c6337b3281a0a88505482e81c5da6021b4"
+        }
+      ],
+      "recipe_tree": "f7aceca9bb42836382a4d3eff11f414702854621",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "96ad2813aeda6ab07cd46e9c530fef7093f95677",
+      "sources": [
+        {
+          "kind": "remote",
+          "name": "xz-5.8.5.tar.gz",
+          "sha512": "7b1f6439cf69fac45cc5a70e038a6794eb0cbcbe00717e33da93ba20d01d01339d237dd3a8a6d683ffe111566a4d3d977ba2099ca4c76e7e861651b860252481",
+          "url": "https://github.com/tukaani-project/xz/archive/refs/tags/v5.8.5/xz-5.8.5.tar.gz"
+        }
+      ],
+      "version": "5.8.5-r0"
+    },
+    {
+      "commit": "8875de0237da8c118a74218f07ab60adf722e419",
+      "files": [
+        {
+          "git_blob_sha1": "cb44eab538e38ea1c42a46b0487c6dab7dce930d",
+          "mode": "100644",
+          "path": "APKBUILD",
+          "sha256": "418873670324cb2f912852991888a3b834d2cd3717050d9a861b1ce3ec9e28b4",
+          "size": 2820
+        },
+        {
+          "git_blob_sha1": "7a0aa4296e64d8f8d78f9ff3ceea2faf9dbe153f",
+          "mode": "100644",
+          "path": "fix-32bit-multithread-tests_patch",
+          "sha256": "8811df81d040f18c4e38622932327804e2268890d47ff7d95dc365a21dcde54c",
+          "size": 658
+        }
+      ],
+      "origin": "zstd",
+      "proofs": [
+        {
+          "path": "metadata/zstd-8875de0237da8c118a74218f07ab60adf722e419/main.json",
+          "sha256": "241d70ac1cd5f2087862578092b4e6fc64bbe32d04d51d804ff04ef65a83481e"
+        },
+        {
+          "path": "metadata/zstd-8875de0237da8c118a74218f07ab60adf722e419/recipe.json",
+          "sha256": "2f62076b62c54b04d0302ae2838b86b80a1aafdfca048f889d6c51c069ed76c0"
+        },
+        {
+          "path": "metadata/zstd-8875de0237da8c118a74218f07ab60adf722e419/root.json",
+          "sha256": "73dd2da8248b06e40673333cf880273bd72b774d6cea70f9ec7bb3429b5c1717"
+        }
+      ],
+      "recipe_tree": "7f3726c73dae4e256b7581e1eab898d8b9325511",
+      "repository": "main",
+      "root_lookup_kind": "github-commit-tree-projection",
+      "root_tree_content_sha1": "f810decda6b0c9fa0b3a539d84b9636d5ddbac37",
+      "sources": [
+        {
+          "kind": "recipe",
+          "name": "fix-32bit-multithread-tests_patch",
+          "sha512": "0dd23197fb6a4b4b64473e5a550e99dd4524117816cb084576c0e799d3dc947697e1966064c49c37e570c74b04691ac8c425610f087370ec0fca4db997dea97b",
+          "url": null
+        },
+        {
+          "kind": "remote",
+          "name": "zstd-1.6.0.tar.gz",
+          "sha512": "da2c039eae103c6c4d1be89601af5a097b46d1598d4b749fe10903b78c5eb797c820869eaa2ef4f4694e70d5f01a44621cd2a0a12050ef69b3e0e4b7e3fcc309",
+          "url": "https://github.com/facebook/zstd/archive/v1.6.0.tar.gz"
+        }
+      ],
+      "version": "1.6.0-r1"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "All GPL/LGPL/MPL-labelled APK package origins; other packages retain separate notices and provenance.",
+  "source_mirror": "https://distfiles.alpinelinux.org/distfiles/v3.24/"
+}

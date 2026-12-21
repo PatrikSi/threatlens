@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "backend-apt-supplement",
+  "status": "Expected immutable source access; anonymous availability is verified separately by the release publication gate.",
+  "publishable": false,
+  "source_artifact": {
+    "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-backend-apt-d7ce9158a3e9/backend-apt-sources.zip",
+    "source_manifest_sha256": "d7ce9158a3e9db04035c1ba32c029effca4bcaa0e9f907a64a25498e7190c610",
+    "sha256": "2705d68b6938f735afda34ec04965e98aa69c13dfffed2949536b24e6dc7dcba",
+    "bytes": 46334632
+  },
+  "planned_source_url": "https://github.com/PatrikSi/threatlens/releases/download/sources-backend-apt-d7ce9158a3e9/backend-apt-sources.zip",
+  "source_manifest_sha256": "d7ce9158a3e9db04035c1ba32c029effca4bcaa0e9f907a64a25498e7190c610",
+  "shared_pg_artifact": {
+    "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-postgres-16.16-9385cb218b40/postgres-16.16-apt-sources.zip",
+    "sha256": "5982592bbba9f1a17b10774bfaa3857dec3100e6cb4f236a61cb864a44d1814c",
+    "source_manifest_sha256": "9385cb218b402e9943d7616241b296987e693df37bb35187351e89d670e319f6",
+    "bytes": 642043937
+  },
+  "legal_clearance": false
+}

@@ -5,12 +5,23 @@ Use the tracked `backend/requirements-lock.txt` for runtime dependencies,
 for the separate official MCP SDK environment. An untracked `uv.lock` is not a
 release input. Preserve an existing environment until its replacement passes.
 
+Psycopg 3.3.10 uses its source-built C extension linked to maintained system
+`libpq`. Native installs require a C compiler, C library/Python headers matching
+the interpreter, PostgreSQL client development headers and `pg_config`. Typical
+Debian/Ubuntu package names are `gcc`, `libc6-dev`, `python3-dev` and `libpq-dev`.
+The Docker build supplies its own isolated tools; it does not require installing
+them on the Docker host. Prefer a fresh virtual environment when moving from
+`psycopg-binary`, so the obsolete native bundle is not left installed alongside
+the source-built driver.
+
 From the repository root, create a separate environment and inspect its pins:
 
 ```bash
 THREATLENS_REVIEW_ENV=/absolute/path/to/a/new/review-environment
 python3 -m venv "$THREATLENS_REVIEW_ENV"
-"$THREATLENS_REVIEW_ENV/bin/python" -m pip install -r backend/requirements-dev.txt
+"$THREATLENS_REVIEW_ENV/bin/python" -m pip install --upgrade "$(sed -n '/^pip==/p' backend/requirements-dev.txt)"
+"$THREATLENS_REVIEW_ENV/bin/python" -m pip install \
+  --build-constraint backend/requirements-build.txt -r backend/requirements-dev.txt
 "$THREATLENS_REVIEW_ENV/bin/python" backend/scripts/check_dependency_environment.py \
   --profile development --output /tmp/threatlens-environment.json
 "$THREATLENS_REVIEW_ENV/bin/python" -m pip check

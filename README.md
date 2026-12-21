@@ -335,10 +335,18 @@ docker compose down -v
 
 Backend:
 
+Native development needs a C compiler, C library and matching Python development
+headers, PostgreSQL client development headers and `pg_config` on `PATH`.
+On Debian/Ubuntu these are supplied by `gcc`, `libc6-dev`, `python3-dev` and
+`libpq-dev`; use headers matching the selected Python interpreter. Docker builds
+provide these tools in a separate build stage. See
+[review environments](docs/reference/development-environments.md).
+
 ```bash
 cd backend
 python3 -m venv .venv
-./.venv/bin/pip install -r requirements-dev.txt
+./.venv/bin/python -m pip install --upgrade "$(sed -n '/^pip==/p' requirements-dev.txt)"
+./.venv/bin/python -m pip install --build-constraint requirements-build.txt -r requirements-dev.txt
 ./.venv/bin/alembic upgrade head
 ./.venv/bin/uvicorn app.main:app --reload
 ```

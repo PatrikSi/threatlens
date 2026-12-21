@@ -276,9 +276,16 @@ AI processing configuration.
 Protocol tests run without a database. A separate test dependency set pins the
 official SDK used by the wire checks:
 
+This server test environment includes the backend's source-built database
+driver. Complete the compiler/`libpq` prerequisites in
+[review environments](../reference/development-environments.md) first. A client
+environment installing only the SDK does not need those backend build tools.
+
 ```bash
 python3 -m venv /tmp/threatlens-mcp-tests
-/tmp/threatlens-mcp-tests/bin/python -m pip install -r backend/requirements-mcp-test.txt
+/tmp/threatlens-mcp-tests/bin/python -m pip install --upgrade "$(sed -n '/^pip==/p' backend/requirements-dev.txt)"
+/tmp/threatlens-mcp-tests/bin/python -m pip install \
+  --build-constraint backend/requirements-build.txt -r backend/requirements-mcp-test.txt
 cd backend
 /tmp/threatlens-mcp-tests/bin/python -m pytest --confcutdir=tests/unit \
   tests/unit/test_mcp_protocol.py tests/unit/test_mcp_sdk_protocol.py
@@ -291,7 +298,7 @@ PostgreSQL/Redis. With Docker available, run it from `backend`:
 
 ```bash
 /tmp/threatlens-mcp-tests/bin/python -m pip install \
-  -r requirements-dev.txt -r requirements-mcp-test.txt
+  --build-constraint requirements-build.txt -r requirements-dev.txt -r requirements-mcp-test.txt
 env -u THREATLENS_TEST_DATABASE_URL -u THREATLENS_TEST_REDIS_URL \
   /tmp/threatlens-mcp-tests/bin/python -m pytest tests/integration/test_mcp_sdk_http.py
 ```

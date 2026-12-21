@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import lzma
+import subprocess
 import sys
 import zipfile
 from datetime import date
@@ -16,7 +18,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from distribution.public_source import valid_artifact, verify_public_source
+from distribution.public_source import valid_artifact
+from distribution.verify_application_sources import valid_artifact as valid_application_artifact
+from distribution.verify_application_sources import verify_all as verify_application_sources
 
 DELIVERY_MODEL = "public-oci-images-via-ghcr"
 
@@ -66,6 +70,10 @@ def assess(record: dict, *, source_hash: str, today: date) -> dict:
         return {**result, "reason": "Resolved distribution record requires evidence and source-delivery references"}
     if not valid_artifact(record.get("source_artifact")):
         return {**result, "reason": "Resolved review requires the pinned public corresponding-source artifact"}
+    applications = record.get("application_source_artifacts")
+    if (not isinstance(applications, dict) or set(applications) != {"backend", "web"}
+            or not all(valid_application_artifact(applications[name], name) for name in ("backend", "web"))):
+        return {**result, "reason": "Resolved review requires both component-specific application source artifacts"}
     return {**result, "publication_allowed": True, "reason": "The exact source lock has a complete release-owner disposition record"}
 
 
@@ -81,10 +89,12 @@ def main() -> int:
         result = assess(record, source_hash=observed, today=date.today())
         if result["publication_allowed"]:
             try:
-                result["source_delivery"] = verify_public_source(
-                    record["source_artifact"], source_lock=Path("config/releases/postgres-source-packages.json"),
-                    coverage=Path("config/releases/postgres-source-coverage.json"))
-            except (OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile):
+                deliveries = verify_application_sources(record["application_source_artifacts"],
+                                                         postgres_artifact=record["source_artifact"])
+                result["source_delivery"] = deliveries["postgres"]
+                result["application_source_delivery"] = deliveries["applications"]
+            except (OSError, ValueError, TypeError, KeyError, RuntimeError, EOFError,
+                    lzma.LZMAError, subprocess.SubprocessError, zipfile.BadZipFile):
                 result.update(publication_allowed=False, reason="Public corresponding-source artifact is unavailable or does not match")
     except (OSError, ValueError, TypeError):
         result = {"schema_version": 1, "publication_allowed": False, "legal_clearance": False,

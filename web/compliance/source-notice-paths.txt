@@ -1,0 +1,6 @@
+frontend-os-package-legal/nginx-module-acme/licenses/COPYRIGHT
+frontend-os-package-legal/nginx-module-geoip/licenses/COPYRIGHT
+frontend-os-package-legal/nginx-module-image-filter/licenses/COPYRIGHT
+frontend-os-package-legal/nginx-module-njs/licenses/COPYRIGHT
+frontend-os-package-legal/nginx-module-xslt/licenses/COPYRIGHT
+frontend-os-package-legal/nginx/licenses/COPYRIGHT

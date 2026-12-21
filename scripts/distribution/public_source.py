@@ -20,7 +20,7 @@ ASSET_PATH = r"/PatrikSi/threatlens/releases/download/sources-postgres-([0-9]+\.
 
 
 def valid_artifact(record: object) -> bool:
-    if not isinstance(record, dict):
+    if not isinstance(record, dict) or not isinstance(record.get("url"), str):
         return False
     try:
         parsed = urlsplit(record["url"])

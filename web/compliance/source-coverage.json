@@ -1,0 +1,602 @@
+{
+  "kind": "web-alpine-corresponding-source",
+  "legal_clearance": false,
+  "platforms": {
+    "linux/amd64": {
+      "packages": [
+        {
+          "architecture": "x86_64",
+          "commit": "60a7585bbab2fa0f762504eb617dbca90216e31f",
+          "homepage": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+          "license": "GPL-2.0-only",
+          "origin": "alpine-baselayout",
+          "package": "alpine-baselayout",
+          "requires_source": true,
+          "version": "3.7.2-r1"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "60a7585bbab2fa0f762504eb617dbca90216e31f",
+          "homepage": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+          "license": "GPL-2.0-only",
+          "origin": "alpine-baselayout",
+          "package": "alpine-baselayout-data",
+          "requires_source": true,
+          "version": "3.7.2-r1"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "ec050a76f2de9eb905cd6e07905f30b1a6d5cd06",
+          "homepage": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+          "license": "GPL-2.0-only",
+          "origin": "apk-tools",
+          "package": "apk-tools",
+          "requires_source": true,
+          "version": "3.0.13-r0"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+          "homepage": "https://busybox.net/",
+          "license": "GPL-2.0-only",
+          "origin": "busybox",
+          "package": "busybox",
+          "requires_source": true,
+          "version": "1.37.0-r35"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+          "homepage": "https://busybox.net/",
+          "license": "GPL-2.0-only",
+          "origin": "busybox",
+          "package": "busybox-binsh",
+          "requires_source": true,
+          "version": "1.37.0-r35"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "e78f5987166c6ffbe23f6472e2e8f040298fe2da",
+          "homepage": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+          "license": "MPL-2.0 AND MIT",
+          "origin": "ca-certificates",
+          "package": "ca-certificates",
+          "requires_source": true,
+          "version": "20261020-r0"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "e78f5987166c6ffbe23f6472e2e8f040298fe2da",
+          "homepage": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+          "license": "MPL-2.0 AND MIT",
+          "origin": "ca-certificates",
+          "package": "ca-certificates-bundle",
+          "requires_source": true,
+          "version": "20261020-r0"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "ad16b0afc1a315c4095a75ff72ebbe3cfa29b671",
+          "homepage": "https://www.freetype.org/",
+          "license": "FTL OR GPL-2.0-or-later",
+          "origin": "freetype",
+          "package": "freetype",
+          "requires_source": true,
+          "version": "2.14.3-r0"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "6db81e6559d66572861f28962c24459c4a583da1",
+          "homepage": "http://www.maxmind.com/app/ip-location",
+          "license": "LGPL-2.1-or-later",
+          "origin": "geoip",
+          "package": "geoip",
+          "requires_source": true,
+          "version": "1.6.12-r6"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391",
+          "homepage": "https://www.gnu.org/software/gettext/gettext.html",
+          "license": "GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT",
+          "origin": "gettext",
+          "package": "gettext-envsubst",
+          "requires_source": true,
+          "version": "1.0-r0"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "ec050a76f2de9eb905cd6e07905f30b1a6d5cd06",
+          "homepage": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+          "license": "GPL-2.0-only",
+          "origin": "apk-tools",
+          "package": "libapk",
+          "requires_source": true,
+          "version": "3.0.13-r0"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "423a8ad043d07f2c7546c8ec3e2b0384cda360ae",
+          "homepage": "https://gcc.gnu.org",
+          "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "origin": "gcc",
+          "package": "libgcc",
+          "requires_source": true,
+          "version": "15.2.0-r5"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "8240e09aa2fdd8f9979b2016be082273965aff0c",
+          "homepage": "https://www.gnu.org/software/libidn#libidn2",
+          "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+          "origin": "libidn2",
+          "package": "libidn2",
+          "requires_source": true,
+          "version": "2.3.8-r0"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391",
+          "homepage": "https://www.gnu.org/software/gettext/gettext.html",
+          "license": "LGPL-2.1-or-later",
+          "origin": "gettext",
+          "package": "libintl",
+          "requires_source": true,
+          "version": "1.0-r0"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "423a8ad043d07f2c7546c8ec3e2b0384cda360ae",
+          "homepage": "https://gcc.gnu.org",
+          "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "origin": "gcc",
+          "package": "libstdc++",
+          "requires_source": true,
+          "version": "15.2.0-r5"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c",
+          "homepage": "https://www.gnu.org/software/libunistring/",
+          "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+          "origin": "libunistring",
+          "package": "libunistring",
+          "requires_source": true,
+          "version": "1.4.2-r0"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "8f79d39391b46d6dbf1800fb68b8212a21d5ee2e",
+          "homepage": "https://musl.libc.org/",
+          "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later",
+          "origin": "musl",
+          "package": "musl-utils",
+          "requires_source": true,
+          "version": "1.2.6-r3"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "c61801eeacb3ffcd9c2025b09e402153bb93fb39",
+          "homepage": "https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities",
+          "license": "GPL-2.0-only",
+          "origin": "pax-utils",
+          "package": "scanelf",
+          "requires_source": true,
+          "version": "1.3.9-r1"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+          "homepage": "https://busybox.net/",
+          "license": "GPL-2.0-only",
+          "origin": "busybox",
+          "package": "ssl_client",
+          "requires_source": true,
+          "version": "1.37.0-r35"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "5504df8c8b316d71b6c1aa4eae2d6f9665326536",
+          "homepage": "https://tukaani.org/xz/",
+          "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
+          "origin": "xz",
+          "package": "xz-libs",
+          "requires_source": true,
+          "version": "5.8.5-r0"
+        },
+        {
+          "architecture": "x86_64",
+          "commit": "8875de0237da8c118a74218f07ab60adf722e419",
+          "homepage": "https://facebook.github.io/zstd/",
+          "license": "BSD-3-Clause OR GPL-2.0-or-later",
+          "origin": "zstd",
+          "package": "zstd-libs",
+          "requires_source": true,
+          "version": "1.6.0-r1"
+        }
+      ],
+      "precursor_image": {
+        "capture_sha256": "5de72af602d956a9c0ecb01c4b02de9f14ca29881e75174a975b40e8ff5d64d1",
+        "image_id": "sha256:31cac843b80509c6c12670d9ec0a34134fb94ac28e583fd053fd341f6e74715f",
+        "input_capture_sha256": "ff4028fb216929270d70b1271fe244c30a596a355befb654675c04f9ced5a696",
+        "input_inspection_sha256": "c8ca210a0b1b951190145dc2bddd0b0f859f8701e7bcb05ad4b19c256fcb1dc1",
+        "inspection_sha256": "d6fa2f0b05991184db7aa7785b51a1bfaf6c0dc0ed1ae87757e2eaad889ef243",
+        "inventory_sha256": "5730d0eee253a20bea772c2d2908982a390dfa970f95059f37de0183a2e4e3f3",
+        "source_revision": "f05403dd562e3b48501fdbfd922ffdd77f610dbd",
+        "version": "2.3.0"
+      }
+    },
+    "linux/arm64": {
+      "packages": [
+        {
+          "architecture": "aarch64",
+          "commit": "60a7585bbab2fa0f762504eb617dbca90216e31f",
+          "homepage": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+          "license": "GPL-2.0-only",
+          "origin": "alpine-baselayout",
+          "package": "alpine-baselayout",
+          "requires_source": true,
+          "version": "3.7.2-r1"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "60a7585bbab2fa0f762504eb617dbca90216e31f",
+          "homepage": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+          "license": "GPL-2.0-only",
+          "origin": "alpine-baselayout",
+          "package": "alpine-baselayout-data",
+          "requires_source": true,
+          "version": "3.7.2-r1"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "ec050a76f2de9eb905cd6e07905f30b1a6d5cd06",
+          "homepage": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+          "license": "GPL-2.0-only",
+          "origin": "apk-tools",
+          "package": "apk-tools",
+          "requires_source": true,
+          "version": "3.0.13-r0"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+          "homepage": "https://busybox.net/",
+          "license": "GPL-2.0-only",
+          "origin": "busybox",
+          "package": "busybox",
+          "requires_source": true,
+          "version": "1.37.0-r35"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+          "homepage": "https://busybox.net/",
+          "license": "GPL-2.0-only",
+          "origin": "busybox",
+          "package": "busybox-binsh",
+          "requires_source": true,
+          "version": "1.37.0-r35"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "e78f5987166c6ffbe23f6472e2e8f040298fe2da",
+          "homepage": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+          "license": "MPL-2.0 AND MIT",
+          "origin": "ca-certificates",
+          "package": "ca-certificates",
+          "requires_source": true,
+          "version": "20261020-r0"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "e78f5987166c6ffbe23f6472e2e8f040298fe2da",
+          "homepage": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+          "license": "MPL-2.0 AND MIT",
+          "origin": "ca-certificates",
+          "package": "ca-certificates-bundle",
+          "requires_source": true,
+          "version": "20261020-r0"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "ad16b0afc1a315c4095a75ff72ebbe3cfa29b671",
+          "homepage": "https://www.freetype.org/",
+          "license": "FTL OR GPL-2.0-or-later",
+          "origin": "freetype",
+          "package": "freetype",
+          "requires_source": true,
+          "version": "2.14.3-r0"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "6db81e6559d66572861f28962c24459c4a583da1",
+          "homepage": "http://www.maxmind.com/app/ip-location",
+          "license": "LGPL-2.1-or-later",
+          "origin": "geoip",
+          "package": "geoip",
+          "requires_source": true,
+          "version": "1.6.12-r6"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391",
+          "homepage": "https://www.gnu.org/software/gettext/gettext.html",
+          "license": "GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT",
+          "origin": "gettext",
+          "package": "gettext-envsubst",
+          "requires_source": true,
+          "version": "1.0-r0"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "ec050a76f2de9eb905cd6e07905f30b1a6d5cd06",
+          "homepage": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+          "license": "GPL-2.0-only",
+          "origin": "apk-tools",
+          "package": "libapk",
+          "requires_source": true,
+          "version": "3.0.13-r0"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "423a8ad043d07f2c7546c8ec3e2b0384cda360ae",
+          "homepage": "https://gcc.gnu.org",
+          "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "origin": "gcc",
+          "package": "libgcc",
+          "requires_source": true,
+          "version": "15.2.0-r5"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "8240e09aa2fdd8f9979b2016be082273965aff0c",
+          "homepage": "https://www.gnu.org/software/libidn#libidn2",
+          "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+          "origin": "libidn2",
+          "package": "libidn2",
+          "requires_source": true,
+          "version": "2.3.8-r0"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391",
+          "homepage": "https://www.gnu.org/software/gettext/gettext.html",
+          "license": "LGPL-2.1-or-later",
+          "origin": "gettext",
+          "package": "libintl",
+          "requires_source": true,
+          "version": "1.0-r0"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "423a8ad043d07f2c7546c8ec3e2b0384cda360ae",
+          "homepage": "https://gcc.gnu.org",
+          "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+          "origin": "gcc",
+          "package": "libstdc++",
+          "requires_source": true,
+          "version": "15.2.0-r5"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c",
+          "homepage": "https://www.gnu.org/software/libunistring/",
+          "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+          "origin": "libunistring",
+          "package": "libunistring",
+          "requires_source": true,
+          "version": "1.4.2-r0"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "8f79d39391b46d6dbf1800fb68b8212a21d5ee2e",
+          "homepage": "https://musl.libc.org/",
+          "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later",
+          "origin": "musl",
+          "package": "musl-utils",
+          "requires_source": true,
+          "version": "1.2.6-r3"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "c61801eeacb3ffcd9c2025b09e402153bb93fb39",
+          "homepage": "https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities",
+          "license": "GPL-2.0-only",
+          "origin": "pax-utils",
+          "package": "scanelf",
+          "requires_source": true,
+          "version": "1.3.9-r1"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c",
+          "homepage": "https://busybox.net/",
+          "license": "GPL-2.0-only",
+          "origin": "busybox",
+          "package": "ssl_client",
+          "requires_source": true,
+          "version": "1.37.0-r35"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "5504df8c8b316d71b6c1aa4eae2d6f9665326536",
+          "homepage": "https://tukaani.org/xz/",
+          "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
+          "origin": "xz",
+          "package": "xz-libs",
+          "requires_source": true,
+          "version": "5.8.5-r0"
+        },
+        {
+          "architecture": "aarch64",
+          "commit": "8875de0237da8c118a74218f07ab60adf722e419",
+          "homepage": "https://facebook.github.io/zstd/",
+          "license": "BSD-3-Clause OR GPL-2.0-or-later",
+          "origin": "zstd",
+          "package": "zstd-libs",
+          "requires_source": true,
+          "version": "1.6.0-r1"
+        }
+      ],
+      "precursor_image": {
+        "capture_sha256": "aabd9167896e859d0091528698a70ff70430e747daf3023e2099ccd5bc32f051",
+        "image_id": "sha256:f731b037a9926c23906c4cf7b388b906ac37a699706ddfb0b2fae20699fc496d",
+        "input_capture_sha256": "fd4c29c4b1ac4038dca5515c98c89faedbd77c0cd9e2456892e860e65fb1c416",
+        "input_inspection_sha256": "8c1c5bdce076a6fddc836198e0252562abd3b25a4a51bf85d2297f5526e1a5b0",
+        "inspection_sha256": "11f1b10c7b7afc211d52a06db3104bb04102e8e48eeba185305771cf5f7b85a5",
+        "inventory_sha256": "286d6952a800f6c6be1fca720834ce5f1bd517e6b1037fede2508238de5ed099",
+        "source_revision": "f05403dd562e3b48501fdbfd922ffdd77f610dbd",
+        "version": "2.3.0"
+      }
+    }
+  },
+  "schema_version": 1,
+  "separate_nginx_notices": [
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "x86_64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx",
+      "package": "nginx",
+      "platform": "linux/amd64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx/licenses/COPYRIGHT",
+      "version": "1.31.11-r1"
+    },
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "x86_64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx-module-acme",
+      "package": "nginx-module-acme",
+      "platform": "linux/amd64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx-module-acme/licenses/COPYRIGHT",
+      "version": "1.31.11.0.4.2-r1"
+    },
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "x86_64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx-module-geoip",
+      "package": "nginx-module-geoip",
+      "platform": "linux/amd64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx-module-geoip/licenses/COPYRIGHT",
+      "version": "1.31.11-r1"
+    },
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "x86_64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx-module-image-filter",
+      "package": "nginx-module-image-filter",
+      "platform": "linux/amd64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx-module-image-filter/licenses/COPYRIGHT",
+      "version": "1.31.11-r1"
+    },
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "x86_64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx-module-njs",
+      "package": "nginx-module-njs",
+      "platform": "linux/amd64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx-module-njs/licenses/COPYRIGHT",
+      "version": "1.31.11.1.0.2-r1"
+    },
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "x86_64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx-module-xslt",
+      "package": "nginx-module-xslt",
+      "platform": "linux/amd64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx-module-xslt/licenses/COPYRIGHT",
+      "version": "1.31.11-r1"
+    },
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "aarch64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx",
+      "package": "nginx",
+      "platform": "linux/arm64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx/licenses/COPYRIGHT",
+      "version": "1.31.11-r1"
+    },
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "aarch64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx-module-acme",
+      "package": "nginx-module-acme",
+      "platform": "linux/arm64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx-module-acme/licenses/COPYRIGHT",
+      "version": "1.31.11.0.4.2-r1"
+    },
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "aarch64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx-module-geoip",
+      "package": "nginx-module-geoip",
+      "platform": "linux/arm64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx-module-geoip/licenses/COPYRIGHT",
+      "version": "1.31.11-r1"
+    },
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "aarch64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx-module-image-filter",
+      "package": "nginx-module-image-filter",
+      "platform": "linux/arm64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx-module-image-filter/licenses/COPYRIGHT",
+      "version": "1.31.11-r1"
+    },
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "aarch64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx-module-njs",
+      "package": "nginx-module-njs",
+      "platform": "linux/arm64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx-module-njs/licenses/COPYRIGHT",
+      "version": "1.31.11.1.0.2-r1"
+    },
+    {
+      "aports_source_coverage_claimed": false,
+      "architecture": "aarch64",
+      "homepage": "https://nginx.org/",
+      "license": "2-clause BSD-like license",
+      "origin": "nginx-module-xslt",
+      "package": "nginx-module-xslt",
+      "platform": "linux/arm64",
+      "requires_source": false,
+      "retained_notice_path": "frontend-os-package-legal/nginx-module-xslt/licenses/COPYRIGHT",
+      "version": "1.31.11-r1"
+    }
+  ],
+  "source_manifest_sha256": "16bcd7ec822f4190b729288a16edd5232d49dda84a92edfe1ecc63b446109a5c"
+}

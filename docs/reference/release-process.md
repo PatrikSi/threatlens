@@ -4,7 +4,7 @@ ThreatLens treats the checked-in API and dependency artifacts as part of the shi
 
 ## Public Release Gates
 
-Before publishing a public tag, image, or source release:
+Before publishing an application version tag or image release:
 
 1. Update the checked-in app version with `./scripts/set-version.sh X.Y.Z`.
 2. Regenerate the API and dependency artifacts described below.
@@ -15,7 +15,16 @@ Before publishing a public tag, image, or source release:
    image pair with `python3 scripts/verify_image_dependency_artifacts.py
    --backend-image IMAGE --web-image IMAGE`. The reference OS inventory is
    qualified on amd64; each image also ships its own platform's inventory.
-6. For capacity-sensitive changes, run the manual **Capacity release comparison**
+6. Verify exact corresponding-source access for all three published images.
+   PostgreSQL's public source archive and the backend/web supplements must be
+   complete, independently reviewed and anonymously available before the first
+   binary platform push. Keep the final build's actual package inventory bound
+   to its small coverage controls; source from a preceding candidate cannot
+   silently cover a changed package set. Run the publication gate described in
+   [security assurance](security-assurance.md#infrastructure-distribution-and-corresponding-source-gate).
+   Source-only support releases use manifest-derived tags, remain separate from
+   application version tags and must not become the latest application release.
+7. For capacity-sensitive changes, run the manual **Capacity release comparison**
    workflow against two committed refs with the same measurement contract, or
    run both refs sequentially on the target host. Keep the result artifacts and
    review outcome counts, queue/deadline/lock observations, and memory alongside
@@ -38,30 +47,47 @@ The helper keeps these derived files aligned:
 - `backend/app/version.py`
 - `docker/backend.Dockerfile`
 - `docker/web.Dockerfile`
+- `docker/postgres.Dockerfile` and its infrastructure recipe copy
+- `backend/compliance/recipes/backend.Dockerfile`
 - `docker-compose.build.yml`
 - `web/package.json`
 - `web/package-lock.json`
 
-Public release tags must use `vX.Y.Z` and must match the checked-in `VERSION` value. For example, `VERSION=1.0.0` must be released with tag `v1.0.0`.
+Application release tags must use `vX.Y.Z` and must match the checked-in `VERSION` value. For example, `VERSION=1.0.0` must be released with tag `v1.0.0`.
+
+Source-only support releases use their reviewed manifest-derived tags; they do
+not bump or replace the application release version.
 
 ## Supported Code Lines
 
-- Public releases should use immutable tags in `vX.Y.Z` format.
+- Public application releases should use immutable tags in `vX.Y.Z` format.
 - Once the repository is public, `main` is the active public development line and receives best-effort community support.
 - Only the latest published tag is considered a supported release line once tags exist.
 - If no public tag exists yet, record the deployed commit SHA, published image tags, and checked-in OpenAPI contract anchor together as the current release reference.
 
 ## Container Image Publishing
 
-`.github/workflows/publish-images.yml` publishes multi-architecture Linux images to GitHub Container Registry on pushes to `main`, tags matching `v*.*.*`, and manual workflow runs. It first pushes untagged per-platform digests, scans every digest, and smoke-tests the exact backend/web pair for both supported architectures (using QEMU for arm64 on hosted runners). A single promotion job assembles those same digests into multi-architecture manifests and assigns public tags only after all checks pass.
+`.github/workflows/publish-images.yml` publishes three multi-architecture
+Linux image families on pushes to `main`, application tags matching `v*.*.*`, and
+manual runs. It first requires quality/security and complete public source
+access, then pushes and scans six exact first-party platform subjects. Redis is
+a pinned official external dependency; its two vendor subjects retain full
+scan/SPDX evidence and are never pushed or attested as ThreatLens builds.
 
-The pre-merge quality workflow also builds, scans and starts both amd64 and
-arm64 application stacks. ARM64 uses QEMU on the disposable CI runner; shared
-local hosts do not need emulation installed. The amd64 check compares all
-checked-in runtime/OS inventories and bundled legal files with the actual image
-pair, so dependency additions cannot silently leave release notices stale.
-These source-build checks supplement the publication workflow's exact-digest
-checks; they do not replace them.
+Both runtime smoke lanes execute all roles on native AMD64/ARM64 GitHub runners,
+including persistence/rollback and backup/restore. Cross-platform image builds
+may still use QEMU. The pre-merge quality workflow also builds/scans/starts both
+architecture stacks and captures actual package databases with owned stopped
+containers. It never interprets static material export as runtime qualification.
+The AMD64 gate compares checked-in runtime/OS inventories and legal artifacts
+with actual image contents; each image retains its own platform inventory.
+
+Promotion rechecks all six owned and two vendor subjects and preserves the three
+owned indexes plus exact external Redis dependency in one immutable release set.
+A durable acknowledged recovery snapshot precedes registry writes; aliases are
+not cross-repository atomic. See [security assurance](security-assurance.md) for
+failure/rollback semantics, source access and required evidence. Source-only
+support releases must not overwrite previously referenced bytes.
 
 External workflow actions use reviewed immutable commit references with release
 version comments. Dependabot checks those actions weekly and scans both `/` and
@@ -74,12 +100,13 @@ Python checks audit both the exact application runtime lock and the installed
 backend/SDK test environments, including pip, pytest and their dependencies.
 The auditor is pinned and installed under the runtime lock's constraints after
 the tests, so installing it cannot silently change an application pin. Strict
-audits fail on uncollectable dependencies. The backend build upgrades pip before
+audits fail on uncollectable dependencies. The backend compiles the same-version Psycopg C driver from pinned preferred
+source with isolated build tools and maintained system `libpq`, and upgrades pip before
 installing the runtime lock, then removes pip and ensurepip from the shipped
 image. Runtime images support the installed application dependency set;
 dependency resolution, package installation and automatic virtual-environment
 bootstrap belong in the host development environment or image build. Build
-guards verify installer absence and actual API/worker/Beat imports. Verify the
+guards verify source readability, actual native-library ownership, source coverage, installer absence and actual API/worker/Beat imports. Verify the
 extracted runtime inventory against all application pins. A scan limited to
 HIGH/CRITICAL findings does not cover every Python advisory.
 
@@ -92,17 +119,20 @@ Published images:
 
 - `ghcr.io/patriksi/threatlens-backend`
 - `ghcr.io/patriksi/threatlens-web`
+- `ghcr.io/patriksi/threatlens-postgres`
+
+Redis uses the official image pinned in `config/runtime-images.json` and Compose.
 
 Tag behavior:
 
 - `main` branch builds publish `:latest`, `:main`, and `:sha-<commit>`.
 - Version tags such as `v1.0.0` publish `:v1.0.0`, `:1.0.0`, `:1.0`, `:latest`, and `:sha-<commit>`.
-- Both images are built for `linux/amd64` and `linux/arm64`.
-- Immutable `:sha-<full-commit>` manifests are created for the backend and web before mutable channel aliases are moved.
+- All three owned image families are built for `linux/amd64` and `linux/arm64`.
+- Immutable `:sha-<full-commit>` manifests are created for all three owned families before mutable channel aliases are moved.
 - Built images receive `org.opencontainers.image.version`, `org.opencontainers.image.created`, and `org.opencontainers.image.revision` labels.
 - Tag builds publish or update a GitHub Release with the image tags, image digests, and OpenAPI contract anchor.
 
-After the first package publish, verify in GitHub Packages that both container packages are public if the release is intended for unauthenticated installs.
+After the first package publish, verify anonymously that all three container packages are public if the release is intended for unauthenticated installs.
 
 ## Release Flow
 
@@ -113,11 +143,22 @@ After the first package publish, verify in GitHub Packages that both container p
 cd backend && ./.venv/bin/python -m pytest
 cd ../web && npm test && npm run lint && npm run build
 cd ..
-git add .
+git add -- VERSION backend/app/version.py docker/backend.Dockerfile \
+  docker/web.Dockerfile docker/postgres.Dockerfile \
+  docker/infrastructure/recipes/postgres.Dockerfile \
+  backend/compliance/recipes/backend.Dockerfile docker-compose.build.yml \
+  web/package.json web/package-lock.json
+# Stage every other reviewed code, dependency and documentation path explicitly.
+git diff --cached --stat
+git diff --cached
 git commit -m "Release version 1.0.0"
 git tag -a v1.0.0 -m "ThreatLens v1.0.0"
 git push origin main v1.0.0
 ```
+
+Preserve unrelated staged/unstaged files, local `uv.lock`, backups and credentials.
+Inspect the staged diff and use the repository hygiene rules for raw generated
+legal artifacts; do not normalize upstream copyright bytes to remove whitespace.
 
 Only push the tag after the release commit is on the intended commit. The image workflow rejects a release tag whose `vX.Y.Z` value does not match `VERSION`.
 
