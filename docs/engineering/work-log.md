@@ -1729,3 +1729,23 @@ Next: independently review these exact metadata/docs and the final committed
 snapshot, run appropriate operations/lint/version/secret checks, then push main
 for full hosted publication and require success before creating v2.3.1. Existing
 v2.3.0, immutable main subjects, source assets and user files stay preserved.
+
+
+## 2026-12-21 — Await configuration readiness in real browser qualification
+
+Newmainf8fe run50765072727 exposed a WebKit legacy-summary visibility failure.
+Independent trace/source reviews observe the provider response arriving during
+pointer dispatch and changing page scroll; statistics passes and no provider API
+failed. This supports an initial-loading race, not a demonstrated product click
+handler defect. The browser case now waits for saved providers/Add readiness and
+feature-assignment/account-quota loading to settle before the original pointer
+click. Native summary/heading, credential/routing checks, deadlines and0retry
+policy remain unchanged. No production UI/API/driver code changes.
+
+Browser TypeScript checking passes. The real disposable provider/statistics
+harness passes6/6 across Chromium/Firefox/WebKit,0skips/retries, with verified
+empty owned containers/processes afterward. Independent exact spec review approves
+SHA7c9867f5ca4bfccf967872f068548148302c58dce88a85108237811e00a36a3f. This
+local functional check uses the existing binary-driver environment; it does not
+qualify final C-driver/baked images. Next: push this tested fix on2.3.1 main and
+require the entire hosted publication before creating its version tag.
