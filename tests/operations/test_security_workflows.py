@@ -99,8 +99,10 @@ class SecurityWorkflowTests(unittest.TestCase):
         steps = build["steps"]
         raw = next(step for step in steps if step.get("id") == "full_inventory")
         self.assertIn("capture_image_evidence.py", raw["run"])
-        self.assertEqual(raw["env"]["EXACT_IMAGE"], "${{ env.REGISTRY_IMAGE }}@${{ steps.build.outputs.digest }}")
+        self.assertEqual(raw["env"]["EXACT_IMAGE"], "${{ env.REGISTRY_IMAGE }}@${{ steps.effective.outputs.digest }}")
         self.assertIn("!cancelled()", raw["if"])
+        self.assertIn("steps.effective.outcome == 'success'", raw["if"])
+        self.assertNotIn("steps.build", raw["if"])
         self.assertIn("REGISTRY_USERNAME", raw["env"])
         blocker = next(step for step in steps if step.get("name") == "Scan exact platform digest")
         self.assertEqual(blocker["with"]["exit-code"], "1")
@@ -108,6 +110,102 @@ class SecurityWorkflowTests(unittest.TestCase):
         self.assertEqual(blocker["with"]["severity"], "HIGH,CRITICAL")
         retained = next(step for step in steps if step.get("name") == "Retain every platform scan and SPDX inventory")
         self.assertEqual(retained["if"], "always()")
+
+    def test_complete_source_selection_precedes_any_platform_push(self):
+        jobs = workflow("publish-images.yml")["jobs"]
+        preflight = jobs["qualified-images"]
+        self.assertEqual(set(preflight["needs"]), {"quality", "security", "distribution-readiness"})
+        self.assertEqual(preflight["permissions"],
+                         {"contents": "read", "packages": "read", "attestations": "read"})
+        self.assertIn("qualified-images", jobs["build"]["needs"])
+        self.assertIn("qualified-images", jobs["promote"]["needs"])
+        self.assertEqual(preflight["outputs"]["reuse"], "${{ steps.resolve.outputs.reuse }}")
+        steps = preflight["steps"]
+        installer = next(step for step in steps if "install_gh_cli.py" in step.get("run", ""))
+        resolve = next(step for step in steps if step.get("id") == "resolve")
+        self.assertLess(steps.index(installer), steps.index(resolve))
+        login = next(step for step in steps if step.get("name") == "Authenticate read-only OCI provenance retrieval")
+        self.assertTrue(login["uses"].startswith("docker/login-action@8aa5831"))
+        self.assertLess(steps.index(login), steps.index(resolve))
+        self.assertEqual(login["with"]["password"], "${{ secrets.GITHUB_TOKEN }}")
+        self.assertIn('"$RUNNER_TEMP/threatlens-gh/bin" >> "$GITHUB_PATH"', installer["run"])
+        for argument in ('--commit "$GITHUB_SHA"', '--version "$(cat VERSION)"',
+                         '--ref-type "$GITHUB_REF_TYPE"', '--ref-name "$GITHUB_REF_NAME"'):
+            self.assertIn(argument, resolve["run"])
+        self.assertIn("qualified_image_set.py", resolve["run"])
+        self.assertNotIn("continue-on-error", resolve)
+        retained = next(step for step in steps if "upload-artifact@" in step.get("uses", ""))
+        self.assertEqual(retained["if"], "always()")
+        self.assertEqual(retained["with"]["path"], "qualified-images/")
+        self.assertEqual(retained["with"]["retention-days"], 30)
+        for job_name in ("build", "promote"):
+            downloaded = next(step for step in jobs[job_name]["steps"]
+                              if step.get("name") == "Download the immutable image selection")
+            self.assertEqual(downloaded["with"]["name"], retained["with"]["name"])
+            self.assertEqual(downloaded["with"]["path"], "qualified-images")
+
+    def test_reuse_keeps_fresh_evidence_and_selects_one_effective_digest(self):
+        steps = workflow("publish-images.yml")["jobs"]["build"]["steps"]
+        build = next(step for step in steps if step.get("id") == "build")
+        fresh_only = "needs.qualified-images.outputs.reuse == 'false'"
+        self.assertEqual(build["if"], fresh_only)
+        for name in ("Set up QEMU", "Set up Docker Buildx", "Generate platform artifact attestation"):
+            self.assertEqual(next(step for step in steps if step.get("name") == name)["if"], fresh_only)
+        selected = next(step for step in steps if step.get("id") == "effective")
+        self.assertNotIn("if", selected)
+        self.assertIn("select_platform", selected["run"])
+        self.assertIn('Path("qualified-images/selection.json")', selected["run"])
+        self.assertEqual(selected["env"]["BUILT_DIGEST"], "${{ steps.build.outputs.digest }}")
+        self.assertLess(steps.index(build), steps.index(selected))
+        for step in steps:
+            if step is not selected:
+                self.assertNotIn("steps.build.outputs.digest", yaml.safe_dump(step))
+        scan = next(step for step in steps if step.get("name") == "Scan exact platform digest")
+        self.assertNotIn("if", scan)
+        self.assertEqual(scan["with"]["image-ref"],
+                         "${{ env.REGISTRY_IMAGE }}@${{ steps.effective.outputs.digest }}")
+        export = next(step for step in steps if step.get("name") == "Verify the exact infrastructure source and notice materials")
+        self.assertEqual(export["if"], "matrix.name == 'postgres'")
+        self.assertIn("steps.effective.outputs.digest", export["run"])
+        sbom = next(step for step in steps if step.get("name") == "Attest the platform software inventory")
+        self.assertNotIn("if", sbom)
+        self.assertEqual(sbom["with"]["subject-digest"], "${{ steps.effective.outputs.digest }}")
+        digest = next(step for step in steps if step.get("name") == "Write platform digest")
+        self.assertIn("steps.effective.outputs.digest", digest["run"])
+
+    def test_reuse_attests_qualification_without_claiming_another_build(self):
+        jobs = workflow("publish-images.yml")["jobs"]
+        predicate_type = "https://github.com/PatrikSi/threatlens/attestations/release-qualification/v1"
+        for job_name, count in (("build", 1), ("promote", 3)):
+            with self.subTest(job=job_name):
+                steps = jobs[job_name]["steps"]
+                original_builds = [step for step in steps
+                                   if "actions/attest-build-provenance@" in step.get("uses", "")]
+                self.assertEqual(len(original_builds), count)
+                for step in original_builds:
+                    self.assertEqual(step["if"], "needs.qualified-images.outputs.reuse == 'false'")
+                qualification = [step for step in steps
+                                 if step.get("with", {}).get("predicate-type") == predicate_type]
+                self.assertEqual(len(qualification), count)
+                for step in qualification:
+                    self.assertTrue(step["uses"].startswith("actions/attest@508db95"))
+                    self.assertEqual(step["if"], "needs.qualified-images.outputs.reuse == 'true'")
+                    self.assertFalse(step["with"]["create-storage-record"])
+                    self.assertTrue(step["with"]["push-to-registry"])
+                    self.assertIn("predicate-path", step["with"])
+                creator = next(step for step in steps if "release_qualification.py" in step.get("run", ""))
+                self.assertEqual(creator["if"], "needs.qualified-images.outputs.reuse == 'true'")
+                self.assertIn("--selection qualified-images/selection.json", creator["run"])
+                self.assertIn("--commit", creator["run"])
+                if job_name == "build":
+                    for argument in ("--inventory", "--scan", "--sbom", "--policy"):
+                        self.assertIn(argument, creator["run"])
+                else:
+                    self.assertIn("--release-set promoted-digests/release-set.json", creator["run"])
+                    self.assertIn("--promotion promoted-digests/promotion.json", creator["run"])
+                retained = next(step for step in steps if step.get("name", "").startswith("Retain the reused"))
+                self.assertEqual(retained["if"], "always() && needs.qualified-images.outputs.reuse == 'true'")
+                self.assertEqual(retained["with"]["retention-days"], 30)
 
     def test_vendor_redis_is_a_required_read_only_dependency_without_project_attestation(self):
         publish = workflow("publish-images.yml")["jobs"]
@@ -121,7 +219,7 @@ class SecurityWorkflowTests(unittest.TestCase):
         self.assertFalse(any("attest" in step.get("uses", "") for step in vendor["steps"]))
         self.assertFalse(any("build-push" in step.get("uses", "") for step in vendor["steps"]))
         owned = publish["build"]
-        self.assertEqual(sum("actions/attest@" in step.get("uses", "") for step in owned["steps"]), 1)
+        self.assertEqual(sum("actions/attest@" in step.get("uses", "") for step in owned["steps"]), 2)
         self.assertEqual(sum("actions/attest-build-provenance@" in step.get("uses", "") for step in owned["steps"]), 1)
         self.assertEqual(len(owned["strategy"]["matrix"]["include"]), 6)  # Twelve platform attestations.
         promoted = publish["promote"]["steps"]

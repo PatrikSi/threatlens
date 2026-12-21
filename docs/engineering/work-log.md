@@ -1691,3 +1691,25 @@ not qualification of new2.3.1 images. No registry writes occurred.
 
 Next: integrate the independently reviewed workflow and completed-promotion
 qualification predicates, finish2.3.1 metadata/docs and require full hosted gates.
+
+
+## 2026-12-21 — Reuse qualified subjects through every publication gate
+
+The workflow now performs complete immutable selection before any platform push.
+One effective digest drives every blocking/raw scan, SPDX/source export, attestation
+and downstream artifact. Tags cannot rebuild; reused leaves/indexes retain verified
+original build provenance and gain fresh SBOM/release-qualification attestations.
+The custom predicate requires exact fresh platform evidence or a complete schema2
+promotion journal, acknowledged/hash-bound recovery plan, verified aliases and the
+canonical Redis binding. Original immutable/promotion/recovery code is unchanged.
+
+Independent eight-path source/wiring review approves aggregate
+d8561a6b3eadfaa34df4e1d2d8862e5fa974b516760349f27a69aa8d7d9fc862. The
+reviewer's38 focused tests/Ruff/actionlint and nine actual-main predicate integrations
+pass, including missing-journal and noncanonical-vendor negatives. The complete
+working-tree operations selection passes451/452, with one explicit opt-in skip.
+These are scoped local/actual-existing-artifact results; new2.3.1 hosted execution
+and genuine qualification attestation publication remain required.
+
+Next: finalize/review2.3.1 metadata and operator instructions, commit the version,
+push main and require full successful publication before the new version tag.

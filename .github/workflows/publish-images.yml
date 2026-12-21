@@ -55,9 +55,57 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  build:
-    name: Build and scan ${{ matrix.name }} (${{ matrix.platform }})
+  qualified-images:
+    name: Resolve the complete immutable source image set
     needs: [quality, security, distribution-readiness]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+      attestations: read
+    outputs:
+      reuse: ${{ steps.resolve.outputs.reuse }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the pinned provenance verification client
+        run: |
+          python3 scripts/security/install_gh_cli.py --output "$RUNNER_TEMP/threatlens-gh"
+          printf '%s\n' "$RUNNER_TEMP/threatlens-gh/bin" >> "$GITHUB_PATH"
+
+      - name: Authenticate read-only OCI provenance retrieval
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve existing main provenance before selecting any platform
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_USERNAME: ${{ github.actor }}
+          REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python3 scripts/security/qualified_image_set.py
+          --commit "$GITHUB_SHA" --version "$(cat VERSION)"
+          --ref-type "$GITHUB_REF_TYPE" --ref-name "$GITHUB_REF_NAME"
+          --output qualified-images/selection.json
+
+      - name: Retain the immutable selection and original provenance receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qualified-image-set-${{ github.sha }}
+          path: qualified-images/
+          if-no-files-found: warn
+          retention-days: 30
+
+  build:
+    name: Qualify ${{ matrix.name }} (${{ matrix.platform }})
+    needs: [quality, security, distribution-readiness, qualified-images]
     runs-on: ubuntu-latest
     timeout-minutes: 50
     permissions:
@@ -110,6 +158,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Download the immutable image selection
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qualified-image-set-${{ github.sha }}
+          path: qualified-images
+
       - name: Set image metadata
         run: |
           app_version="$(tr -d '[:space:]' < VERSION)"
@@ -129,9 +183,11 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Set up QEMU
+        if: needs.qualified-images.outputs.reuse == 'false'
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Set up Docker Buildx
+        if: needs.qualified-images.outputs.reuse == 'false'
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to GitHub Container Registry
@@ -143,6 +199,7 @@ jobs:
 
       - name: Build and push platform digest
         id: build
+        if: needs.qualified-images.outputs.reuse == 'false'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ matrix.context }}
@@ -165,11 +222,33 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.name }}-${{ matrix.platform-slug }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}-${{ matrix.platform-slug }}
 
+      - name: Bind the effective platform digest to the immutable selection
+        id: effective
+        env:
+          COMPONENT: ${{ matrix.name }}
+          PLATFORM: ${{ matrix.platform }}
+          BUILT_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("scripts").resolve()))
+          from security.qualified_image_set import select_platform
+          digest = select_platform(
+              Path("qualified-images/selection.json"), commit=os.environ["GITHUB_SHA"],
+              version=Path("VERSION").read_text().strip(), ref_type=os.environ["GITHUB_REF_TYPE"],
+              ref_name=os.environ["GITHUB_REF_NAME"], component=os.environ["COMPONENT"],
+              platform=os.environ["PLATFORM"], built_digest=os.environ["BUILT_DIGEST"])
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("digest=" + digest + "\n")
+          PY
+
       - name: Scan exact platform digest
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           version: v0.76.2
-          image-ref: ${{ env.REGISTRY_IMAGE }}@${{ steps.build.outputs.digest }}
+          image-ref: ${{ env.REGISTRY_IMAGE }}@${{ steps.effective.outputs.digest }}
           format: table
           scanners: vuln
           exit-code: "1"
@@ -178,9 +257,9 @@ jobs:
 
       - name: Capture the complete platform vulnerability inventory
         id: full_inventory
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.effective.outcome == 'success' }}
         env:
-          EXACT_IMAGE: ${{ env.REGISTRY_IMAGE }}@${{ steps.build.outputs.digest }}
+          EXACT_IMAGE: ${{ env.REGISTRY_IMAGE }}@${{ steps.effective.outputs.digest }}
           EXACT_PLATFORM: ${{ matrix.platform }}
           REGISTRY_USERNAME: ${{ github.actor }}
           REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
@@ -191,7 +270,7 @@ jobs:
       - name: Validate complete image evidence before promotion
         if: ${{ !cancelled() && steps.full_inventory.outcome == 'success' }}
         env:
-          EXACT_IMAGE: ${{ env.REGISTRY_IMAGE }}@${{ steps.build.outputs.digest }}
+          EXACT_IMAGE: ${{ env.REGISTRY_IMAGE }}@${{ steps.effective.outputs.digest }}
           EXACT_PLATFORM: ${{ matrix.platform }}
         run: >-
           python3 scripts/security/image_inventory.py
@@ -213,7 +292,7 @@ jobs:
         if: matrix.name == 'postgres'
         run: >-
           timeout 8m python3 scripts/export_infrastructure_materials.py
-          --image "${REGISTRY_IMAGE}@${{ steps.build.outputs.digest }}"
+          --image "${REGISTRY_IMAGE}@${{ steps.effective.outputs.digest }}"
           --component "${{ matrix.name }}" --platform "${{ matrix.platform }}"
           --version "$APP_VERSION" --revision "$VCS_REF" --output infrastructure-materials
 
@@ -233,22 +312,54 @@ jobs:
         with:
           create-storage-record: false
           subject-name: ${{ env.REGISTRY_IMAGE }}
-          subject-digest: ${{ steps.build.outputs.digest }}
+          subject-digest: ${{ steps.effective.outputs.digest }}
           sbom-path: image-security/sbom.spdx.json
           push-to-registry: true
 
       - name: Generate platform artifact attestation
+        if: needs.qualified-images.outputs.reuse == 'false'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           create-storage-record: false
           subject-name: ${{ env.REGISTRY_IMAGE }}
-          subject-digest: ${{ steps.build.outputs.digest }}
+          subject-digest: ${{ steps.effective.outputs.digest }}
           push-to-registry: true
+
+      - name: Bind fresh release qualification to the reused platform
+        if: needs.qualified-images.outputs.reuse == 'true'
+        run: >-
+          python3 scripts/security/release_qualification.py
+          --selection qualified-images/selection.json --component '${{ matrix.name }}'
+          --platform '${{ matrix.platform }}' --digest '${{ steps.effective.outputs.digest }}'
+          --version "$APP_VERSION" --commit "$VCS_REF"
+          --inventory image-security/inventory.json --scan image-security/scan.json
+          --sbom image-security/sbom.spdx.json --policy config/security/vulnerability-exceptions.json
+          --output image-security/release-qualification.json
+
+      - name: Attest the reused platform release qualification
+        if: needs.qualified-images.outputs.reuse == 'true'
+        uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d # v4.2.1
+        with:
+          create-storage-record: false
+          subject-name: ${{ env.REGISTRY_IMAGE }}
+          subject-digest: ${{ steps.effective.outputs.digest }}
+          predicate-type: https://github.com/PatrikSi/threatlens/attestations/release-qualification/v1
+          predicate-path: image-security/release-qualification.json
+          push-to-registry: true
+
+      - name: Retain the reused platform release qualification predicate
+        if: always() && needs.qualified-images.outputs.reuse == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-qualification-${{ matrix.name }}-${{ matrix.platform-slug }}
+          path: image-security/release-qualification.json
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Write platform digest
         run: |
           mkdir -p image-digests
-          printf '%s\n' '${{ steps.build.outputs.digest }}' > 'image-digests/${{ matrix.name }}-${{ matrix.platform-slug }}.txt'
+          printf '%s\n' '${{ steps.effective.outputs.digest }}' > 'image-digests/${{ matrix.name }}-${{ matrix.platform-slug }}.txt'
 
       - name: Upload platform digest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -566,6 +677,7 @@ jobs:
     needs:
       - build
       - smoke
+      - qualified-images
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -576,6 +688,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the immutable image selection
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qualified-image-set-${{ github.sha }}
+          path: qualified-images
 
       - name: Download platform digests
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -650,6 +768,7 @@ jobs:
           retention-days: 30
 
       - name: Generate backend manifest attestation
+        if: needs.qualified-images.outputs.reuse == 'false'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           create-storage-record: false
@@ -658,6 +777,7 @@ jobs:
           push-to-registry: true
 
       - name: Generate web manifest attestation
+        if: needs.qualified-images.outputs.reuse == 'false'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           create-storage-record: false
@@ -666,12 +786,75 @@ jobs:
           push-to-registry: true
 
       - name: Generate PostgreSQL wrapper manifest attestation
+        if: needs.qualified-images.outputs.reuse == 'false'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           create-storage-record: false
           subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAMESPACE }}/threatlens-postgres
           subject-digest: ${{ steps.promote.outputs.postgres-digest }}
           push-to-registry: true
+
+      - name: Bind fresh release qualification to all reused indexes
+        if: needs.qualified-images.outputs.reuse == 'true'
+        env:
+          BACKEND_DIGEST: ${{ steps.promote.outputs.backend-digest }}
+          WEB_DIGEST: ${{ steps.promote.outputs.web-digest }}
+          POSTGRES_DIGEST: ${{ steps.promote.outputs.postgres-digest }}
+        run: |
+          for component in backend web postgres; do
+            case "$component" in
+              backend) digest="$BACKEND_DIGEST" ;;
+              web) digest="$WEB_DIGEST" ;;
+              postgres) digest="$POSTGRES_DIGEST" ;;
+            esac
+            python3 scripts/security/release_qualification.py \
+              --selection qualified-images/selection.json --component "$component" \
+              --platform index --digest "$digest" --version "$(cat VERSION)" --commit "$GITHUB_SHA" \
+              --release-set promoted-digests/release-set.json --promotion promoted-digests/promotion.json \
+              --output "release-qualification/${component}.json"
+          done
+
+      - name: Attest the reused backend index release qualification
+        if: needs.qualified-images.outputs.reuse == 'true'
+        uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d # v4.2.1
+        with:
+          create-storage-record: false
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAMESPACE }}/threatlens-backend
+          subject-digest: ${{ steps.promote.outputs.backend-digest }}
+          predicate-type: https://github.com/PatrikSi/threatlens/attestations/release-qualification/v1
+          predicate-path: release-qualification/backend.json
+          push-to-registry: true
+
+      - name: Attest the reused web index release qualification
+        if: needs.qualified-images.outputs.reuse == 'true'
+        uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d # v4.2.1
+        with:
+          create-storage-record: false
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAMESPACE }}/threatlens-web
+          subject-digest: ${{ steps.promote.outputs.web-digest }}
+          predicate-type: https://github.com/PatrikSi/threatlens/attestations/release-qualification/v1
+          predicate-path: release-qualification/web.json
+          push-to-registry: true
+
+      - name: Attest the reused PostgreSQL index release qualification
+        if: needs.qualified-images.outputs.reuse == 'true'
+        uses: actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d # v4.2.1
+        with:
+          create-storage-record: false
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAMESPACE }}/threatlens-postgres
+          subject-digest: ${{ steps.promote.outputs.postgres-digest }}
+          predicate-type: https://github.com/PatrikSi/threatlens/attestations/release-qualification/v1
+          predicate-path: release-qualification/postgres.json
+          push-to-registry: true
+
+      - name: Retain the reused index release qualification predicates
+        if: always() && needs.qualified-images.outputs.reuse == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-qualification-indexes-${{ github.sha }}
+          path: release-qualification/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Upload promoted image digests
         if: startsWith(github.ref, 'refs/tags/v')
