@@ -1,4 +1,4 @@
-FROM python:3.12.16-slim-trixie AS psycopg-build
+FROM python:3.15.2-slim-trixie AS psycopg-build
 RUN apt-get update \
     && apt-get install -y --no-install-recommends gcc libc6-dev libpq-dev \
     && rm -rf /var/lib/apt/lists/*
@@ -17,7 +17,7 @@ RUN python -c "import tarfile; tarfile.open('/build/psycopg-3.3.10-source.tar.gz
 ADD --checksum=sha256:af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz /build/certifi-2026.11.20.tar.gz
 ADD --checksum=sha256:1b3b6ff479a8c414bc3fa2c0852995695c4a026dcd6d0633b2dd092ca39c1cf7 https://files.pythonhosted.org/packages/f3/0d/f7b6ab21ec75897ed80c17d79b15951a719226b9fababf1e40ea74d69079/chardet-5.2.0.tar.gz /build/chardet-5.2.0.tar.gz
 
-FROM python:3.12.16-slim-trixie AS runtime-base
+FROM python:3.15.2-slim-trixie AS runtime-base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
