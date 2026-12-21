@@ -122,7 +122,7 @@ class InfrastructurePackagingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="threatlens-version-contract-") as temporary:
             root = Path(temporary)
             paths = ["scripts/set-version.sh", "VERSION", "web/package.json", "web/package-lock.json",
-                     "backend/app/version.py", "docker-compose.build.yml"]
+                     "backend/app/version.py", "docker-compose.build.yml", "backend/compliance/recipes/backend.Dockerfile"]
             paths += [f"docker/{component}.Dockerfile" for component in ("backend", "web", "postgres")]
             paths += [f"docker/infrastructure/recipes/{component}.Dockerfile" for component in ("postgres",)]
             for relative in paths:
@@ -138,6 +138,8 @@ class InfrastructurePackagingTests(unittest.TestCase):
             for component in ("postgres",):
                 self.assertEqual((root / f"docker/{component}.Dockerfile").read_bytes(),
                                  (root / f"docker/infrastructure/recipes/{component}.Dockerfile").read_bytes())
+            self.assertEqual((root / "docker/backend.Dockerfile").read_bytes(),
+                             (root / "backend/compliance/recipes/backend.Dockerfile").read_bytes())
         self.assertEqual((ROOT / "VERSION").read_bytes(), original_version)
 
 

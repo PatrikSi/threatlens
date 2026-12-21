@@ -54,7 +54,7 @@ packaging==26.3
 pillow==13.0.0
 prompt_toolkit==3.0.53
 psycopg==3.3.10
-psycopg-binary==3.3.10
+psycopg-c==3.3.10
 pwdlib==0.4.2
 pycparser==3.12
 pydantic==2.14.4

@@ -102,6 +102,26 @@ def test_resolver_ignores_installed_environment_and_uses_lock_constraints(monkey
     assert captured_command[captured_command.index("--constraint") + 1] == str(constraints_path)
 
 
+def test_source_build_constraints_are_passed_to_the_isolated_resolver(monkeypatch, tmp_path):
+    module = _load_lockfile_module()
+    requirements_path = tmp_path / "requirements.txt"
+    requirements_path.write_text("psycopg[c]==3.3.10\n", encoding="utf-8")
+    build_constraints = tmp_path / "requirements-build.txt"
+    build_constraints.write_text("setuptools==84.1.0\nCython==3.3.2\n", encoding="utf-8")
+    captured_command = []
+
+    def fake_run(command, **_kwargs):
+        captured_command.extend(command)
+        Path(command[command.index("--report") + 1]).write_text(
+            '{"install": [{"metadata": {"name": "psycopg-c", "version": "3.3.10"}}]}', encoding="utf-8")
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(module.subprocess, "run", fake_run)
+    module._resolve(requirements_path, constraints_path=None, timeout_seconds=30)
+    assert captured_command[captured_command.index("--build-constraint") + 1] == str(build_constraints.resolve())
+    assert "--isolated" in captured_command
+
+
 def test_normal_generation_preserves_validated_lock_bytes(monkeypatch, tmp_path):
     module = _load_lockfile_module()
     requirements_path = tmp_path / "requirements.txt"

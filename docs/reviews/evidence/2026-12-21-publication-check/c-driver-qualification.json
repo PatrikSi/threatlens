@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "assessed": "2026-12-21",
+  "source_aggregate_sha256": "edc456f8c9b3919e780d59c14722f1bf289d5cbb365d73f05ecca0af09fa7d1f",
+  "ci_source_aggregate_sha256": "2b478be949a48676a24195941aacdc2ba83e03d03c99653539b1af028de2e8fd",
+  "capture_source_aggregate_sha256": "8ef81850aa0fb2cd9e7825914789974ed28232718e75eb864c5259b295d7949e",
+  "implementation": "Same-version psycopg-c3.3.10 from preferred source, linked to maintained Debian libpq5",
+  "candidate_image": "threatlens-backend:c-driver-candidate",
+  "candidate_id": "sha256:544f8a88db90edcd27af5c2ced7f46ef680d8fe816effa34868180ba51fe438b",
+  "candidate_label_revision": "c9eab5dee30a491846cf1b09c89b6e46d50631c9",
+  "scope": "Independently reviewed local AMD64 working-tree pilot; final committed/native ARM/full backend qualification remains required",
+  "actual_runtime": {
+    "driver_version": "3.3.10",
+    "implementation": "c",
+    "libpq_runtime": 170012,
+    "dpkg_owned_linked_libraries": 18,
+    "os_package_rows": 100,
+    "os_inventory_sha256": "b9e69a2429bdb347c939e7fae60b147a11c70e84a0d9a16590a201beef1cdee6",
+    "binary_driver_present": false,
+    "compiler_build_tools_or_pip_present": false,
+    "default_app_read_only_cap_drop_source_checks": "passed",
+    "preferred_psycopg_source_core_files_match": 85,
+    "certifi_source_files_match": 7,
+    "chardet_source_files_match": 50
+  },
+  "package_audits": {
+    "runtime": 92,
+    "development": 106,
+    "sdk": 114,
+    "build": 5,
+    "known_vulnerabilities": 0,
+    "skipped_packages": 0,
+    "actual_runtime_versions_match_audited_pins": true
+  },
+  "image_inventory": {
+    "tool": "Trivy0.76.2",
+    "raw_matches": 268,
+    "fixable_matches": 0,
+    "blocking_findings": 0,
+    "spdx_packages": 194,
+    "raw_matches_retained": true,
+    "policy_exceptions_added": false
+  },
+  "actual_research_scenarios": 5,
+  "actual_paid_model_calls": 0,
+  "actual_mcp_sdk": "2.4.0",
+  "actual_mcp_protocols": [
+    "auto",
+    "legacy"
+  ],
+  "actual_proxy_oauth_revocation_checks": "passed",
+  "owned_cleanup_verified": true,
+  "limits": [
+    "Source additions/compiled driver are not yet a registry publication.",
+    "Additional native-library advisory matches remain visible; a passing fixable gate is not an exploitability or zero-vulnerability claim.",
+    "Application OS source access/coverage and final hosted source captures remain pending."
+  ]
+}

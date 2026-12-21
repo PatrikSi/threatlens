@@ -1703,7 +1703,7 @@
     ]
   },
   {
-    "name": "psycopg-binary",
+    "name": "psycopg-c",
     "version": "3.3.10",
     "license": "LGPL-3.0-only",
     "license_source": "license_expression",
@@ -1717,8 +1717,8 @@
       {
         "kind": "license",
         "file_name": "LICENSE.txt",
-        "source_path": "psycopg_binary-3.3.10.dist-info/licenses/LICENSE.txt",
-        "artifact_path": "psycopg-binary/3.3.10/psycopg_binary-3.3.10.dist-info/licenses/LICENSE.txt",
+        "source_path": "psycopg_c-3.3.10.dist-info/licenses/LICENSE.txt",
+        "artifact_path": "psycopg-c/3.3.10/psycopg_c-3.3.10.dist-info/licenses/LICENSE.txt",
         "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
       }
     ],

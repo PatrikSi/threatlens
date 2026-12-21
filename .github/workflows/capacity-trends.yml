@@ -52,6 +52,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install system build prerequisites for the pinned C adapter
+        run: |
+          timeout 2m sudo apt-get -o Acquire::Retries=2 update
+          timeout 3m sudo env DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends gcc libc6-dev libpq-dev
+
       - name: Prepare isolated release worktrees and interpreters
         env:
           BASELINE_REF: ${{ inputs.baseline_ref }}
@@ -70,7 +75,12 @@ jobs:
           for release in baseline candidate; do
             release_dir="/tmp/threatlens-capacity-${release}"
             python -m venv "/tmp/threatlens-capacity-python-${release}"
-            timeout 10m "/tmp/threatlens-capacity-python-${release}/bin/python" -m pip install -r "${release_dir}/backend/requirements-dev.txt"
+            timeout 2m "/tmp/threatlens-capacity-python-${release}/bin/python" -m pip install --upgrade "$(sed -n '/^pip==/p' "${release_dir}/backend/requirements-dev.txt")"
+            build_args=()
+            if [[ -f "${release_dir}/backend/requirements-build.txt" ]]; then
+              build_args+=(--build-constraint "${release_dir}/backend/requirements-build.txt")
+            fi
+            timeout 10m "/tmp/threatlens-capacity-python-${release}/bin/python" -m pip install "${build_args[@]}" -r "${release_dir}/backend/requirements-dev.txt"
           done
           mkdir -p capacity-results
 

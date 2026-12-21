@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "package": "psycopg-c",
+  "version": "3.3.10",
+  "implementation": "c",
+  "source_commit": "e81d4474ef809f272d29ddc6b7cfabefc41091f2",
+  "source_url": "https://codeload.github.com/psycopg/psycopg/tar.gz/e81d4474ef809f272d29ddc6b7cfabefc41091f2",
+  "source_sha256": "6fd29340a558cf80a918ce8f1cf6599777aa07d85a3b92aba155a03e2b36a2e6",
+  "license": "LGPL-3.0-only",
+  "source_unmodified": true,
+  "build": "Full preferred Cython source, pinned build tools, no-index local wheel build, dynamic system libpq",
+  "retained_source": "/usr/share/doc/threatlens/source/psycopg-3.3.10-source.tar.gz",
+  "retained_toolchain": "/usr/share/doc/threatlens/psycopg-build/",
+  "runtime_native_dependencies": "Tracked Debian packages; no bundled psycopg_binary.libs tree",
+  "legal_clearance": false,
+  "retained_generated_c": "/usr/share/doc/threatlens/source/psycopg-generated-c.tar.gz",
+  "runtime_verification": "/usr/share/doc/threatlens/psycopg-build/runtime-verification.json",
+  "recipe": "/usr/share/doc/threatlens/psycopg-build/backend.Dockerfile",
+  "build_tool_notices": {
+    "Cython-3.3.2-COPYING.txt": {
+      "source": "https://raw.githubusercontent.com/cython/cython/3.3.2/COPYING.txt",
+      "sha256": "e1eb1c49a8508e8173dac30157e4a6439a44ad8846194746c424fbc3fc2b95d7"
+    },
+    "Cython-3.3.2-LICENSE.txt": {
+      "source": "https://raw.githubusercontent.com/cython/cython/3.3.2/LICENSE.txt",
+      "sha256": "9568a2b155e66ac3e0ba1fd80b52b827b9460e6cf6f233125e7cbca8e206ddc3"
+    }
+  }
+}

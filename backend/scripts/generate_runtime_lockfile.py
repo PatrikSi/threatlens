@@ -103,6 +103,9 @@ def _resolve(
             "--requirement",
             os.fspath(requirements_path),
         ]
+        build_constraints = requirements_path.parent / "requirements-build.txt"
+        if build_constraints.is_file():
+            command.extend(["--build-constraint", os.fspath(build_constraints.resolve())])
         if constraints_path is not None:
             command.extend(["--constraint", os.fspath(constraints_path)])
 

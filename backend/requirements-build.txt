@@ -1,0 +1,6 @@
+# Pinned source-build tools for psycopg-c; these are not runtime dependencies.
+pip==26.3.1
+setuptools==84.1.0
+wheel==0.48.0
+packaging==26.3
+Cython==3.3.2

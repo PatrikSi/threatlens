@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "packages": [
+    {
+      "package": "certifi",
+      "version": "2026.11.20",
+      "license": "MPL-2.0",
+      "metadata_url": "https://pypi.org/pypi/certifi/2026.11.20/json",
+      "source_url": "https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz",
+      "source_sha256": "af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e",
+      "archive_prefix": "certifi-2026.11.20",
+      "retained_source": "/usr/share/doc/threatlens/source/certifi-2026.11.20.tar.gz",
+      "license_file": "LICENSE",
+      "license_sha256": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7",
+      "source_unmodified": true
+    },
+    {
+      "package": "chardet",
+      "version": "5.2.0",
+      "license": "LGPL-2.1-or-later",
+      "metadata_url": "https://pypi.org/pypi/chardet/5.2.0/json",
+      "source_url": "https://files.pythonhosted.org/packages/f3/0d/f7b6ab21ec75897ed80c17d79b15951a719226b9fababf1e40ea74d69079/chardet-5.2.0.tar.gz",
+      "source_sha256": "1b3b6ff479a8c414bc3fa2c0852995695c4a026dcd6d0633b2dd092ca39c1cf7",
+      "archive_prefix": "chardet-5.2.0",
+      "retained_source": "/usr/share/doc/threatlens/source/chardet-5.2.0.tar.gz",
+      "license_file": "LICENSE",
+      "license_sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "source_unmodified": true,
+      "license_evidence": "Retained LICENSE and package source headers state LGPL2.1 or later; published metadata classifier says LGPLv2+."
+    }
+  ],
+  "psycopg": "psycopg-source.json",
+  "legal_clearance": false
+}

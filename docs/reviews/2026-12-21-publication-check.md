@@ -143,3 +143,32 @@ packages. Exact shipped source requirements and existing mechanisms are being
 checked without a blanket licensing assertion. The distribution record stays
 pending until actual scoped source evidence/reviews and final runtime/release
 gates are complete. No legal-clearance claim or license change is being made.
+
+
+## Same-version system-linked database driver
+
+The source-built `psycopg-c` candidate retains version 3.3.10 and uses system
+`libpq` 17.12. The previous binary wheel bundled native dependencies with incomplete
+exact-source provenance. The source-built route removes that bundle and makes
+native dependencies visible to ordinary OS maintenance and inventory. The
+preferred upstream source, generated C, exact build tools and notices are retained.
+Actual default-user/read-only/cap-drop checks verify source readability and 18
+dpkg-owned native libraries. The compiler, build tools and pip are absent from
+runtime. A root-only source permission mistake was found independently and fixed;
+its earlier candidate is not the final proof.
+
+The independently reviewed AMD64 candidate passes five actual research scenarios,
+zero paid model calls, current SDK2.4 auto/legacy, proxy/OAuth/revocation and owned
+cleanup. Its exact source controls, candidate identity and scoped checks are in
+[c-driver-qualification.json](evidence/2026-12-21-publication-check/c-driver-qualification.json).
+All92 actual Python runtime versions match the refreshed audited pins; runtime,
+development, SDK and build-tool audits have zero skips/known vulnerabilities.
+The candidate's full inventory retains268 raw matches with zero fixable/blocking
+findings; newly tracked native packages increase visible unfixed matches. No
+exception was added and no package-level result establishes exploitability.
+
+These are local working-tree/nativeAMD64 results. Final committed source and
+nativeARM qualification still run in hosted CI. New stopped-image capture jobs
+retain actual backend/web package databases before startup, without executing the
+images, to bind the complete source-package union on both architectures. Application
+source assets/coverage remain a separate unfinished unit before publication.

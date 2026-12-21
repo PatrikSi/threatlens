@@ -18,6 +18,12 @@ including:
 - `backend-os-packages.txt` for redistributed Debian packages
 - `backend-os-package-legal/` for copied Debian package copyright files
 
+The source-built Psycopg C extension additionally retains its full preferred
+source, generated C, exact build metadata and actual system-library linkage
+report. See [psycopg-build.md](psycopg-build.md) and
+[psycopg-source.json](psycopg-source.json) for the pinned provenance and rebuild
+instructions; these materials do not grant legal clearance.
+
 The `ANTLR-4.13.2-BSD-3-Clause.txt` supplement preserves the ANTLR Project
 copyright and conditions omitted from the `antlr4-python3-runtime==4.13.2`
 wheel. It is copied verbatim from the official release tag's

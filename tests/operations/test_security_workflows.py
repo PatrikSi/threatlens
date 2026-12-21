@@ -26,23 +26,57 @@ class SecurityWorkflowTests(unittest.TestCase):
                 steps = job["steps"]
                 for position, step in enumerate(steps):
                     command = step.get("run", "")
-                    if "-m pip install" not in command or not any(
-                        "-r backend/" + path in command for path in ("requirements-dev.txt", "requirements-lock.txt")
-                    ):
+                    installations = [line for line in command.splitlines() if "-m pip install" in line and any(
+                        "-r backend/" + path in line for path in ("requirements-dev.txt", "requirements-lock.txt"))]
+                    if not installations:
                         continue
                     observed.add((name, job_name))
                     prerequisites = [row.get("run", "") for row in steps[:position]
-                                     if row.get("name") == "Install system libpq headers for the pinned C adapter"]
+                                     if row.get("name") == "Install system build prerequisites for the pinned C adapter"]
                     self.assertEqual(len(prerequisites), 1, (name, job_name))
                     self.assertIn("timeout 2m sudo apt-get", prerequisites[0])
                     self.assertIn("timeout 3m sudo env DEBIAN_FRONTEND=noninteractive apt-get install", prerequisites[0])
-                    self.assertIn("--no-install-recommends libpq-dev", prerequisites[0])
+                    self.assertIn("--no-install-recommends gcc libc6-dev libpq-dev", prerequisites[0])
+                    self.assertIn("/^pip==/p' backend/requirements-build.txt", prerequisites[0])
+                    for installation in installations:
+                        self.assertIn("--build-constraint backend/requirements-build.txt", installation)
         self.assertEqual(observed, {("quality-gates.yml", job) for job in
                                    ("backend", "backend-coverage", "mcp-sdk", "browsers", "migrations")}
                          | {("security-assurance.yml", "security-regressions")})
         for name, job in (("quality-gates.yml", "recovery"), ("security-assurance.yml", "evidence-tools")):
             self.assertFalse(any("apt-get" in step.get("run", "") for step in workflow(name)["jobs"][job]["steps"]
                                  if "libpq-dev" in step.get("run", "")))
+
+    def test_capacity_build_constraints_follow_each_committed_release(self):
+        steps = workflow("capacity-trends.yml")["jobs"]["compare"]["steps"]
+        prerequisite = next(step["run"] for step in steps
+                            if step.get("name") == "Install system build prerequisites for the pinned C adapter")
+        self.assertIn("--no-install-recommends gcc libc6-dev libpq-dev", prerequisite)
+        self.assertIn("timeout 3m", prerequisite)
+        prepare = next(step["run"] for step in steps if step.get("name", "").startswith("Prepare isolated"))
+        self.assertIn('if [[ -f "${release_dir}/backend/requirements-build.txt" ]]', prepare)
+        self.assertIn('--build-constraint "${release_dir}/backend/requirements-build.txt"', prepare)
+        self.assertIn('pip install "${build_args[@]}"', prepare)
+        self.assertIn("/^pip==/p", prepare)
+
+    def test_native_application_inventories_are_required_and_retained_before_execution(self):
+        for name, job_name, build_name, start_name in (
+            ("quality-gates.yml", "container-smoke", "Build stack", "Start stack"),
+            ("publish-images.yml", "smoke", "Pull the exact four-family image set", "Start the exact four-family image set"),
+        ):
+            with self.subTest(workflow=name):
+                steps = workflow(name)["jobs"][job_name]["steps"]
+                positions = {step.get("name"): position for position, step in enumerate(steps)}
+                capture = next(step for step in steps if "capture_runtime_inventories.py" in step.get("run", ""))
+                self.assertNotIn("continue-on-error", capture)
+                for argument in ("--backend-image", "--web-image", "--platform", "--expected-version", "--expected-revision"):
+                    self.assertIn(argument, capture["run"])
+                self.assertIn("timeout 3m", capture["run"])
+                self.assertLess(positions[build_name], positions[capture["name"]])
+                self.assertLess(positions[capture["name"]], positions[start_name])
+                retained = next(step for step in steps if step.get("with", {}).get("path") == "runtime-package-inventories/")
+                self.assertEqual(retained["if"], "always()")
+                self.assertEqual(retained["with"]["retention-days"], 30)
 
     def test_release_controls_enforce_the_project_complexity_and_style_configuration(self):
         steps = workflow("security-assurance.yml")["jobs"]["evidence-tools"]["steps"]

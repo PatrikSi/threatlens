@@ -1537,3 +1537,43 @@ merge, application tag/image publication or deployment has occurred. User uv.loc
 backups and global configuration remain untouched. Next: finish that source/build
 unit, repeat actual final-image gates, obtain independent final review and require
 green hosted checks before the publishing merge.
+
+## 2026-12-21 — Build the same-version database driver from source
+
+Psycopg remains 3.3.10; psycopg-c is built from preferred source commit e81d4474
+and linked to maintained Debian libpq17.12. Its old prebuilt native bundle is
+removed. Preferred/generated C, exact tools, licenses and rebuild instructions
+are retained; no compiler/build tools/pip remain in the runtime image. A real
+default-user permission failure on the source archives was independently found,
+fixed and rechecked with read-only root and dropped capabilities.
+
+The final local candidate is sha256:544f8a88db90edcd27af5c2ced7f46ef680d8fe816effa34868180ba51fe438b,
+label c9eab5de, version2.3.0. Two ELF extensions resolve18 dpkg-owned libraries;
+all85 pure Psycopg,7 Certifi and50 Chardet delivered source files match retained
+source. The100-row APT inventory hash is b9e69a2429bdb347c939e7fae60b147a11c70e84a0d9a16590a201beef1cdee6.
+Actual research5scenarios, paid calls0, MCP SDK2.4 auto/legacy, proxy/OAuth/revocation
+and owned cleanup pass. Full compiled-driver package/legal artifacts were exported
+from that immutable image and regenerated, not copied from the old host environment.
+
+The32-path source freeze has independent approval at edc456f8c9b3919e780d59c14722f1bf289d5cbb365d73f05ecca0af09fa7d1f.
+Its six-path CI prerequisite/capture wiring is independently approved at
+2b478be949a48676a24195941aacdc2ba83e03d03c99653539b1af028de2e8fd.
+The two-file stopped-inventory helper is separately reviewed at
+8ef81850aa0fb2cd9e7825914789974ed28232718e75eb864c5259b295d7949e.
+It exports exact backend/web package DBs before execution and retains minimal
+identity/hash/cleanup evidence without Env. A malformed cleanup Name failure was
+found independently and fixed; forced termination/missing receipts remain failures.
+
+Strict pin audits cover92 runtime/106dev/114SDK/5build packages with zero skips or
+known vulnerabilities; actual runtime versions match the audited pins. The final
+candidate scan/SPDX retains268 unfixed matches/194packages, zero fixable blockers.
+Newly visible native advisory matches are retained without waivers. No generic
+zero-vulnerability or legal-clearance claim is made.
+
+Next: push this independently reviewed unit for final full/nativeARM hosted tests
+and actual two-platform package DB capture. The application source-access unit
+will reuse65 exact PostgreSQL source versions and three verified supplements;
+web source recipes/bytes are being completed separately. The source/publication
+record stays pending until those actual assets and coverage are complete. No main
+merge, application tag/image publication or deployment occurred; user uv.lock,
+backups and global host configuration remain untouched.
