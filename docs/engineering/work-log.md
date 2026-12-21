@@ -1640,3 +1640,12 @@ Next: require the actual distribution CLI and focused record/gate regressions to
 pass, independently review this factual final record, commit and push the final
 branch for full/native CI. Main/application tag/image publication still pending.
 User uv.lock/backups/deployments/global configuration remain untouched.
+
+
+## 2026-12-21 — Clarify archive provenance in release notes
+
+Final independent documentation review distinguishes signed PostgreSQL/backend
+APT metadata from commit-bound Alpine Git recipes. Only the release-note wording
+and this checkpoint change; source bytes, controls and actual receipts are
+unchanged. Whitespace validation passes. The ensuing full hosted CI must qualify
+the actual final commit before merge; earlier head results remain scoped.
