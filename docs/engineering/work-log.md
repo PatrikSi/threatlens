@@ -1455,3 +1455,41 @@ assessment does not choose terms or change the pending publication record. No ma
 user-data repair or global host change occurred. User uv.lock/backups preserved.
 Next: push this reviewed CI retry, require green actual hosted gates and settle
 Redis delivery before main/release publication. See the December 21 check for exact links.
+
+## 2026-12-21 — Prepare complete PostgreSQL source delivery
+
+The release owner chose official external Redis with ThreatLens configuration in
+Compose. Runtime/release-chain authors are implementing and qualifying that
+change; this checkpoint is the separate PostgreSQL source-delivery work unit.
+The current CI correction is committed/pushed at 2a5ee7bd. Its recovery and all
+backend/coverage/AMD64 gates pass. Native ARM executes startup/auth/persistence/
+rollback/proxy successfully; a strict native SPDX format adapter is under review.
+No failed inventory is counted as a pass.
+
+Actual owned stopped-container exports cover both exact PostgreSQL base platforms,
+with verified cleanup and no server execution. Each has 145 installed packages;
+the union is 96 exact source versions. Four official InRelease signatures and
+compressed Sources hashes pass gpgv using public keyrings from those exact bases.
+All 313 descriptors/source members were downloaded, SHA/size checked and bound to
+the authenticated indexes, without extraction or execution. The source manifest
+is 9385cb218b402e9943d7616241b296987e693df37bb35187351e89d670e319f6.
+
+The new standard-library collector verifies exact versions, every descriptor
+member, safe paths, closed output and deterministic no-clobber packaging. Failed
+retries invalidate old success receipts. The publication gate requires an
+anonymous full download of the canonical source ZIP, complete checksum, exact
+controls/metadata and every source member before any binary push. Its small
+coverage controls bind actual per-platform dpkg inventories; the runtime author
+is wiring those checks into the PostgreSQL build without adding the 612 MiB ZIP.
+
+Independent review approved the final ten source-control files, aggregate
+5bb1b79799aa88c0d98037b7904530a9754d2583bba7d2a4255b6a4b27ddc08c. Both reviewers'
+actual source verification passes; 16 delivery negatives/functional cases plus
+five distribution-record cases and configured Ruff pass. The private deterministic
+ZIP is 642043937 bytes, SHA5982592bbba9f1a17b10774bfaa3857dec3100e6cb4f236a61cb864a44d1814c.
+Its local verification explicitly reports public availability false. No source
+asset or new binary image is published yet; the distribution record remains
+pending. This bundle covers PostgreSQL APT sources, not backend/web source terms
+or whole-release legal clearance. See docs/reference/postgresql-source-delivery.md.
+Next: complete the actual source publication/download evidence, independent final
+runtime/release review and green hosted qualification before the publishing merge.

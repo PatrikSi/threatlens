@@ -9,9 +9,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
+import zipfile
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from distribution.public_source import valid_artifact, verify_public_source
 
 DELIVERY_MODEL = "public-oci-images-via-ghcr"
 
@@ -59,6 +64,8 @@ def assess(record: dict, *, source_hash: str, today: date) -> dict:
         return {**result, "reason": "Distribution review date cannot be in the future"}
     if not _references(record.get("evidence")) or not _references(record.get("source_delivery_references")):
         return {**result, "reason": "Resolved distribution record requires evidence and source-delivery references"}
+    if not valid_artifact(record.get("source_artifact")):
+        return {**result, "reason": "Resolved review requires the pinned public corresponding-source artifact"}
     return {**result, "publication_allowed": True, "reason": "The exact source lock has a complete release-owner disposition record"}
 
 
@@ -72,6 +79,13 @@ def main() -> int:
         observed = hashlib.sha256(args.source_lock.read_bytes()).hexdigest()
         record = json.loads(args.record.read_text())
         result = assess(record, source_hash=observed, today=date.today())
+        if result["publication_allowed"]:
+            try:
+                result["source_delivery"] = verify_public_source(
+                    record["source_artifact"], source_lock=Path("config/releases/postgres-source-packages.json"),
+                    coverage=Path("config/releases/postgres-source-coverage.json"))
+            except (OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile):
+                result.update(publication_allowed=False, reason="Public corresponding-source artifact is unavailable or does not match")
     except (OSError, ValueError, TypeError):
         result = {"schema_version": 1, "publication_allowed": False, "legal_clearance": False,
                   "reason": "Distribution review/source record unavailable or malformed"}
