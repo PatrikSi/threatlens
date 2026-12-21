@@ -1619,3 +1619,24 @@ commit. Next: upload immutable source-only releases, perform actual anonymous
 combined verification, record the real source disposition, push the final branch
 and require green full/native CI before main/tag publication. No main/application
 release or deployment occurred; user uv.lock/backups/global configuration preserved.
+
+
+## 2026-12-21 — Verify public source delivery before image publication
+
+Source-only backend/web tags target df4571d9 and publish immutable archives with
+the previously independently approved hashes. Actual anonymous combined download
+at06:47UTC passes all three exact assets, full coverage/member checks and the
+backend shared-PG binding. The sanitized public receipt retains only stable
+identities; no project credentials or signed CDN URLs are published. The record
+now identifies the actual release owner and independent engineering reviewers
+and resolves the mechanical source/notice prerequisite, without legal clearance.
+Runtime/image/promotion gates remain unchanged and publication repeats the actual
+source check. Release notes and the publication ledger reflect this actual state. Final review
+also corrected a stale MCP image-version example and clarified six owned
+platform attestations versus two vendor Redis scan subjects and native SPDX
+identity binding in the security operator instructions.
+
+Next: require the actual distribution CLI and focused record/gate regressions to
+pass, independently review this factual final record, commit and push the final
+branch for full/native CI. Main/application tag/image publication still pending.
+User uv.lock/backups/deployments/global configuration remain untouched.

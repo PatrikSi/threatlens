@@ -591,7 +591,7 @@ consent.
 
 For routine native research qualification with a locally built release image,
 run `python3 scripts/verify_research_workflow.py --backend-image YOUR_LOCAL_TAG
---image-source --expected-version 2.2.0 --evidence-dir YOUR_PRIVATE_DIRECTORY`.
+--image-source --expected-version "$(cat VERSION)" --evidence-dir YOUR_PRIVATE_DIRECTORY`.
 The selected image and the default PostgreSQL/Redis images must already exist
 locally. Image mode verifies the OCI/application version and a source fingerprint
 against the current checkout, pins image IDs, and rejects application source

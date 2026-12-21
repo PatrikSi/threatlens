@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "assessed": "2026-12-21",
-  "status": "Actual complete local source archives and independently reviewed build/publication controls; new application source assets not yet public",
+  "status": "Actual anonymous verification of complete immutable PostgreSQL, backend and web public source assets passed before application image publication",
   "backend": {
     "artifact": {
       "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-backend-apt-d7ce9158a3e9/backend-apt-sources.zip",
@@ -23,7 +23,18 @@
     "capture_tree_equals_committed_0f79_tree": true,
     "build_guard_default_app_read_only": "passed",
     "source_aggregate_sha256": "1b8780b54bb3e18c7fbe6da76067cf4d57ae7f5f02dd501840dd8aef586c0c50",
-    "public_availability_verified": false
+    "public_availability_verified": true,
+    "anonymous_verification": {
+      "passed": true,
+      "coverage_complete": true,
+      "component": "backend",
+      "source_manifest_sha256": "d7ce9158a3e9db04035c1ba32c029effca4bcaa0e9f907a64a25498e7190c610",
+      "sha256": "2705d68b6938f735afda34ec04965e98aa69c13dfffed2949536b24e6dc7dcba",
+      "bytes": 46334632,
+      "public_availability_verified": true,
+      "scope": "Anonymous component source asset and declared coverage; shared PG public access requires the combined gate. No legal-clearance claim.",
+      "shared_dependency_public_availability_verified": true
+    }
   },
   "web": {
     "artifact": {
@@ -47,7 +58,17 @@
     "active_archive_symlinks": false,
     "original_git_modes_and_link_blobs_preserved": true,
     "source_aggregate_sha256": "1aa2dc3c0c46647e08247552f81a28662eb5fc348780cb622b8aa2aa766ac59d",
-    "public_availability_verified": false
+    "public_availability_verified": true,
+    "anonymous_verification": {
+      "passed": true,
+      "coverage_complete": true,
+      "component": "web",
+      "source_manifest_sha256": "16bcd7ec822f4190b729288a16edd5232d49dda84a92edfe1ecc63b446109a5c",
+      "sha256": "ac1ae4e1fc6798137c67f748aac01ca5d6960ae4067469a242604ec7c866db3b",
+      "bytes": 135047288,
+      "public_availability_verified": true,
+      "scope": "Anonymous component source asset and declared coverage; shared PG public access requires the combined gate. No legal-clearance claim."
+    }
   },
   "global_gate": {
     "actual_three_asset_verification_required": true,
@@ -58,7 +79,10 @@
     "timeout_minutes": 15,
     "focused_application_gate_cases": 7,
     "distribution_record_cases": 6,
-    "legacy_pg_delivery_cases": 16
+    "legacy_pg_delivery_cases": 16,
+    "actual_three_asset_verification_passed": true,
+    "verified_at": "2026-12-21T06:47:32.334936+00:00",
+    "reviewed_revision": "df4571d91231e49974a78650d825905e3d219007"
   },
   "legal_clearance": false,
   "application_images_published": false

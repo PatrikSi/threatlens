@@ -1,15 +1,17 @@
 {
   "schema_version": 1,
   "sources_lock_sha256": "45b8f0e4c6827e9e58b85cc3ffea28fd54e785ffce93a45a8280d0f12e29524b",
-  "disposition": "pending",
+  "disposition": "resolved",
   "delivery_model": "public-oci-images-via-ghcr",
-  "owner": null,
-  "reviewer": null,
-  "reviewed": null,
-  "license_basis": null,
+  "owner": "Patrik (release owner; public release authorized in this session)",
+  "reviewer": "/root/maintenance_security (independent final source-unit/native-closure reviews) and /root/maintenance_backend (independent publication-record/documentation review); separate agent sessions, scopes in evidence",
+  "reviewed": "2026-12-21",
+  "license_basis": "ThreatLens Apache-2.0 and the exact upstream component licenses retained in the reviewed package notices. Redis is consumed from its pinned official image and is not redistributed by ThreatLens. The recorded PostgreSQL/backend Debian and web Alpine GPL/LGPL/MPL source-bearing components are supplied through the complete verified corresponding-source archives, original recipes and notices; Python native sources, build instructions and notices remain in-image. This records engineering source/notice fulfillment for the authorized public OCI delivery, not legal clearance or acceptance of commercial terms.",
   "evidence": [
     "docs/reviews/2026-12-21-publication-check.md",
-    "docs/reviews/evidence/2026-12-21-publication-check/pg-source-delivery.json"
+    "docs/reviews/evidence/2026-12-21-publication-check/pg-source-delivery.json",
+    "docs/reviews/evidence/2026-12-21-publication-check/application-source-delivery.json",
+    "docs/reviews/evidence/2026-12-21-publication-check/combined-public-source-verification.json"
   ],
   "source_delivery_references": [
     "https://github.com/PatrikSi/threatlens/releases/download/sources-postgres-16.16-9385cb218b40/postgres-16.16-apt-sources.zip",
@@ -17,7 +19,7 @@
     "https://github.com/PatrikSi/threatlens/releases/download/sources-web-alpine-16bcd7ec822f/web-alpine-sources.zip",
     "docs/reference/postgresql-source-delivery.md"
   ],
-  "note": "Exact PostgreSQL, backend and web source bytes/controls and both native package inventories are independently verified. PostgreSQL public access is verified; backend/web source assets and the combined anonymous delivery gate are prepared but not yet publicly qualified. Disposition remains pending until actual public source verification; runtime/source/code gates are separate and no legal clearance is claimed.",
+  "note": "All three immutable source-only releases are public. Actual anonymous combined verification of the exact PostgreSQL archive, backend supplement and web source archive passed on 2026-12-21, including the backend shared PostgreSQL dependency. Independent engineering reviews cover exact source bytes, both native inventories, source controls and notices. Every publication reruns anonymous full verification before image pushes; final native image and release-chain gates remain mandatory. No legal-clearance claim is made.",
   "source_artifact": {
     "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-postgres-16.16-9385cb218b40/postgres-16.16-apt-sources.zip",
     "sha256": "5982592bbba9f1a17b10774bfaa3857dec3100e6cb4f236a61cb864a44d1814c",

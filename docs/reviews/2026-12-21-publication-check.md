@@ -205,3 +205,33 @@ Source policy exceptions and project-token forwarding were not added. The
 records exact frozen source and artifact identities. Backend/web source assets
 are ready for source-only publication; their public availability is not yet a
 pass. The release-owner record remains pending until actual anonymous delivery.
+
+
+## Actual public source delivery and final release gate
+
+The two immutable application source-only releases are public at
+[backend sources](https://github.com/PatrikSi/threatlens/releases/tag/sources-backend-apt-d7ce9158a3e9)
+and [web sources](https://github.com/PatrikSi/threatlens/releases/tag/sources-web-alpine-16bcd7ec822f).
+Both tags target `df4571d9`; neither is an application release or publishes an
+image. The actual combined anonymous check completed at 06:47 UTC on December 21.
+It downloaded and fully verified all three archives, including 313 PostgreSQL
+source members, complete backend/web coverage and the exact backend shared-PG
+dependency. The [public receipt](evidence/2026-12-21-publication-check/combined-public-source-verification.json)
+retains exact bytes, hashes, source manifests, verification revision and scope.
+No project credentials were forwarded.
+
+The engineering distribution record now records the release owner's existing
+authorization and the independent engineering source/notice reviews. It is
+resolved for the actual three-owned-image GHCR delivery, with official Redis
+remaining external. This is mechanical source/notice fulfillment under retained
+component licenses, not legal clearance or acceptance of commercial terms. Every
+publication must still repeat the actual anonymous check before any image push;
+all native runtime, vulnerability, evidence and promotion gates remain required.
+
+The exact `df4571d9` staged snapshot passed 426 operations tests with one explicit
+opt-in skip, the production source-size gate and a zero-finding Gitleaks scan.
+The earlier `0f79dc15` hosted quality and security runs passed, including both
+native runtime lanes. Final committed source controls still require fresh full
+hosted CI before main/version publication. No main merge, application tag,
+application image publication or production deployment has occurred at this
+checkpoint.

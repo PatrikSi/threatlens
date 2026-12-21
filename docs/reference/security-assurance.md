@@ -25,8 +25,10 @@ policy/source revisions independently of this HTTP policy.
 
 `.github/workflows/security-assurance.yml` runs secret detection for PR/push
 changes, plus weekly/manual historical scanning. Weekly/manual runs additionally
-re-run the selected authenticated regressions and inventory all eight published
-backend/web/postgres/redis amd64/arm64 subjects. Regular full quality gates already execute the
+re-run the selected authenticated regressions and inventory six owned platform
+subjects (backend/web/PostgreSQL on amd64/arm64), plus both canonical official
+Redis platform subjects. The external Redis selector uses its configured vendor
+index, independently of the project image tag. Regular full quality gates execute the
 same backend regression cases, so the recurring matrix does not duplicate that
 job on every PR.
 
@@ -48,8 +50,10 @@ Every severity and unfixed finding remains in the output. Manual
 finding before the job passes.
 
 Every publication also captures and validates the full vulnerability JSON and
-SPDX inventory for each exact platform digest before promotion, retaining both
-as build artifacts and publishing an SBOM attestation. Required secret scanning
+SPDX inventory for all eight exact platform subjects before promotion, retaining
+both as build artifacts. Only the six owned subjects receive ThreatLens SBOM and
+build-provenance attestations; the three promoted owned indexes receive manifest
+build-provenance attestations. Official Redis retains vendor provenance. Required secret scanning
 and real-proxy actor checks run before promotion. Vulnerability evidence selects
 only the vulnerability scanner; secret findings use the separate sanitizing
 wrapper. Native pre-merge image qualification is a distinct subject kind:
@@ -62,14 +66,17 @@ python3 scripts/security/image_inventory.py \
 ```
 
 Supply the independently inspected Docker image ID, not a registry manifest
-digest. Native mode requires a local first-party family tag, matching scan
-image ID/architecture/OS/component labels, and an SPDX root OCI package binding
-that exact image ID and architecture. The four-family collector inspects each
-tag once and scans only that observed Docker ID, so concurrent retags cannot
-change the scanned bytes. The raw ID scan subject is retained separately from
-the observed alias. Registry subjects retain the strict
-platform-digest contract. Native evidence never claims registry publication or
-an executed test on another architecture.
+digest. Native mode requires a local owned-family tag and matching scan image
+ID/architecture/OS/component labels. The SPDX root must bind either the exact
+OCI image ID and architecture, or the independently observed native ImageID and
+complete rootfs DiffIDs. This native-only format does not relax remote
+registry subject binding. The collector inspects the three owned tags once and
+scans their observed Docker IDs, so concurrent retags cannot change their scanned
+bytes. The raw ID subject is retained separately from its observed alias. External
+Redis is scanned at its resolved vendor platform digest; a typed local-storage
+identity check binds the actual runtime image to that vendor subject. Registry
+subjects retain the strict platform-digest contract. Native evidence never claims
+registry publication or execution on another architecture.
 
 `config/security/vulnerability-exceptions.json` starts with no exceptions.
 Entries require `id`, `package`, exact `installed_version`, explicit `platforms`,

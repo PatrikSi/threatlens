@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-12-21T06:47:32.334936+00:00",
+  "reviewed_revision": "df4571d91231e49974a78650d825905e3d219007",
+  "anonymous": true,
+  "project_credentials_forwarded": false,
+  "verification": {
+    "postgres": {
+      "passed": true,
+      "sha256": "5982592bbba9f1a17b10774bfaa3857dec3100e6cb4f236a61cb864a44d1814c",
+      "bytes": 642043937,
+      "source_manifest_sha256": "9385cb218b402e9943d7616241b296987e693df37bb35187351e89d670e319f6",
+      "source_files": 313,
+      "public_availability_verified": true,
+      "scope": "Anonymous public source download verified before binary publication; no legal-clearance claim."
+    },
+    "applications": {
+      "backend": {
+        "passed": true,
+        "coverage_complete": true,
+        "component": "backend",
+        "source_manifest_sha256": "d7ce9158a3e9db04035c1ba32c029effca4bcaa0e9f907a64a25498e7190c610",
+        "sha256": "2705d68b6938f735afda34ec04965e98aa69c13dfffed2949536b24e6dc7dcba",
+        "bytes": 46334632,
+        "public_availability_verified": true,
+        "scope": "Anonymous component source asset and declared coverage; shared PG public access requires the combined gate. No legal-clearance claim.",
+        "shared_dependency_public_availability_verified": true
+      },
+      "web": {
+        "passed": true,
+        "coverage_complete": true,
+        "component": "web",
+        "source_manifest_sha256": "16bcd7ec822f4190b729288a16edd5232d49dda84a92edfe1ecc63b446109a5c",
+        "sha256": "ac1ae4e1fc6798137c67f748aac01ca5d6960ae4067469a242604ec7c866db3b",
+        "bytes": 135047288,
+        "public_availability_verified": true,
+        "scope": "Anonymous component source asset and declared coverage; shared PG public access requires the combined gate. No legal-clearance claim."
+      }
+    }
+  },
+  "legal_clearance": false
+}
