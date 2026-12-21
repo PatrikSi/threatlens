@@ -7,9 +7,11 @@ from datetime import date
 from pathlib import Path
 
 try:
+    from .external_redis import CONFIG, retained_dependency
     from .image_inventory import inventory, load_json
     from .image_registry import COMPONENTS, DIGEST, repository
 except ImportError:
+    from external_redis import CONFIG, retained_dependency
     from image_inventory import inventory, load_json
     from image_registry import COMPONENTS, DIGEST, repository
 
@@ -46,18 +48,20 @@ def verify_evidence(directory: Path, policy: Path, component: str, platform: str
 
 
 def prepare(*, digests: Path, evidence: Path, policy: Path, commit: str, version: str,
-            ref_type: str, ref_name: str, registry, evidence_verifier=verify_evidence) -> dict:
+            ref_type: str, ref_name: str, registry, evidence_verifier=verify_evidence,
+            runtime_config: Path = CONFIG) -> dict:
     if not re.fullmatch(r"[a-f0-9]{40}", commit) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError("An exact source commit and numeric version are required")
     if (ref_type, ref_name) not in {("branch", "main"), ("tag", "v" + version)}:
         raise ValueError("Only the qualified main branch or matching release tag may be promoted")
     expected_files = {f"{name}-{platform.replace('/', '-')}.txt" for name in COMPONENTS for platform in PLATFORMS}
     if {path.name for path in digests.glob("*.txt")} != expected_files:
-        raise ValueError("Promotion requires exactly the eight qualified platform digests")
+        raise ValueError("Promotion requires exactly the six owned platform digests")
     aliases = ["main", "latest"] if ref_type == "branch" else [version.rsplit(".", 1)[0], "latest"]
-    result = {"schema_version": 1, "commit": commit, "version": version,
+    result = {"schema_version": 2, "commit": commit, "version": version,
               "ref_type": ref_type, "ref_name": ref_name, "aliases": aliases, "components": {},
-              "policy_sha256": hashlib.sha256(policy.read_bytes()).hexdigest()}
+              "policy_sha256": hashlib.sha256(policy.read_bytes()).hexdigest(),
+              "external_dependencies": {"redis": retained_dependency(evidence, policy, runtime_config)}}
     for component in COMPONENTS:
         name, sources, hashes = repository(component), {}, {}
         for platform in PLATFORMS:

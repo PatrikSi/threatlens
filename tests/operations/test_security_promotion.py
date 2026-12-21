@@ -97,7 +97,7 @@ class PromotionTests(unittest.TestCase):
         return {"digests": self.digests, "evidence": self.evidence, "policy": self.policy,
                 "output": self.root / "out", "commit": COMMIT, "version": VERSION,
                 "ref_type": "branch", "ref_name": "main", "registry": self.registry, "runner": self.registry.run,
-                "recovery_artifact_id": "123"}  # Synthetic acknowledged artifact, never a remote upload claim.
+                "recovery_artifact_id": "123", "runtime_config": self.root / "runtime-images.json"}  # Synthetic acknowledged artifact, never a remote upload claim.
 
     def prepare(self):
         return release.promote(**self.arguments(), prepare_only=True)
@@ -108,17 +108,45 @@ class PromotionTests(unittest.TestCase):
             return prepared
         return release.promote(**(self.arguments() | kwargs), plan=self.root / "out/recovery-plan.json")
 
-    def test_all_eight_subjects_promote_one_four_family_immutable_release_set(self):
+    def test_six_owned_subjects_promote_with_one_immutable_vendor_dependency(self):
         result = self.promote()
         self.assertTrue(result["passed"])
         self.assertEqual(set(result["components"]), set(COMPONENTS))
         self.assertFalse(result["aliases_atomic"])
-        self.assertEqual(len(result["alias_changes"]), 8)
-        self.assertEqual([row["component"] for row in result["alias_changes"][:4]], ["postgres", "redis", "backend", "web"])
+        self.assertEqual(len(result["alias_changes"]), 6)
+        self.assertEqual([row["component"] for row in result["alias_changes"][:3]], ["postgres", "backend", "web"])
         self.assertEqual(set(json.loads((self.root / "out/release-set.json").read_text())["components"]), set(COMPONENTS))
+        cohort = json.loads((self.root / "out/release-set.json").read_text())
+        external = cohort["external_dependencies"]["redis"]
+        self.assertFalse(external["managed_by_threatlens"])
+        self.assertEqual(set(external["subjects"]), set(release.PLATFORMS))
+        self.assertTrue(all("redis" not in " ".join(command) for command in self.registry.writes))
+
+    def test_missing_vendor_platform_stops_every_owned_write(self):
+        folder = self.evidence / "upstream-redis-linux-arm64"
+        (folder / "sbom.spdx.json").unlink()
+        self.assertFalse(self.promote()["passed"])
+        self.assertEqual(self.registry.writes, [])
+
+    def test_vendor_fixable_findings_cannot_borrow_an_old_passing_inventory(self):
+        path = self.evidence / "upstream-redis-linux-amd64/scan.json"
+        scan = json.loads(path.read_text())
+        scan["Results"] = [{"Target": "vendor-runtime", "Vulnerabilities": [{"VulnerabilityID": "CVE-2026-0001",
+            "PkgName": "synthetic", "InstalledVersion": "1", "FixedVersion": "2", "Severity": "CRITICAL"}]}]
+        path.write_text(json.dumps(scan))
+        self.assertFalse(self.promote()["passed"])
+        self.assertEqual(self.registry.writes, [])
+
+    def test_changed_vendor_config_invalidates_the_acknowledged_prewrite_plan(self):
+        self.assertTrue(self.prepare()["passed"])
+        path = self.root / "runtime-images.json"
+        path.write_text(path.read_text() + "\n")
+        result = release.promote(**self.arguments(), plan=self.root / "out/recovery-plan.json")
+        self.assertFalse(result["passed"])
+        self.assertEqual(self.registry.writes, [])
 
     def test_missing_or_malformed_platform_digest_aborts_before_any_write(self):
-        (self.digests / "redis-linux-arm64.txt").unlink()
+        (self.digests / "postgres-linux-arm64.txt").unlink()
         self.assertFalse(self.promote()["passed"])
         self.assertEqual(self.registry.writes, [])
 
@@ -129,17 +157,17 @@ class PromotionTests(unittest.TestCase):
         self.assertEqual(self.registry.writes, [])
 
     def test_registry_read_uncertainty_is_not_bootstrap_absence(self):
-        self.registry.read_failure = (repository("redis"), "latest")
+        self.registry.read_failure = (repository("backend"), "latest")
         self.assertFalse(self.promote()["passed"])
         self.assertEqual(self.registry.writes, [])
 
     def test_every_known_alias_restores_after_uncertain_partial_second_group_failure(self):
-        self.registry.fail_tag = repository("redis") + ":latest"
+        self.registry.fail_tag = repository("backend") + ":latest"
         self.registry.fail_after_write = True
         result = self.promote()
         self.assertFalse(result["passed"])
         self.assertTrue(result["rollback_complete"])
-        self.assertEqual(len(result["rollback"]), 6)
+        self.assertEqual(len(result["rollback"]), 5)
         for component in COMPONENTS:
             for alias in ("main", "latest"):
                 self.assertEqual(self.registry.manifest(repository(component), alias), self.original[(repository(component), alias)])
@@ -156,14 +184,14 @@ class PromotionTests(unittest.TestCase):
         self.assertTrue(all("delete" not in command for command in self.registry.writes))
 
     def test_concurrent_alias_change_is_not_clobbered_by_rollback(self):
-        self.registry.fail_tag = repository("redis") + ":latest"
+        self.registry.fail_tag = repository("backend") + ":latest"
         self.registry.concurrent_change = ("backend", "main")
         result = self.promote()
         self.assertFalse(result["rollback_complete"])
         self.assertTrue(any(row["status"] == "not_restored_concurrent_change" for row in result["rollback"]))
 
     def test_restore_failure_cannot_report_success(self):
-        self.registry.fail_tag = repository("redis") + ":latest"
+        self.registry.fail_tag = repository("backend") + ":latest"
         self.registry.restore_failure = repository("postgres") + ":latest"
         result = self.promote()
         self.assertFalse(result["passed"])
@@ -175,7 +203,7 @@ class PromotionTests(unittest.TestCase):
         self.assertEqual(self.registry.writes, [])
 
     def test_scan_hash_or_new_fixable_vulnerability_cannot_borrow_passing_inventory(self):
-        folder = self.evidence / "image-security-redis-linux-amd64"
+        folder = self.evidence / "image-security-postgres-linux-amd64"
         scan = json.loads((folder / "scan.json").read_text())
         scan["Results"] = [{"Target": "synthetic", "Vulnerabilities": [{"VulnerabilityID": "CVE-2026-0001",
             "PkgName": "synthetic", "InstalledVersion": "1.0", "FixedVersion": "1.1", "Severity": "CRITICAL"}]}]
@@ -224,7 +252,7 @@ class PromotionTests(unittest.TestCase):
                 def interrupted(command, signal_number=number, **kwargs):
                     nonlocal fired
                     result = self.registry.run(command, **kwargs)
-                    if repository("redis") + ":main" in command and not fired:
+                    if repository("backend") + ":main" in command and not fired:
                         fired = True
                         os.kill(os.getpid(), signal_number)
                     return result
@@ -237,7 +265,7 @@ class PromotionTests(unittest.TestCase):
                 self.assertTrue(durable["rollback_complete"])
 
     def test_interruption_during_rollback_retains_uncertain_intent_and_stops(self):
-        self.registry.fail_tag = repository("redis") + ":main"
+        self.registry.fail_tag = repository("backend") + ":main"
         fired = False
         def interrupted(command, **kwargs):
             nonlocal fired
@@ -251,7 +279,7 @@ class PromotionTests(unittest.TestCase):
         self.assertFalse(result["rollback_complete"])
         durable = json.loads((self.root / "out/promotion.json").read_text())
         self.assertEqual(durable["rollback"][-1]["status"], "rollback_interrupted_write_may_have_completed")
-        self.assertEqual(len(self.registry.writes), 7)  # Four immutable, two aliases, one restore.
+        self.assertEqual(len(self.registry.writes), len(COMPONENTS) + 3)  # Owned indexes, two aliases, one restore.
 
     def test_interruption_before_final_success_checkpoint_still_rolls_back(self):
         fired = False
@@ -264,7 +292,7 @@ class PromotionTests(unittest.TestCase):
         result = self.promote(journal_writer=interrupted)
         self.assertFalse(result["passed"])
         self.assertTrue(result["rollback_complete"])
-        self.assertEqual(len(result["rollback"]), 8)
+        self.assertEqual(len(result["rollback"]), 2 * len(COMPONENTS))
         durable = json.loads((self.root / "out/promotion.json").read_text())
         self.assertFalse(durable["passed"])
         self.assertTrue(durable["rollback_complete"])
@@ -286,14 +314,14 @@ class PromotionTests(unittest.TestCase):
         result = self.promote(journal_writer=broken)
         self.assertFalse(result["passed"])
         self.assertTrue(result["journal_failed"])
-        self.assertEqual(len(self.registry.writes), 5)
+        self.assertEqual(len(self.registry.writes), len(COMPONENTS) + 1)
         durable = json.loads((self.root / "out/promotion.json").read_text())
         self.assertEqual(durable["checkpoints"][-1]["event"], "alias_write_intent")
         self.assertEqual(durable["alias_changes"][-1]["component"], "postgres")
         self.assertFalse(durable["alias_changes"][-1].get("verified", False))
 
     def test_rollback_intent_checkpoint_failure_prevents_restore_write(self):
-        self.registry.fail_tag = repository("redis") + ":main"
+        self.registry.fail_tag = repository("backend") + ":main"
         def broken(path, document):
             if document["checkpoints"][-1]["event"] == "rollback_write_intent":
                 raise OSError("Synthetic storage failure")
@@ -301,7 +329,7 @@ class PromotionTests(unittest.TestCase):
         result = self.promote(journal_writer=broken)
         self.assertFalse(result["passed"])
         self.assertTrue(result["journal_failed"])
-        self.assertEqual(len(self.registry.writes), 6)
+        self.assertEqual(len(self.registry.writes), len(COMPONENTS) + 2)
         self.assertFalse(result["rollback_complete"])
 
     def test_atomic_checkpoint_fsyncs_file_and_directory_and_cleans_failed_temporary(self):
@@ -333,7 +361,7 @@ class PromotionTests(unittest.TestCase):
                 self.assertEqual(self.registry.writes, [])
 
     def test_rollback_write_also_requires_a_durable_intent_and_records_verification(self):
-        self.registry.fail_tag = repository("redis") + ":main"
+        self.registry.fail_tag = repository("backend") + ":main"
         def verify_before_write(command, **kwargs):
             durable = json.loads((self.root / "out/promotion.json").read_text())
             self.assertIn(durable["checkpoints"][-1]["event"],

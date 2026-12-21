@@ -27,6 +27,8 @@ COPY sources.lock.json README.md MODIFICATIONS.txt LICENSE.threatlens.txt /usr/s
 COPY recipes/ /usr/share/doc/threatlens-infrastructure/build/recipes/
 COPY upstream/ /usr/share/doc/threatlens-infrastructure/upstream/
 COPY generate-metadata.sh /usr/share/doc/threatlens-infrastructure/build/
+COPY verify-postgres-source-coverage.sh /usr/share/doc/threatlens-infrastructure/build/
+COPY postgres-source-coverage.json postgres-source-coverage.tsv /usr/share/doc/threatlens-infrastructure/
 ARG BUILD_DATE=unknown
 ARG APP_VERSION=2.3.0
 ARG VCS_REF=unknown
@@ -42,4 +44,5 @@ LABEL org.opencontainers.image.title="ThreatLens PostgreSQL" \
       org.opencontainers.image.created="${BUILD_DATE}" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.licenses="PostgreSQL AND Apache-2.0 AND BSD-3-Clause" \
+      io.threatlens.source-materials="https://github.com/PatrikSi/threatlens/releases/download/sources-postgres-16.16-9385cb218b40/postgres-16.16-apt-sources.zip" \
       io.threatlens.component="postgres"

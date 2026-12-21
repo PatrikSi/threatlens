@@ -94,24 +94,30 @@ The placeholder above must be replaced with a real 64-character digest. A fresh
 OS vulnerability assessment requires a current actual-image scan; a Python/npm
 lockfile audit alone cannot supply it.
 
-## Four-family release chain and rollback
+## Four runtime dependencies and three published image families
 
-The published families are `threatlens-backend`, `threatlens-web`,
-`threatlens-postgres` and `threatlens-redis`. PostgreSQL/Redis are first-party thin
-security-maintenance images, with their own component labels and source bundles;
-they are not represented as vendor-built images. App version and server version
-are separate fields. Explicit upstream advisory inventory uses
-`--upstream-component postgres|redis` with the actual `docker.io/library/...`
-platform digest and a distinct upstream subject kind. Upstream findings cannot
-borrow a first-party disposition, and no vendor image is attested under our name.
+ThreatLens publishes `threatlens-backend`, `threatlens-web` and
+`threatlens-postgres`. PostgreSQL is a first-party maintenance layer with its
+own component labels and source materials; app and server versions are separate.
+Redis is consumed directly from the official Bookworm index and platform subjects
+in [runtime-images.json](../../config/runtime-images.json). It is not copied into
+GHCR, assigned ThreatLens app labels or attested as our build. Its license still
+governs its use. See [ADR 0011](../architecture/0011-use-upstream-redis.md).
+
+The runtime and recovery cohort still has four members. Redis has a distinct
+upstream subject kind, exact index→platform→config linkage, full scan/SPDX and
+policy evidence. Upstream findings cannot borrow first-party dispositions.
+Explicit upstream advisory inventory also accepts `--upstream-component postgres|redis`
+with actual `docker.io/library/...` platform subjects.
 
 The reusable pre-build security call tests the evidence/privacy/promotion tools
-and scans repository secrets. All eight candidate platform builds separately gate
+and scans repository secrets. All six first-party platform builds and two vendor Redis platform inventories gate
 fixable HIGH/CRITICAL findings, retain full JSON/SPDX even on failure, validate
 image/architecture/repository identity, and attest only qualified first-party
 subjects. Infrastructure source/notice exports are independently checked against
 the locked context before their platform digest is made available for promotion.
-Weekly/manual inventory resolves all four published families. It cannot resolve
+Weekly/manual inventory resolves all three published families and both pinned
+vendor Redis platform subjects. It cannot resolve
 yet-unpublished candidates before their first build; candidate gates belong to the
 publication build matrix, avoiding a bootstrap dependency on nonexistent tags.
 Published/recurring capture uses `capture_image_evidence.py` with the pinned
@@ -123,8 +129,11 @@ linkage and both raw artifacts are verified before the separate policy gate.
 The existing blocking publication scan remains in place.
 
 Both smoke lanes run all roles, including PostgreSQL and Redis, on the selected
-architecture and execute the isolated upstream→maintained→rollback persistence
-and backup/restore helper. Runtime matrices select native `ubuntu-latest` AMD64
+architecture and execute the isolated retained-state transitions and backup/restore
+helper. PostgreSQL retains its pinned same-binary comparison; Redis exercises
+actual Alpine→Bookworm→restart→Alpine AOF/queue/authentication/ownership behavior
+using its real Compose launcher. Different libc builds are not required to have
+identical Redis binary hashes. Runtime matrices select native `ubuntu-latest` AMD64
 and `ubuntu-24.04-arm` ARM64 hosts, using the supported
 [GitHub runner labels](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 (verified 2026-12-21). The execution-context helper rejects a mismatch between the
@@ -136,8 +145,10 @@ they do not become native execution evidence. Material export alone never
 establishes server execution on an architecture.
 
 Promotion revalidates the eight scan/SPDX/policy hashes and build identities
-before any write, refuses to overwrite different immutable tags, and records the
-four exact indexes/platforms in `release-set.json`. Use those immutable references
+before any write, refuses to overwrite different immutable tags, and records
+three owned indexes/platforms plus the immutable external Redis dependency in
+`release-set.json`. Vendor evidence is part of the pre-write recovery plan;
+promotion never writes an upstream Redis alias. Use those immutable references
 as one deployable set. Mutable tags cannot provide a cross-repository atomic
 snapshot. Previous aliases for every family are read before writes; uncertain
 registry/authentication failures abort instead of being treated as absence. A
@@ -150,8 +161,9 @@ writes. The acknowledged artifact ID and plan hash are recorded in the journal.
 
 Every potentially mutating request has a local `promotion.json` intent checkpoint
 before it executes and a verification checkpoint afterward. Checkpoints replace
-JSON atomically and fsync both the file and containing directory. All four desired
-index digests are durable before the first mutable alias write. A checkpoint
+JSON atomically and fsync both the file and containing directory. All three owned
+index digests and the pinned external dependency are durable before the first
+mutable alias write. A checkpoint
 failure stops further registry writes, including compensating writes; it requires
 manual recovery using the already uploaded snapshot. TERM/INT triggers ordinary
 failed-promotion rollback. A second interruption during rollback retains its last
@@ -181,7 +193,8 @@ unchanged from an absent completion record.
 1. Stop release runs and coordinate any other registry writers. Download that
    run's recovery artifact and any retained promotion journal/release set. Check
    the recorded commit/version, repository names, plan hash when available, and
-   all eight qualified platform/evidence digests against the failed run artifacts.
+   all six owned platform/evidence subjects and both external Redis subjects against
+   the failed run artifacts.
 2. Read every live alias and each recorded `:sha-<full commit>` index using
    authenticated registry reads. Verify each candidate index contains exactly the
    plan's two platform digests. If `release-set.json` survived, also require its
@@ -206,42 +219,50 @@ in a local review session. A repeated read narrows concurrency uncertainty but
 cannot remove the registry's lack of conditional writes.
 
 Scanner coverage has limits: Trivy may inventory PGDG packages without mapping
-all server advisories, and source-built Redis is not a versioned apk package.
+all server advisories, and upstream source-built Redis is not necessarily a
+versioned OS package.
 Vendor patch/support review and Compose/Docker Dependabot updates remain
 necessary. All vendor-unfixed findings remain visible, including the current
 Debian libxml2 CRITICAL; passing the fixable gate neither waives it nor proves
 application exploitability.
 
-## External distribution remains blocked pending owner disposition
+## Infrastructure distribution and corresponding-source gate
 
-Local builds, functional tests and ordinary quality gates remain available.
-The publication-only `distribution-readiness` job runs before any platform image
-push. Its separate record is
-`config/releases/infrastructure-distribution.json`, outside the frozen image
-context. The checked-in disposition is honestly `pending`; no owner/reviewer,
-license choice or legal approval has been fabricated.
+Local builds, functional tests and ordinary quality gates remain available. The
+publication-only `distribution-readiness` job runs before every platform image
+push. Its record is [infrastructure-distribution.json](../../config/releases/infrastructure-distribution.json),
+outside the image context. Missing, pending, stale or incomplete records fail
+closed; removing Redis publication does not create source-delivery evidence.
 
-To satisfy this engineering prerequisite, the actual release owner must record
-`disposition: resolved`, the exact current `sources_lock_sha256`, distinct owner
-and reviewer identities, `delivery_model: public-oci-images-via-ghcr`, the actual
-ISO review date, a documented `license_basis`,
-nonempty `evidence` references and `source_delivery_references`. Missing, pending,
-stale or incomplete records fail closed. Credential-bearing or temporary signed
-URLs must not be used as evidence references. A complete record verifies an
-engineering prerequisite; the tool does not determine legal rights or accept
-terms on someone's behalf. The evidence and source-delivery references must
-address that actual public OCI/GHCR delivery model; a private-test review is not
-a distribution disposition. The tool does not probe those referenced documents.
+The record binds the current infrastructure source lock, the actual public
+OCI/GHCR model, distinct release owner and independent reviewer, review date,
+license basis, review references and source-delivery references. Owner public-
+release authorization and an actual engineering review are recorded as such;
+they are not a legal-clearance claim or acceptance of commercial terms.
 
-Redis retains both exact RSALv2/SSPLv1 alternatives and its contribution/dependency
-notices. The exact [Redis7.4.12 license](https://github.com/redis/redis/blob/7.4.12/LICENSE.txt)
-contains redistribution and service restrictions/source requirements. Before
-external distribution or third-party service use, the owner must resolve the
-actual delivery model, corresponding-source/build-material availability and OS
-package obligations. An SBOM, source URL or short-lived CI artifact alone does not
-discharge those obligations. The source bundle and persistent release assets
-prepare the engineering materials; they are not legal clearance or a change to
-the project's license. See [infrastructure materials](../../docker/infrastructure/README.md).
+The PostgreSQL layer retains unchanged gosu/vendor sources, package notices and
+build recipes in-image. Its exact APT package sources are delivered separately to
+avoid adding about 612 MiB to runtime pulls. Both actual platform package
+inventories bind a small build-time coverage manifest; any missing or changed
+source tuple/inventory fails the image build. The source bundle contains all
+required descriptors/archive members and signed repository snapshots. See
+[PostgreSQL source delivery](postgresql-source-delivery.md) for its exact scope,
+verification and maintenance procedure. This PG bundle does not claim to cover
+backend/web packages or establish whole-release legal clearance.
+
+A resolved record must also pin the canonical public source asset URL, complete
+ZIP SHA-256, byte count and source-manifest identity. Before permitting any binary
+push, the gate downloads that asset anonymously, verifies its complete checksum,
+exact controls, signed-metadata bytes and every source member. A private,
+unavailable, changed or incomplete artifact fails closed. Temporary signed CDN
+redirect URLs and credentials are neither recorded nor sent as project tokens.
+Do not overwrite or delete a source asset referenced by published binaries;
+retain equivalent source access while those binaries remain available.
+
+Redis is an upstream dependency. ThreatLens does not select SSPLv1 as a new Redis
+redistribution basis or publish a Redis derivative image. The exact
+[Redis 7.4.12 license](https://github.com/redis/redis/blob/7.4.12/LICENSE.txt)
+still applies to its use/service model. No application license has changed.
 
 ## Secret scanning and finding privacy
 

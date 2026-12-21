@@ -111,7 +111,8 @@ def test_source_build_version_ignores_runtime_app_version_override():
 
     assert "${APP_VERSION" not in compose_text
     services = yaml.safe_load(compose_text)["services"]
-    for service in ("api", "web", "db", "redis"):
+    assert "redis" not in services  # The vendor image has no ThreatLens build identity.
+    for service in ("api", "web", "db"):
         assert services[service]["build"]["args"]["APP_VERSION"] == (
             f"${{THREATLENS_BUILD_VERSION:-{version}}}"
         )

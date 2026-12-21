@@ -1,7 +1,9 @@
 # ADR 0010: Maintain PostgreSQL and Redis packaging with the application release
 
-Status: implemented under the authorized maintenance work; external publication
-and license obligations remain release-owner gates, not legal clearance.
+Status: Redis packaging is superseded by [ADR 0011](0011-use-upstream-redis.md)
+on 2026-12-21. The original implementation and qualification below are historical.
+PostgreSQL packaging remains applicable; external publication and source-delivery
+obligations remain separate engineering prerequisites.
 
 Date: 2026-12-20. Requirements: maintenance plan A4, B3 and D4.
 

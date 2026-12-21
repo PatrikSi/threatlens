@@ -7,7 +7,8 @@ connects to a running stack.
 The only published port is random and bound to 127.0.0.1. All containers and the
 networks are removed on exit. Data services use an internal network; nginx also
 joins a separate ingress network. Optionally qualify the official SDK using
-an interpreter with mcp==2.3.0 and httpx2 installed.
+an interpreter with mcp==2.4.0 and httpx2 installed. Select --sdk-version 2.3.0
+explicitly when checking the retained compatibility client.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 import uuid
 
 from operations.qualification_runtime import require_local_docker
+from redis_launcher import command as redis_command, default_image as default_redis_image
 
 
 LATEST = "2026-07-28"
@@ -67,8 +69,9 @@ import asyncio, json, sys
 from importlib.metadata import version
 import mcp, httpx2
 from mcp.client.streamable_http import streamable_http_client
-assert version('mcp') == '2.3.0'
 values = json.load(sys.stdin)
+if version('mcp') != values['sdk_version']:
+    raise RuntimeError('Official SDK version differs from requested qualification')
 async def exercise():
     for mode, expected in [('auto','2026-07-28'), ('legacy','2025-11-25')]:
         async with httpx2.AsyncClient(headers={'Authorization':'Bearer '+values['token']}, trust_env=False) as http:
@@ -79,7 +82,7 @@ async def exercise():
                 result = await client.call_tool('get_article_evidence', {'item_id':values['item_id']})
                 assert not result.is_error
                 assert result.structured_content['data']['article_text'] == 'Synthetic stored evidence through nginx.'
-                print('Official SDK 2.3.0 real proxy: '+mode+' passed')
+                print('Official SDK '+version('mcp')+' real proxy: '+mode+' passed')
 asyncio.run(exercise())
 """
 
@@ -365,10 +368,11 @@ def _verify(args):
             .replace("${THREATLENS_CSP_FRAME_SRC}", "'self'")
         )
         password = secrets.token_hex(20)
+        DOCKER_ENVIRONMENT.get().update(REDIS_PASSWORD=password, REDISCLI_AUTH=password)
         environment = {
             "APP_ENV": "development",
             "DATABASE_URL": f"postgresql+psycopg://mcp_smoke:{password}@db:5432/mcp_smoke",
-            "REDIS_URL": "redis://redis:6379/0",
+            "REDIS_URL": f"redis://:{password}@redis:6379/0",
             "MCP_ENABLED": "true",
             "MCP_OAUTH_ENABLED": "true",
             "MCP_ALLOWED_ORIGINS": "https://client.example",
@@ -435,12 +439,15 @@ def _verify(args):
                 network,
                 "--network-alias",
                 "redis",
+                "--read-only", "--cap-drop", "ALL",
+                "--cap-add", "CHOWN", "--cap-add", "FOWNER",
+                "--cap-add", "DAC_OVERRIDE", "--cap-add", "SETGID", "--cap-add", "SETUID",
+                "--security-opt", "no-new-privileges:true",
+                "--tmpfs", "/tmp:rw,noexec,nosuid,size=16m,mode=1777",
+                "--tmpfs", "/data:rw,noexec,nosuid,size=32m,mode=0700",
+                "--env", "REDIS_PASSWORD",
                 args.redis_image,
-                "redis-server",
-                "--save",
-                "",
-                "--appendonly",
-                "no",
+                *redis_command(),
             )
             wait_until(
                 lambda: run(
@@ -457,7 +464,7 @@ def _verify(args):
                 ).endswith("accepting connections")
             )
             wait_until(
-                lambda: run("docker", "exec", redis_name, "redis-cli", "ping") == "PONG"
+                lambda: run("docker", "exec", "--env", "REDISCLI_AUTH", redis_name, "redis-cli", "ping") == "PONG"
             )
             print(
                 "Disposable PostgreSQL/Redis ready; applying current migrations",
@@ -560,14 +567,14 @@ def _verify(args):
                         args.sdk_python,
                         "-c",
                         SDK,
-                        input_text=json.dumps({**values, "url": url}),
+                        input_text=json.dumps({**values, "url": url, "sdk_version": args.sdk_version}),
                         timeout=90,
                     ),
                     flush=True,
                 )
             else:
                 print(
-                    "Official SDK network check skipped: supply --sdk-python with mcp==2.3.0",
+                    f"Official SDK network check skipped: supply --sdk-python with mcp=={args.sdk_version}",
                     flush=True,
                 )
             revoke = "from datetime import datetime,timezone; import uuid; from app.db.session import SessionLocal; from app.models.api_token import ApiToken; db=SessionLocal(); token=db.get(ApiToken,uuid.UUID(__import__('sys').argv[1])); assert token.last_used_at is not None; token.revoked_at=datetime.now(timezone.utc); db.commit(); db.close()"
@@ -588,6 +595,7 @@ if __name__ == "__main__":
     parser.add_argument("--backend-image", default="threatlens-backend:dev")
     parser.add_argument("--web-image", default="threatlens-web:dev")
     parser.add_argument("--postgres-image", default="postgres:16.16")
-    parser.add_argument("--redis-image", default="redis:7.4.12-alpine")
+    parser.add_argument("--redis-image", default=default_redis_image())
     parser.add_argument("--sdk-python")
+    parser.add_argument("--sdk-version", choices=("2.3.0", "2.4.0"), default="2.4.0")
     verify(parser.parse_args())

@@ -92,7 +92,7 @@ def main() -> int:
                         f"POSTGRES_PASSWORD={database_password}",
                     ],
                 ),
-                ("redis", "redis:7.4.12-alpine", "6379", []),
+                ("redis", "docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669", "6379", []),
             ):
                 name = f"threatlens-browser-{run_id}-{service}"
                 containers.append(name)

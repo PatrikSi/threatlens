@@ -183,7 +183,7 @@ class ImageInventoryTests(unittest.TestCase):
                              platform="linux/amd64", today=TODAY, local_image_id="sha256:" + "c" * 64)
 
     def test_infrastructure_has_real_first_party_identity_and_component_label(self):
-        for component, title in (("postgres", "ThreatLens PostgreSQL"), ("redis", "ThreatLens Redis")):
+        for component, title in (("postgres", "ThreatLens PostgreSQL"),):
             with self.subTest(component=component):
                 scan, sbom = deepcopy(self.scan), deepcopy(self.sbom)
                 image = IMAGE.replace("backend", component)

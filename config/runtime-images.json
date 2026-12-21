@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "external_dependencies": {
+    "redis": {
+      "image": "docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669",
+      "repository": "docker.io/library/redis",
+      "server_version": "7.4.12",
+      "platforms": {
+        "linux/amd64": "sha256:f8dada23a30c9fb17a076b41caffd5e0fa2f9cb8e8d4fbd6a433fff301b7a102",
+        "linux/arm64": "sha256:4e3fa216a8e0cfd0d336f3057ad3c90e2bf513acd67933da17fd3f7f4e412b15"
+      }
+    }
+  },
+  "qualification_fixtures": {
+    "redis_previous": {
+      "image": "docker.io/library/redis:7.4.12-alpine3.22@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "server_version": "7.4.12"
+    }
+  }
+}

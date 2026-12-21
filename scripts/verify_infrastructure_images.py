@@ -2,8 +2,8 @@
 """Qualify infrastructure images using only uniquely owned, isolated test volumes.
 
 No published service, existing volume, host port or external provider is used.
-The stock and maintained images must contain the same server binary. This tests
-packaging transitions within the same patch, not repairs of older database data.
+PostgreSQL retains identical server bytes. Redis qualifies the pinned Alpine to
+official Bookworm transition within one patch, including group ownership changes.
 """
 from __future__ import annotations
 
@@ -20,6 +20,12 @@ import uuid
 from pathlib import Path
 
 from operations.qualification_runtime import require_local_docker
+from redis_launcher import (
+    command as redis_command,
+    image_reference as vendor_redis_reference,
+    previous_reference as previous_redis_reference,
+)
+from security.external_redis import UpstreamRegistry, bind_local_image, dependency
 
 SERVER_VERSIONS = {"postgres": "16.16", "redis": "7.4.12"}
 POSTGRES_PAYLOAD = {"markers": [1], "records": [[1, "retained-one"], [2, "retained-two"], [3, "retained-three"]]}
@@ -27,6 +33,8 @@ MAINTAINED_POSTGRES_PAYLOAD = {"markers": [1], "records": [[1, "retained-one"], 
 
 
 def image_reference(value: str, component: str, *, upstream: bool) -> str:
+    if not upstream and component != "postgres":
+        raise ValueError("Only PostgreSQL is a ThreatLens-owned infrastructure image")
     repository = rf"(?:docker\.io/library/)?{component}" if upstream else rf"(?:ghcr\.io/patriksi/)?threatlens-{component}"
     tag = r":[A-Za-z0-9_][A-Za-z0-9_.-]*"
     if not re.fullmatch(repository + rf"(?:{tag}|(?:{tag})?@sha256:[a-f0-9]{{64}})", value):
@@ -37,15 +45,18 @@ def image_reference(value: str, component: str, *, upstream: bool) -> str:
 def process_identity(status: str, *, legacy_root=False) -> dict:
     fields = dict(line.split(":", 1) for line in status.splitlines() if ":" in line)
     uid, gid = fields.get("Uid", "").split(), fields.get("Gid", "").split()
+    groups = fields.get("Groups", "").split()
     expected_capabilities = "00000000000000cb" if legacy_root else "0000000000000000"
     if (len(uid) != 4 or len(gid) != 4 or not all(value.isdecimal() for value in [*uid, *gid])
             or len(set(uid)) != 1 or len(set(gid)) != 1 or (int(uid[0]) == 0) != legacy_root
             or (int(gid[0]) == 0) != legacy_root
+            or any(not value.isdecimal() or int(value) == 0 and not legacy_root for value in groups)
             or fields.get("CapEff", "").strip() != expected_capabilities
             or fields.get("NoNewPrivs", "").strip() != "1"):
         raise ValueError("Infrastructure process lacks the required unprivileged boundary")
     return {"uid": int(uid[0]), "gid": int(gid[0]), "effective_capabilities": int(expected_capabilities, 16),
-        "no_new_privileges": True, "legacy_root_fixture": legacy_root}
+        "no_new_privileges": True, "legacy_root_fixture": legacy_root,
+        "supplementary_groups": [int(value) for value in groups]}
 
 
 class Qualification:
@@ -79,7 +90,7 @@ class Qualification:
     def text(self, *arguments, **kwargs):
         return self.docker(*arguments, **kwargs).stdout.decode().strip()
 
-    def observe_image(self, image: str, *, maintained: bool):
+    def observe_image(self, image: str, *, maintained: bool, vendor_redis=False):
         inspected = self.docker("image", "inspect", image, check=False)
         if inspected.returncode:
             self.docker("pull", "--platform", self.platform, image, timeout=240)
@@ -90,12 +101,20 @@ class Qualification:
         labels = row["Config"].get("Labels") or {}
         if not re.fullmatch(r"sha256:[a-f0-9]{64}", row.get("Id", "")):
             raise ValueError("Inspected image lacks its immutable Docker identity")
-        if maintained and labels.get("org.opencontainers.image.version") != self.app_version:
+        vendor, binding = None, None
+        if vendor_redis:
+            vendor_redis_reference(image, self.platform)
+            vendor = UpstreamRegistry().resolve(dependency(), self.platform).subject
+            binding = bind_local_image(row, vendor)
+            if labels.get("io.threatlens.component") or str(labels.get("org.opencontainers.image.title", "")).startswith("ThreatLens "):
+                raise ValueError("Redis vendor image cannot be relabeled as a ThreatLens image")
+        if maintained and not vendor_redis and labels.get("org.opencontainers.image.version") != self.app_version:
             raise ValueError("Maintained image does not match the required release version")
-        if maintained and self.revision and labels.get("org.opencontainers.image.revision") != self.revision:
+        if maintained and not vendor_redis and self.revision and labels.get("org.opencontainers.image.revision") != self.revision:
             raise ValueError("Maintained image does not match the required source revision")
         self.summary["images"][image] = {"image_id": row["Id"], "repo_digests": row.get("RepoDigests", []),
-            "revision": labels.get("org.opencontainers.image.revision"), "platform": self.platform}
+            "revision": labels.get("org.opencontainers.image.revision"), "platform": self.platform,
+            "vendor_subject": vendor, "vendor_local_binding": binding}
         return row["Config"]
 
     def volume(self, role: str):
@@ -131,14 +150,12 @@ class Qualification:
             command = []
         else:
             common += ["--env", "REDIS_PASSWORD", "--mount", f"type=volume,src={volume},dst=/data"]
-            if maintained:
-                command = ["threatlens-start-redis"]
-            elif role == "redis-0":
+            if role == "redis-0":
                 # Reproduce the old project command, including root-owned AOF
                 # files, to prove the corrected privilege drop can adopt them.
                 command = ["sh", "-c", 'exec redis-server --appendonly yes --requirepass "$REDIS_PASSWORD"']
             else:
-                command = ["redis-server", "--appendonly", "yes", "--requirepass", self.environment["REDIS_PASSWORD"]]
+                command = redis_command()
         self.docker(*common, image_id, *command)
         if json.loads(self.text("inspect", name))[0]["Image"] != image_id:
             raise ValueError("Started container does not match the observed image")
@@ -244,15 +261,16 @@ class Qualification:
         self.stop(restored)
 
     def broker(self, upstream, maintained):
+        self.redis_credential_controls(maintained)
         volume = self.volume("redis")
-        binary = None
+        binaries = {}
         for index, image in enumerate((upstream, maintained, maintained, upstream)):
             name = self.start(f"redis-{index}", image, volume, "redis", maintained=index in (1, 2))
             identity = self.boundary(name, "redis", legacy_root=index == 0)
             actual = self.text("exec", name, "sha256sum", "/usr/local/bin/redis-server").split()[0]
-            binary = actual if binary is None else binary
-            if binary != actual:
-                raise ValueError("Redis server binary changed across the maintenance layer")
+            if image in binaries and binaries[image] != actual:
+                raise ValueError("Redis server bytes changed within the same immutable vendor image")
+            binaries[image] = actual
             info = self.redis(name, "INFO", "server").stdout.decode()
             version = next(line.split(":", 1)[1].strip() for line in info.splitlines() if line.startswith("redis_version:"))
             if version != SERVER_VERSIONS["redis"]:
@@ -275,7 +293,11 @@ class Qualification:
             if index == 1:
                 self.maintained_redis_write(name)
             extra = {}
-            if index in (1, 2):
+            if index in (1, 2, 3):
+                if index in (1, 2) and (identity["uid"], identity["gid"]) != (999, 999):
+                    raise ValueError("Official Bookworm Redis does not run as its expected account")
+                if index in (1, 2) and identity["supplementary_groups"]:
+                    raise ValueError("Official Redis entrypoint did not clear supplementary groups")
                 owners = self.text("exec", name, "sh", "-c", 'find /data -type f -exec stat -c %u {} \\;').splitlines()
                 if not owners or any(owner != str(identity["uid"]) for owner in owners):
                     raise ValueError("Maintained Redis did not adopt existing persistence-file ownership")
@@ -292,9 +314,29 @@ class Qualification:
                 extra = {"password_not_in_argv": True, "private_config_mode": "0600", "special_character_auth": True}
             self.summary["checks"].append({"case": f"redis-transition-{index}", "passed": True,
                 "server_sha256": actual, "server_version": version, "record_present": True,
+                "distribution": "bookworm" if index in (1, 2) else "alpine",
                 "durable_queue_length": 2 if index else 1, "appendonly": True,
                 "maintained_write_verified": index >= 2, "exact_payload_verified": True, **identity, **extra})
             self.stop(name)
+
+    def redis_credential_controls(self, image):
+        """Reject absent credentials before starting a server or creating state."""
+        image_id = self.summary["images"][image]["image_id"]
+        controls = []
+        for case in ("unset", "empty"):
+            name = f"tl-infrastructure-{self.run_id}-redis-password-{case}"
+            arguments = ["run", "--rm", "--name", name, "--label", self.label,
+                "--platform", self.platform, "--network", "none", "--read-only", "--cap-drop", "ALL",
+                "--security-opt", "no-new-privileges:true", "--cpus", ".5", "--memory", "128m",
+                "--pids-limit", "64", "--tmpfs", "/tmp:rw,noexec,nosuid,size=1m,mode=1777",
+                "--tmpfs", "/data:rw,noexec,nosuid,size=1m,mode=0700"]
+            if case == "empty":
+                arguments += ["--env", "REDIS_PASSWORD="]
+            result = self.docker(*arguments, image_id, *redis_command(), check=False)
+            if result.returncode != 1 or result.stdout or result.stderr.strip() != b"Redis password must be configured.":
+                raise ValueError("Redis accepted missing credentials or emitted unexpected diagnostics")
+            controls.append({"case": case, "rejected_before_startup": True, "diagnostic_contains_secret": False})
+        self.summary["redis_credential_controls"] = controls
 
     def close(self):
         failures = []
@@ -349,15 +391,17 @@ def main():
         parser.error("Expected version must be X.Y.Z")
     if args.expected_revision and not re.fullmatch(r"[a-f0-9]{40}", args.expected_revision):
         parser.error("Expected revision must be a full Git SHA")
-    images = {component: (image_reference(getattr(args, f"upstream_{component}_image"), component, upstream=True),
-        image_reference(getattr(args, f"{component}_image"), component, upstream=False)) for component in ("postgres", "redis")}
+    images = {"postgres": (image_reference(args.upstream_postgres_image, "postgres", upstream=True),
+                           image_reference(args.postgres_image, "postgres", upstream=False)),
+              "redis": (previous_redis_reference(args.upstream_redis_image),
+                        vendor_redis_reference(args.redis_image, args.platform))}
     with tempfile.TemporaryDirectory(prefix="threatlens-infrastructure-") as temporary:
         qualification = Qualification(Path(temporary), platform=args.platform, app_version=args.expected_version,
             revision=args.expected_revision)
         try:
             for component, (upstream, maintained) in images.items():
                 before = qualification.observe_image(upstream, maintained=False)
-                after = qualification.observe_image(maintained, maintained=True)
+                after = qualification.observe_image(maintained, maintained=True, vendor_redis=component == "redis")
                 for key in ("Entrypoint", "Cmd", "User", "WorkingDir", "Volumes", "ExposedPorts", "StopSignal"):
                     if before.get(key) != after.get(key):
                         raise ValueError("Maintained image changed an upstream startup/storage contract")

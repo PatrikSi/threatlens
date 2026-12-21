@@ -1493,3 +1493,47 @@ pending. This bundle covers PostgreSQL APT sources, not backend/web source terms
 or whole-release legal clearance. See docs/reference/postgresql-source-delivery.md.
 Next: complete the actual source publication/download evidence, independent final
 runtime/release review and green hosted qualification before the publishing merge.
+
+## 2026-12-21 — Qualify official Redis and publish PostgreSQL sources
+
+The verified PostgreSQL source-only tag points to 994fce9d. Its public release asset
+is published and an actual anonymous 642,043,937-byte download passes the complete
+SHA, controls, metadata and all 313 member checks. It is not an application
+release or binary-image publication. The sanitized receipt is in the December 21
+publication-check evidence directory; source-only assets are retained unchanged.
+
+Official Redis Bookworm now replaces the derivative build. Compose contains the
+protected launcher, generated from canonical source and tested from a copy-only
+empty directory. Actual AMD64 checks preserve 999:999 with cleared capabilities,
+private mode-0600 tmpfs configuration, special-character authentication, no
+password argv, AOF/queue payloads, restart and Alpine rollback. Eight infrastructure
+transition/restore checks plus two credential-negative cases pass with verified
+owned cleanup. PostgreSQL's 196 material files and 96-source build coverage pass;
+its server, Trixie base and gosu remain unchanged.
+
+The runtime source has independent final approval at aggregate
+1685ea4b004554f51d0b89da2a8104c0e25168a1b2a27247c455f180703286ac.
+The three-image release chain, exact external-vendor inventory/recovery binding,
+native SPDX representation checks and bounded CI prerequisites are independently
+approved at ad2839662dd0bc4242e71ba7db9caee1eac4a23ca3a55511bced21ea02c33971.
+No vendor repository writes or ThreatLens Redis attestations remain. Actual
+Docker storage IDs are distinguished from registry index/platform/config digests.
+
+Operations: 362 selected, 361 passed, one explicit opt-in skip. Infrastructure:
+40 passed; Compose contracts: 11 passed. Actual MCP current SDK 2.4 and explicit
+2.3 compatibility both pass auto/legacy, proxy/OAuth/revocation and cleanup;
+five baked research scenarios pass. Earlier SDK 2.4 stale-assert failure is
+retained and fixed with an explicit version guard. Configured Ruff, ShellCheck,
+actionlint and generated Compose parity pass. This remains an AMD64 working-tree
+pilot with the earlier7c85 backend; final committed/native ARM gates remain.
+
+The release record is rebound to the PostgreSQL-only source lock and actual
+public source artifact but stays pending. Existing application source closure is
+a concrete next unit: replace the same-version prebuilt database driver (old
+vendored native libraries/incomplete source provenance) with source-built
+psycopg-c/system libpq, and supply exact application OS source access. Its author
+owns separate app/requirement changes, excluded from the Redis commit. No main
+merge, application tag/image publication or deployment has occurred. User uv.lock,
+backups and global configuration remain untouched. Next: finish that source/build
+unit, repeat actual final-image gates, obtain independent final review and require
+green hosted checks before the publishing merge.

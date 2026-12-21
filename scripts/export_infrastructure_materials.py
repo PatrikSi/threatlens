@@ -17,7 +17,7 @@ def export(*, image: str, component: str, platform: str, version: str, revision:
            output: Path, source: Path = Path("docker/infrastructure"),
            runner=subprocess.run, verifier=verify) -> dict:
     match = IMAGE.fullmatch(image) or LOCAL_IMAGE.fullmatch(image)
-    if (component not in {"postgres", "redis"} or match is None or match.group(1) != component
+    if (component != "postgres" or match is None or match.group(1) != component
             or platform not in {"linux/amd64", "linux/arm64"}
             or not re.fullmatch(r"[a-f0-9]{40}", revision)):
         raise ValueError("An exact first-party infrastructure image identity is required")
@@ -42,11 +42,13 @@ def export(*, image: str, component: str, platform: str, version: str, revision:
             raise ValueError("Image inspection is ambiguous")
         record = inspected[0]
         labels = record.get("Config", {}).get("Labels", {})
+        coverage = json.loads((source / "postgres-source-coverage.json").read_text())
         if (record.get("Os") + "/" + record.get("Architecture") != platform
                 or labels.get("org.opencontainers.image.title") != COMPONENTS[component]
                 or labels.get("io.threatlens.component") != component
                 or labels.get("org.opencontainers.image.version") != version
-                or labels.get("org.opencontainers.image.revision") != revision):
+                or labels.get("org.opencontainers.image.revision") != revision
+                or labels.get("io.threatlens.source-materials") != coverage["source_asset_url"]):
             raise ValueError("Image labels/configuration differ from the requested build")
         report["image_id"] = record["Id"]
         command(["create", "--name", name, "--label", owner, "--platform", platform,

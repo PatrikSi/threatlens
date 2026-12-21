@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "assessed": "2026-12-21",
+  "runtime_source_aggregate_sha256": "1685ea4b004554f51d0b89da2a8104c0e25168a1b2a27247c455f180703286ac",
+  "release_source_aggregate_sha256": "ad2839662dd0bc4242e71ba7db9caee1eac4a23ca3a55511bced21ea02c33971",
+  "status": "Independently reviewed working-tree pilot; final committed hosted qualification still required",
+  "redis": {
+    "delivery": "Official external image; no ThreatLens build/push/attestation",
+    "image": "docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669",
+    "native_runtime_scope": "Actual local linux/amd64",
+    "runtime_uid": 999,
+    "runtime_gid": 999,
+    "effective_capabilities": 0,
+    "private_tmpfs_config_mode": "0600",
+    "password_in_server_argv": false,
+    "paste_only_compose_verified": true,
+    "actual_transition_restore_checks": 8,
+    "actual_credential_negative_cases": 2,
+    "owned_cleanup_verified": true,
+    "same_patch_alpine_rollback_verified": true,
+    "vendor_platform_inventory_scope": "Both immutable AMD64/ARM64 subjects; static inventories are not ARM runtime proof",
+    "raw_findings_each": 220,
+    "fixable_blockers_each": 0
+  },
+  "postgres": {
+    "actual_material_files_verified": 196,
+    "source_versions_covered": 96,
+    "server_base_gosu_changed": false
+  },
+  "checks": {
+    "operations_selected": 362,
+    "operations_passed": 361,
+    "operations_skipped": 1,
+    "infrastructure_selected": 40,
+    "infrastructure_passed": 40,
+    "compose_contracts_passed": 11,
+    "mcp_sdks_actual": [
+      "2.4.0",
+      "2.3.0"
+    ],
+    "mcp_protocols_actual": [
+      "auto",
+      "legacy"
+    ],
+    "research_baked_scenarios": 5,
+    "configured_ruff": "passed",
+    "shellcheck": "passed",
+    "actionlint": "passed"
+  },
+  "limits": [
+    "Runtime pilot uses the previously qualified7c85 backend; forthcoming system-libpq C-driver image must repeat the actual research/MCP/proxy gates.",
+    "New official Redis native ARM runtime remains a hosted gate; prior maintained Alpine execution is historical.",
+    "Application source-delivery work and final main/image publication remain pending."
+  ]
+}

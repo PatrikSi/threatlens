@@ -61,7 +61,7 @@ jobs:
         partition: [unit, services-a, services-b]
     services:
       redis:
-        image: redis:7.4.12-alpine
+        image: docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669
         ports:
           - 6379:6379
         options: >-
@@ -83,6 +83,11 @@ jobs:
           cache-dependency-path: |
             backend/requirements-lock.txt
             backend/requirements-dev.txt
+
+      - name: Install system libpq headers for the pinned C adapter
+        run: |
+          timeout 2m sudo apt-get -o Acquire::Retries=2 update
+          timeout 3m sudo env DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends libpq-dev
 
       - name: Install backend dependencies
         run: timeout 10m python -m pip install -r backend/requirements-dev.txt
@@ -182,6 +187,11 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Install system libpq headers for the pinned C adapter
+        run: |
+          timeout 2m sudo apt-get -o Acquire::Retries=2 update
+          timeout 3m sudo env DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends libpq-dev
+
       - name: Install pinned coverage tooling
         run: timeout 5m python -m pip install -r backend/requirements-dev.txt
       - name: Retrieve every backend lane
@@ -239,6 +249,11 @@ jobs:
         run: >-
           timeout 2m python -m pytest --confcutdir=tests/unit
           tests/unit/test_mcp_protocol.py tests/unit/test_mcp_sdk_protocol.py
+
+      - name: Install system libpq headers for the pinned C adapter
+        run: |
+          timeout 2m sudo apt-get -o Acquire::Retries=2 update
+          timeout 3m sudo env DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends libpq-dev
 
       - name: Install backend dependencies for SDK route integration
         run: >-
@@ -388,6 +403,11 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements-dev.txt
 
+      - name: Install system libpq headers for the pinned C adapter
+        run: |
+          timeout 2m sudo apt-get -o Acquire::Retries=2 update
+          timeout 3m sudo env DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends libpq-dev
+
       - name: Install browser and server dependencies
         run: |
           timeout 10m python -m pip install -r backend/requirements-dev.txt
@@ -465,6 +485,11 @@ jobs:
           cache-dependency-path: |
             backend/requirements-lock.txt
             backend/requirements-dev.txt
+
+      - name: Install system libpq headers for the pinned C adapter
+        run: |
+          timeout 2m sudo apt-get -o Acquire::Retries=2 update
+          timeout 3m sudo env DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends libpq-dev
 
       - name: Install backend dependencies
         run: |
@@ -674,6 +699,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Bind the canonical external Redis index
+        run: |
+          python3 - <<'PY_VENDOR'
+          import os
+          from scripts.security.external_redis import dependency
+          with open(os.environ["GITHUB_ENV"], "a") as output:
+              output.write("THREATLENS_REDIS_SMOKE_IMAGE=" + dependency()["image"] + "\n")
+          PY_VENDOR
+
       - name: Generate isolated Compose environment
         env:
           ADMIN_EMAIL: ${{ env.BOOTSTRAP_ADMIN_EMAIL }}
@@ -774,7 +808,7 @@ jobs:
           test "$(docker image inspect threatlens-backend:dev --format '{{.Architecture}}')" = "$THREATLENS_SMOKE_ARCH"
           test "$(docker image inspect threatlens-web:dev --format '{{.Architecture}}')" = "$THREATLENS_SMOKE_ARCH"
           test "$(docker image inspect threatlens-postgres:dev --format '{{.Architecture}}')" = "$THREATLENS_SMOKE_ARCH"
-          test "$(docker image inspect threatlens-redis:dev --format '{{.Architecture}}')" = "$THREATLENS_SMOKE_ARCH"
+          test "$(docker image inspect "$THREATLENS_REDIS_SMOKE_IMAGE" --format '{{.Architecture}}')" = "$THREATLENS_SMOKE_ARCH"
           readiness_url="http://localhost:3000/api/v1/health"
           for attempt in {1..24}; do
             if readiness="$(curl --fail --silent --show-error --connect-timeout 5 --max-time 10 "$readiness_url" 2>&1)"; then
@@ -805,9 +839,9 @@ jobs:
         run: |
           python3 scripts/security/write_execution_context.py --platform "$THREATLENS_SMOKE_PLATFORM" --output infrastructure-evidence/execution-context.json
           upstream_postgres="$(python3 -c 'import json; print(json.load(open("docker/infrastructure/sources.lock.json"))["components"]["postgres"]["upstream_image"])')"
-          upstream_redis="$(python3 -c 'import json; print(json.load(open("docker/infrastructure/sources.lock.json"))["components"]["redis"]["upstream_image"])')"
+          upstream_redis="$(python3 -c 'import json; print(json.load(open("config/runtime-images.json"))["qualification_fixtures"]["redis_previous"]["image"])')"
           timeout 15m python3 scripts/verify_infrastructure_images.py \
-            --postgres-image threatlens-postgres:dev --redis-image threatlens-redis:dev \
+            --postgres-image threatlens-postgres:dev --redis-image "$THREATLENS_REDIS_SMOKE_IMAGE" \
             --upstream-postgres-image "$upstream_postgres" --upstream-redis-image "$upstream_redis" \
             --platform "$THREATLENS_SMOKE_PLATFORM" --expected-version "$(cat VERSION)" \
             --expected-revision "$GITHUB_SHA" --evidence-dir infrastructure-evidence
@@ -886,7 +920,7 @@ jobs:
           timeout 10m python3 scripts/verify_research_workflow.py
           --backend-image threatlens-backend:dev
           --image-source --expected-version "$(cat VERSION)"
-          --postgres-image threatlens-postgres:dev --redis-image threatlens-redis:dev
+          --postgres-image threatlens-postgres:dev --redis-image "$THREATLENS_REDIS_SMOKE_IMAGE"
           --evidence-dir research-workflow-evidence
 
       - name: Retain research workflow qualification evidence

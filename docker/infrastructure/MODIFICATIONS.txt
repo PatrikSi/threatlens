@@ -1,18 +1,19 @@
-ThreatLens infrastructure security packaging, 2026-12-20.
+ThreatLens PostgreSQL security packaging, 2026-12-21.
 
-PostgreSQL: inherit the exact official PostgreSQL 16.16 Debian Trixie image.
-Replace only gosu 1.20, built from its unchanged pinned upstream source and
-unchanged locked modules using Go 1.27.5, CGO disabled. Preserve PostgreSQL server,
-entrypoint, accounts, volumes and stop signal. Record the Go main module as devel
-rather than inventing an upstream semantic version.
+Inherit the exact official PostgreSQL 16.16 Debian Trixie image. Replace only
+gosu 1.20, built from its unchanged pinned upstream source and locked modules
+using Go 1.27.5 with CGO disabled. Preserve PostgreSQL server, entrypoint,
+accounts, volumes and stop signal. Record the Go main module as devel rather
+than inventing an upstream semantic version.
 
-Redis: inherit the exact official Redis 7.4.12 Alpine 3.22 image. Upgrade stable
-Alpine packages; verify the server and entrypoint hashes remain unchanged by
-ThreatLens. Preserve both Redis license alternatives and bundled notices. The
-official base recipe's own server-source adaptations remain described by its
-upstream build references; an unchanged base binary is not a claim that the raw
-release archive builds without those upstream adaptations.
+Add exact source/provenance references, helper/module source archives, build
+recipes and available license/package records. The metadata build checks its
+full final package-inventory hash and every source package/version against the
+retained source-coverage manifest. Complete OS source archives are delivered
+as a separate source-only asset, outside this runtime image.
 
-Both families add provenance, source archives, build recipes and available
-license/package records. No commercial terms or external-publication license
-basis are selected; distribution/source obligations remain pending owner review.
+Redis is now a pinned external official dependency. Its former derivative
+Dockerfile and image/source-archive packaging requirements have been retired.
+ThreatLens provides the Compose launcher configuration; vendor image bytes,
+identity and offered terms remain upstream-owned. No commercial terms or legal
+clearance are selected by these engineering changes.

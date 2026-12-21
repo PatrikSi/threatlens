@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "assessed": "2026-12-21",
+  "source_control_revision": "994fce9dfe9071b1df90b800350dc26851550175",
+  "reviewed_source_control_aggregate_sha256": "5bb1b79799aa88c0d98037b7904530a9754d2583bba7d2a4255b6a4b27ddc08c",
+  "scope": "PostgreSQL APT source delivery only; not backend/web compliance or application release qualification",
+  "release": "https://github.com/PatrikSi/threatlens/releases/tag/sources-postgres-16.16-9385cb218b40",
+  "artifact": {
+    "url": "https://github.com/PatrikSi/threatlens/releases/download/sources-postgres-16.16-9385cb218b40/postgres-16.16-apt-sources.zip",
+    "sha256": "5982592bbba9f1a17b10774bfaa3857dec3100e6cb4f236a61cb864a44d1814c",
+    "source_manifest_sha256": "9385cb218b402e9943d7616241b296987e693df37bb35187351e89d670e319f6",
+    "bytes": 642043937
+  },
+  "anonymous_download_verification": {
+    "passed": true,
+    "sha256": "5982592bbba9f1a17b10774bfaa3857dec3100e6cb4f236a61cb864a44d1814c",
+    "bytes": 642043937,
+    "source_manifest_sha256": "9385cb218b402e9943d7616241b296987e693df37bb35187351e89d670e319f6",
+    "source_files": 313,
+    "public_availability_verified": true,
+    "scope": "Anonymous public source download verified before binary publication; no legal-clearance claim."
+  },
+  "actual_sources": {
+    "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "binary_packages_each": 145,
+    "source_versions": 96,
+    "source_files": 313,
+    "signed_origins": 4,
+    "signatures_and_all_members_independently_verified": true,
+    "downloaded_source_executed": false,
+    "cleanup_verified": true
+  },
+  "checks": {
+    "source_delivery_cases": 16,
+    "distribution_record_cases": 5,
+    "configured_ruff": "passed"
+  },
+  "legal_clearance": false,
+  "application_images_published": false
+}

@@ -1,5 +1,9 @@
 # ThreatLens 2.3.0 publication check — 2026-12-21
 
+The initial source/CI snapshot below is historical. The release owner subsequently
+selected official external Redis; the active packaging/source work is tracked in
+the final section. No application release or main merge has occurred.
+
 Source `a90a6e28` was pushed to `maintenance/2026-12-20` and
 [draft PR #56](https://github.com/PatrikSi/threatlens/pull/56) opened for hosted
 qualification. Remote main was `f7e1f589` at the check. No main merge, release tag,
@@ -90,7 +94,7 @@ engineering preparation, rather than legal clearance. See the
 [exact license](https://raw.githubusercontent.com/redis/redis/7.4.12/LICENSE.txt),
 [SSPL text](https://www.mongodb.com/legal/licensing/server-side-public-license),
 [existing gate](../../config/releases/infrastructure-distribution.json) and
-[operator instructions](../reference/security-assurance.md#external-distribution-remains-blocked-pending-owner-disposition).
+[operator instructions](../reference/security-assurance.md#infrastructure-distribution-and-corresponding-source-gate).
 The release owner asked why Redis is being republished and whether it should
 remain an upstream dependency. The derivative was a security-maintenance choice,
 not an application requirement. A current official-image alternative is under
@@ -107,3 +111,35 @@ source-delivery obligations of other redistributed components. No license basis 
 invented. Next: push the independently reviewed CI corrections and require green
 hosted quality; settle the actual delivery model and distribution prerequisite
 before any main merge or release publication.
+
+
+## Approved external Redis and source-delivery work
+
+The release owner explicitly chose the official Redis image directly, with
+ThreatLens configuration in Compose. [ADR 0011](../architecture/0011-use-upstream-redis.md)
+records this change to ADR 0010. The runtime cohort still has four dependencies;
+only backend, web and PostgreSQL are published/attested by ThreatLens. Both
+architectures retain real runtime and full vendor scan/SPDX gates. Source and
+release-chain authors are testing the actual final change; earlier four-family
+qualifications remain historical rather than being relabeled.
+
+The independently reviewed source-delivery controls are committed at `994fce9d`.
+Both exact PostgreSQL base platforms have 145 installed packages mapping to 96
+source versions. All four repository signatures, exact source-index bindings,
+96 descriptors and all 313 source files pass actual independent verification.
+The [source-only release](https://github.com/PatrikSi/threatlens/releases/tag/sources-postgres-16.16-9385cb218b40)
+is published at that source tag, with a deterministic 642,043,937-byte archive.
+An actual anonymous download verifies its complete SHA-256, controls, metadata
+and every member. This is now real public-source evidence, not a local-access
+claim. The [sanitized receipt](evidence/2026-12-21-publication-check/pg-source-delivery.json)
+and [operator procedure](../reference/postgresql-source-delivery.md) preserve
+scope, source identities and reproduction commands. No application image was
+published by this source-only release.
+
+The existing backend/web source-access review is separate. Backend APT source
+versions substantially overlap the verified PostgreSQL bundle; that does not
+establish coverage of its compiled Python wheel or the web image's Alpine
+packages. Exact shipped source requirements and existing mechanisms are being
+checked without a blanket licensing assertion. The distribution record stays
+pending until actual scoped source evidence/reviews and final runtime/release
+gates are complete. No legal-clearance claim or license change is being made.

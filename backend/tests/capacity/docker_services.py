@@ -69,7 +69,7 @@ class DockerService:
             port = "5432/tcp"
         else:
             args += [
-                os.environ.get("THREATLENS_TEST_REDIS_IMAGE", "redis:7.4.12-alpine"),
+                os.environ.get("THREATLENS_TEST_REDIS_IMAGE", "docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669"),
                 "redis-server",
                 "--appendonly",
                 "yes",

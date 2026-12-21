@@ -1,4 +1,5 @@
 #!/bin/sh
+# Embedded in paste-only Compose; re-enter the official Redis entrypoint below.
 # Expand the secret into a private tmpfs config, then preserve the upstream
 # entrypoint's normal redis-server privilege-drop and signal behavior.
 set -eu

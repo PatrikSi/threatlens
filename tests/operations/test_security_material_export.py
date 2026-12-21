@@ -28,8 +28,9 @@ class DockerModel:
             return subprocess.CompletedProcess(command, 1, "synthetic-private-output", "")
         if args[:2] == ["image", "inspect"]:
             data = [{"Id": IDENTITY, "Os": "linux", "Architecture": "amd64", "Config": {"Labels": {
-                "org.opencontainers.image.title": "ThreatLens Redis", "io.threatlens.component": "redis",
-                "org.opencontainers.image.version": "2.3.0", "org.opencontainers.image.revision": REVISION}}}]
+                "org.opencontainers.image.title": "ThreatLens PostgreSQL", "io.threatlens.component": "postgres",
+                "org.opencontainers.image.version": "2.3.0", "org.opencontainers.image.revision": REVISION,
+                "io.threatlens.source-materials": "https://example.test/postgres-source.tar.gz"}}}]
             stdout = json.dumps(data)
         elif args[0] == "create":
             assert args[-1] == IDENTITY, "Create must use the observed ID, never a tag"
@@ -57,14 +58,18 @@ class MaterialExportTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.output = Path(self.temporary.name) / "export"
         self.docker = DockerModel()
+        self.source = Path(self.temporary.name) / "source"
+        self.source.mkdir()
+        (self.source / "postgres-source-coverage.json").write_text(json.dumps({
+            "source_asset_url": "https://example.test/postgres-source.tar.gz"}))
 
     def tearDown(self):
         self.temporary.cleanup()
 
     def export(self):
-        return materials.export(image="threatlens-redis:review", component="redis", platform="linux/amd64",
-            version="2.3.0", revision=REVISION, output=self.output, runner=self.docker.run,
-            verifier=lambda *args, **kwargs: {"verified_files": 47})
+        return materials.export(image="threatlens-postgres:review", component="postgres", platform="linux/amd64",
+            version="2.3.0", revision=REVISION, output=self.output, runner=self.docker.run, source=self.source,
+            verifier=lambda *args, **kwargs: {"verified_files": 1})
 
     def test_observed_image_id_is_exported_without_running_a_server_and_owned_volume_is_removed(self):
         result = self.export()
@@ -95,7 +100,7 @@ class MaterialExportTests(unittest.TestCase):
         self.assertFalse(result["passed"])
         self.assertFalse(result["cleanup_verified"])
 
-    def test_upstream_or_other_component_cannot_be_exported_as_our_redis_release(self):
+    def test_upstream_redis_cannot_be_exported_as_owned_postgres_materials(self):
         with self.assertRaises(ValueError):
             materials.export(image="docker.io/library/redis@" + IDENTITY, component="redis", platform="linux/amd64",
                 version="2.3.0", revision=REVISION, output=self.output, runner=self.docker.run)

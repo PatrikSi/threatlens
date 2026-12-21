@@ -41,7 +41,7 @@ services:
       - ../../scripts/database/provision-roles.sh:/docker-entrypoint-initdb.d/10-threatlens-roles.sh:ro
 
   redis:
-    image: redis:7.4.12-alpine
+    image: docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669
     environment:
       REDIS_PASSWORD: "${RECOVERY_E2E_REDIS_PASSWORD:?required}"
     command:

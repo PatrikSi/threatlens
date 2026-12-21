@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "assessed": "2026-12-20",
+  "assessed": "2026-12-21",
   "components": {
     "postgres": {
       "published_family": "ghcr.io/patriksi/threatlens-postgres",
@@ -78,78 +78,6 @@
           }
         ]
       }
-    },
-    "redis": {
-      "published_family": "ghcr.io/patriksi/threatlens-redis",
-      "server_version": "7.4.12",
-      "distribution": "Alpine3.22",
-      "upstream_image": "docker.io/library/redis:7.4.12-alpine3.22@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
-      "server_binary_modified_by_threatlens": false,
-      "source_archive_url": "https://github.com/redis/redis/archive/refs/tags/7.4.12.tar.gz",
-      "source_archive_sha256": "324ab63d55c607639b419f547b213c62ae39ff50e09870e450a11c272567b84f",
-      "source_license_files": [
-        {
-          "path": "redis-7.4.12/LICENSE.txt",
-          "sha256": "abffee3703161c0a6a0cd7f635b2c1ebb3b81bd199e9d18ea89652d678ae4287"
-        },
-        {
-          "path": "redis-7.4.12/REDISCONTRIBUTIONS.txt",
-          "sha256": "ae39a7795a8a67fc32c526d911eddad526df78d3510cbab56b8a38a071b95022"
-        },
-        {
-          "path": "redis-7.4.12/deps/fpconv/LICENSE.txt",
-          "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
-        },
-        {
-          "path": "redis-7.4.12/deps/hdr_histogram/COPYING.txt",
-          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
-        },
-        {
-          "path": "redis-7.4.12/deps/hdr_histogram/LICENSE.txt",
-          "sha256": "c124afa369aae960fa33f6944c82e161e482f2e998d6f07b37ae2c018f3c6c69"
-        },
-        {
-          "path": "redis-7.4.12/deps/hiredis/COPYING",
-          "sha256": "dca05ce8fc87a8261783b4aed0deef8becc9350b6aa770bc714d0c1833b896eb"
-        },
-        {
-          "path": "redis-7.4.12/deps/jemalloc/COPYING",
-          "sha256": "94aa2caa98c25d942f58b956c71dba6a99ff98fc3a31cbc669fe2a4cd0268b53"
-        },
-        {
-          "path": "redis-7.4.12/deps/lua/COPYRIGHT",
-          "sha256": "ee5e3e82af1e1b543c4f216e399d7c8cfee797711913f349e385101c4ae60a79"
-        }
-      ],
-      "license_expression": "LicenseRef-Redis-RSALv2 OR SSPL-1.0",
-      "packaging": "StableAlpine3.22apkpackageupgrades; upstreamserver/entrypoint hashes unchanged; productioncommandwrapperrestoresstockprivilegedrop andusesprivateconfig.",
-      "upstream_build_source": {
-        "component": "redis",
-        "repository": "redis/docker-library-redis",
-        "commit": "346d38e447b5f2266de15081b60f952448c93594",
-        "folder": "alpine",
-        "qualification": "Source coordinates obtained from exact official platform manifest annotations; file hashes observed from pinned Git commit",
-        "files": [
-          {
-            "file": "Dockerfile",
-            "path": "alpine/Dockerfile",
-            "url": "https://raw.githubusercontent.com/redis/docker-library-redis/346d38e447b5f2266de15081b60f952448c93594/alpine/Dockerfile",
-            "sha256": "d12faa63b86517985f1ea334de809fd2504d3854c96242e25760bd46c4a75415"
-          },
-          {
-            "file": "docker-entrypoint.sh",
-            "path": "alpine/docker-entrypoint.sh",
-            "url": "https://raw.githubusercontent.com/redis/docker-library-redis/346d38e447b5f2266de15081b60f952448c93594/alpine/docker-entrypoint.sh",
-            "sha256": "06439aee27a1f563360a04991e2eb4e54649c39343bb34ac6f7047cf6282091b"
-          },
-          {
-            "file": "LICENSE",
-            "path": "LICENSE",
-            "url": "https://raw.githubusercontent.com/redis/docker-library-redis/346d38e447b5f2266de15081b60f952448c93594/LICENSE",
-            "sha256": "a225a3c89b998b276a8ec942f34dc2f6552a931422a1db0fe122c72a618bf65a"
-          }
-        ]
-      }
     }
   },
   "checksum_qualification": "Pinned official image indexes and observed exact upstream archive hashes; archive hashes are not represented as upstream signatures.",
@@ -157,19 +85,17 @@
     "repository": "https://github.com/PatrikSi/threatlens",
     "paths": [
       "docker/postgres.Dockerfile",
-      "docker/redis.Dockerfile",
       "docker/infrastructure"
     ],
     "revision": "Use image OCI revision and metadata.json; recipes and generator are also retained in-image."
   },
   "publication_obligations": {
     "disposition": "obligations pending",
-    "owner": "Releaseowner",
-    "redis_license_basis": "Not selected; both exact alternatives retained. No commercial terms chosen.",
+    "owner": "Release owner",
     "required_review": [
-      "RedisRSALv2 restrictions and SSPLv1 distribution/service provisions for actualdeliverymodel",
-      "Correspondingsource,build/installationmaterials or valid sourceoffers for selectedRedisandOS/dependencylicenses",
-      "Exactupstreamsource/OSsourcepackageversions,localrecipesandmodifications retainedwithrelease"
+      "Retain exact PostgreSQL, gosu, Go and dependency notices/source references.",
+      "Assess corresponding OS package sources and delivery materials for the actual PostgreSQL image redistribution.",
+      "Bind source materials, local recipe and modifications to the exact released image."
     ],
     "legal_clearance": false
   }

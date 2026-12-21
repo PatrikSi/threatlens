@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Promote one qualified four-family release set with durable recovery intent."""
+"""Promote three owned images with a bound read-only external Redis dependency."""
 from __future__ import annotations
 
 import argparse
@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 
 try:
+    from .external_redis import CONFIG
     from .image_registry import COMPONENTS, Registry, RegistryError, repository
     from .promotion_journal import (
         Journal,
@@ -21,6 +22,7 @@ try:
     )
     from .promotion_plan import PLATFORMS, index_sources, prepare, verify_evidence
 except ImportError:
+    from external_redis import CONFIG
     from image_registry import COMPONENTS, Registry, RegistryError, repository
     from promotion_journal import (
         Journal,
@@ -80,7 +82,7 @@ def promote(*, digests: Path, evidence: Path, policy: Path, output: Path, commit
             version: str, ref_type: str, ref_name: str, plan: Path | None = None,
             prepare_only: bool = False, recovery_artifact_id: str | None = None,
             registry=None, runner=subprocess.run, evidence_verifier=verify_evidence,
-            journal_writer=atomic_json) -> dict:
+            journal_writer=atomic_json, runtime_config: Path = CONFIG) -> dict:
     registry = registry or Registry()
     output.mkdir(parents=True, exist_ok=True)
     report = {"schema_version": 2, "passed": False, "commit": commit, "version": version,
@@ -92,7 +94,8 @@ def promote(*, digests: Path, evidence: Path, policy: Path, output: Path, commit
                                  or not re.fullmatch(r"[1-9][0-9]*", recovery_artifact_id)):
             raise ValueError("Mutation requires a saved plan and acknowledged remote artifact ID")
         prepared = prepare(digests=digests, evidence=evidence, policy=policy, commit=commit, version=version,
-                           ref_type=ref_type, ref_name=ref_name, registry=registry, evidence_verifier=evidence_verifier)
+                           ref_type=ref_type, ref_name=ref_name, registry=registry, evidence_verifier=evidence_verifier,
+                           runtime_config=runtime_config)
         if prepare_only:
             atomic_json(output / "recovery-plan.json", prepared)
             report.update(passed=True, prepared=True)
@@ -124,8 +127,9 @@ def promote(*, digests: Path, evidence: Path, policy: Path, output: Path, commit
                     raise ValueError("Immutable release tags do not identify one exact index")
             report["components"][component] = {"image": name, "index_digest": current["digest"], "platforms": sources}
             journal.checkpoint(report, "immutable_verified", component=component, digest=current["digest"])
-        release_set = {"schema_version": 1, "commit": commit, "version": version,
-                       "components": report["components"], "deployment_input": "Use these immutable references as one set; aliases are not cross-repository atomic."}
+        release_set = {"schema_version": 2, "commit": commit, "version": version,
+                       "components": report["components"], "external_dependencies": prepared["external_dependencies"],
+                       "deployment_input": "Use owned indexes and the vendor dependency as one immutable set; aliases are not cross-repository atomic."}
         atomic_json(output / "release-set.json", release_set)
         for component, subject in report["components"].items():
             (output / f"threatlens-{component}.txt").write_text(subject["index_digest"] + "\n")
@@ -133,7 +137,7 @@ def promote(*, digests: Path, evidence: Path, policy: Path, output: Path, commit
         journal.checkpoint(report, "all_desired_indexes_verified")
         stage = "mutable-aliases"
         for alias in prepared["aliases"]:
-            for component in ("postgres", "redis", "backend", "web"):
+            for component in ("postgres", "backend", "web"):
                 name = repository(component)
                 before = prepared["components"][component]["previous_aliases"][alias]
                 current = registry.manifest(name, alias)
@@ -181,6 +185,7 @@ def main() -> int:
     parser.add_argument("--digests", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--policy", type=Path, default=Path("config/security/vulnerability-exceptions.json"))
+    parser.add_argument("--runtime-config", type=Path, default=CONFIG)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--commit", required=True)
     parser.add_argument("--version", required=True)
@@ -198,7 +203,7 @@ def main() -> int:
         with open(destination, "a") as output:
             output.writelines(component + "-digest=" + subject["index_digest"] + "\n"
                               for component, subject in report["components"].items())
-    print("Four-family promotion " + ("prepared" if report.get("prepared") else "passed" if report["passed"] else "FAILED; inspect retained promotion evidence"))
+    print("Three-image release promotion " + ("prepared" if report.get("prepared") else "passed" if report["passed"] else "FAILED; inspect retained promotion evidence"))
     return int(not report["passed"])
 
 

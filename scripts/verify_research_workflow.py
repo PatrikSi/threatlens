@@ -27,6 +27,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 import uuid
 
 from operations.qualification_runtime import require_local_docker
+from redis_launcher import command as redis_command, default_image as default_redis_image
 
 
 def artifact_source_fingerprint(backend_root: Path) -> dict:
@@ -569,10 +570,11 @@ class Smoke:
                     name,
                 )
             password, stub_key = secrets.token_hex(24), secrets.token_hex(24)
+            self.environment.update(REDIS_PASSWORD=password, REDISCLI_AUTH=password)
             environment = {
                 "APP_ENV": "development",
                 "DATABASE_URL": f"postgresql+psycopg://research_smoke:{password}@db:5432/research_smoke",
-                "REDIS_URL": "redis://redis:6379/0",
+                "REDIS_URL": f"redis://:{password}@redis:6379/0",
                 "RESEARCH_ENABLED": "true",
                 "RESEARCH_EXTERNAL_MCP_ENABLED": "false",
                 "AI_ENABLED": "true",
@@ -639,12 +641,16 @@ class Smoke:
                         "redis",
                         "--memory",
                         "64m",
+                        "--read-only",
+                        "--cap-drop", "ALL",
+                        "--cap-add", "CHOWN", "--cap-add", "FOWNER",
+                        "--cap-add", "DAC_OVERRIDE", "--cap-add", "SETGID", "--cap-add", "SETUID",
+                        "--security-opt", "no-new-privileges:true",
+                        "--tmpfs", "/tmp:rw,noexec,nosuid,size=16m,mode=1777",
+                        "--tmpfs", "/data:rw,noexec,nosuid,size=32m,mode=0700",
+                        "--env", "REDIS_PASSWORD",
                     ],
-                    "redis-server",
-                    "--save",
-                    "",
-                    "--appendonly",
-                    "no",
+                    *redis_command(),
                 )
                 self.provider = self.start(
                     "provider",
@@ -681,7 +687,7 @@ class Smoke:
                     label="PostgreSQL",
                 )
                 self.wait(
-                    lambda: self.docker("exec", redis, "redis-cli", "ping") == "PONG",
+                    lambda: self.docker("exec", "--env", "REDISCLI_AUTH", redis, "redis-cli", "ping") == "PONG",
                     label="Redis",
                 )
                 migration = self.start(
@@ -887,7 +893,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend-image", default="threatlens-backend:dev")
     parser.add_argument("--postgres-image", default="postgres:16.16")
-    parser.add_argument("--redis-image", default="redis:7.4.12-alpine")
+    parser.add_argument("--redis-image", default=default_redis_image())
     parser.add_argument("--evidence-dir")
     parser.add_argument(
         "--image-source",

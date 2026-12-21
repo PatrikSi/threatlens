@@ -19,11 +19,36 @@ def workflow(name):
 
 
 class SecurityWorkflowTests(unittest.TestCase):
+    def test_full_backend_installs_have_bounded_system_libpq_prerequisites(self):
+        observed = set()
+        for name in ("quality-gates.yml", "security-assurance.yml"):
+            for job_name, job in workflow(name)["jobs"].items():
+                steps = job["steps"]
+                for position, step in enumerate(steps):
+                    command = step.get("run", "")
+                    if "-m pip install" not in command or not any(
+                        "-r backend/" + path in command for path in ("requirements-dev.txt", "requirements-lock.txt")
+                    ):
+                        continue
+                    observed.add((name, job_name))
+                    prerequisites = [row.get("run", "") for row in steps[:position]
+                                     if row.get("name") == "Install system libpq headers for the pinned C adapter"]
+                    self.assertEqual(len(prerequisites), 1, (name, job_name))
+                    self.assertIn("timeout 2m sudo apt-get", prerequisites[0])
+                    self.assertIn("timeout 3m sudo env DEBIAN_FRONTEND=noninteractive apt-get install", prerequisites[0])
+                    self.assertIn("--no-install-recommends libpq-dev", prerequisites[0])
+        self.assertEqual(observed, {("quality-gates.yml", job) for job in
+                                   ("backend", "backend-coverage", "mcp-sdk", "browsers", "migrations")}
+                         | {("security-assurance.yml", "security-regressions")})
+        for name, job in (("quality-gates.yml", "recovery"), ("security-assurance.yml", "evidence-tools")):
+            self.assertFalse(any("apt-get" in step.get("run", "") for step in workflow(name)["jobs"][job]["steps"]
+                                 if "libpq-dev" in step.get("run", "")))
+
     def test_release_controls_enforce_the_project_complexity_and_style_configuration(self):
         steps = workflow("security-assurance.yml")["jobs"]["evidence-tools"]["steps"]
         lint = next(step for step in steps if "-m ruff check" in step.get("run", ""))
         self.assertIn("--config backend/pyproject.toml", lint["run"])
-        for path in ("scripts/security", "tests/operations/test_security_*.py",
+        for path in ("scripts/security", "scripts/distribution", "tests/operations/test_security_*.py",
                      "scripts/export_infrastructure_materials.py", "scripts/package_infrastructure_materials.py",
                      "scripts/verify_infrastructure_images.py", "scripts/verify_infrastructure_artifacts.py"):
             self.assertIn(path, lint["run"])
@@ -35,7 +60,7 @@ class SecurityWorkflowTests(unittest.TestCase):
         rows = build["strategy"]["matrix"]["include"]
         self.assertEqual({(row["name"], row["platform"]) for row in rows},
                          set(itertools.product(COMPONENTS, ("linux/amd64", "linux/arm64"))))
-        self.assertEqual(len(rows), 8)
+        self.assertEqual(len(rows), 6)
         self.assertFalse(build["strategy"]["fail-fast"])
         steps = build["steps"]
         raw = next(step for step in steps if step.get("id") == "full_inventory")
@@ -48,6 +73,28 @@ class SecurityWorkflowTests(unittest.TestCase):
         self.assertTrue(blocker["with"]["ignore-unfixed"])
         self.assertEqual(blocker["with"]["severity"], "HIGH,CRITICAL")
         retained = next(step for step in steps if step.get("name") == "Retain every platform scan and SPDX inventory")
+        self.assertEqual(retained["if"], "always()")
+
+    def test_vendor_redis_is_a_required_read_only_dependency_without_project_attestation(self):
+        publish = workflow("publish-images.yml")["jobs"]
+        vendor = publish["vendor-redis"]
+        self.assertEqual({row["platform"] for row in vendor["strategy"]["matrix"]["include"]},
+                         {"linux/amd64", "linux/arm64"})
+        self.assertEqual(vendor["permissions"], {"contents": "read"})
+        self.assertIn("vendor-redis", publish["smoke"]["needs"])
+        commands = "\n".join(step.get("run", "") for step in vendor["steps"])
+        self.assertIn("capture_upstream_redis.py", commands)
+        self.assertFalse(any("attest" in step.get("uses", "") for step in vendor["steps"]))
+        self.assertFalse(any("build-push" in step.get("uses", "") for step in vendor["steps"]))
+        owned = publish["build"]
+        self.assertEqual(sum("actions/attest@" in step.get("uses", "") for step in owned["steps"]), 1)
+        self.assertEqual(sum("actions/attest-build-provenance@" in step.get("uses", "") for step in owned["steps"]), 1)
+        self.assertEqual(len(owned["strategy"]["matrix"]["include"]), 6)  # Twelve platform attestations.
+        promoted = publish["promote"]["steps"]
+        self.assertEqual(sum("actions/attest-build-provenance@" in step.get("uses", "") for step in promoted), 3)
+        self.assertTrue(any(step.get("with", {}).get("pattern") == "upstream-redis-*" for step in promoted))
+        self.assertFalse(any("threatlens-redis" in step.get("with", {}).get("subject-name", "") for step in promoted))
+        retained = next(step for step in vendor["steps"] if "upload-artifact@" in step.get("uses", ""))
         self.assertEqual(retained["if"], "always()")
 
     def test_published_stack_pins_all_roles_to_the_four_exact_platform_subjects(self):
@@ -102,6 +149,10 @@ class SecurityWorkflowTests(unittest.TestCase):
         self.assertIn('--image "$EXACT_IMAGE" --platform "linux/$IMAGE_ARCH"', capture["run"])
         self.assertFalse(any(key.startswith("TRIVY_") for key in capture["env"]))
         self.assertTrue(any(step.get("uses", "").startswith("aquasecurity/setup-trivy@") for step in steps))
+        upstream = jobs["upstream-redis-inventory"]
+        self.assertEqual(set(upstream["strategy"]["matrix"]["arch"]), {"amd64", "arm64"})
+        self.assertTrue(any("capture_upstream_redis.py" in step.get("run", "") for step in upstream["steps"]))
+        self.assertEqual(next(step for step in upstream["steps"] if "upload-artifact@" in step.get("uses", ""))["if"], "always()")
 
     def test_promotion_revalidates_all_evidence_and_retains_failed_rollback_records(self):
         steps = workflow("publish-images.yml")["jobs"]["promote"]["steps"]

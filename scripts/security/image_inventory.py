@@ -16,12 +16,13 @@ SEVERITIES = {"UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"}
 PLATFORMS = {"linux/amd64", "linux/arm64"}
 COMPONENTS = {
     "backend": "ThreatLens Backend", "web": "ThreatLens Web",
-    "postgres": "ThreatLens PostgreSQL", "redis": "ThreatLens Redis",
+    "postgres": "ThreatLens PostgreSQL",
 }
-INFRASTRUCTURE = {"postgres", "redis"}
-IMAGE = re.compile(r"ghcr\.io/patriksi/threatlens-(backend|web|postgres|redis)@sha256:[0-9a-f]{64}\Z")
+INFRASTRUCTURE = {"postgres"}
+UPSTREAM_COMPONENTS = {"postgres", "redis"}
+IMAGE = re.compile(r"ghcr\.io/patriksi/threatlens-(backend|web|postgres)@sha256:[0-9a-f]{64}\Z")
 UPSTREAM_IMAGE = re.compile(r"docker\.io/library/(postgres|redis)@sha256:[0-9a-f]{64}\Z")
-LOCAL_IMAGE = re.compile(r"threatlens-(backend|web|postgres|redis):[A-Za-z0-9_][A-Za-z0-9_.-]*\Z")
+LOCAL_IMAGE = re.compile(r"threatlens-(backend|web|postgres):[A-Za-z0-9_][A-Za-z0-9_.-]*\Z")
 IMAGE_ID = re.compile(r"sha256:[0-9a-f]{64}\Z")
 DISPOSITIONS = {"accepted_risk", "not_affected", "false_positive"}
 
@@ -97,6 +98,48 @@ def _spdx_identity(packages: list, image: str, *, name: str, digests: set[str], 
     return False
 
 
+def _native_spdx_identity(packages: list, image: str, scan: dict) -> bool:
+    """Bind Trivy's native Docker SPDX form to the inspected configuration/layers.
+
+    Some native Docker exports omit an OCI PURL. This alternative is restricted
+    to local ImageID qualification; registry and upstream subjects still need
+    the repository/platform PURL. A conflicting OCI reference cannot fall back.
+    """
+    roots = [package for package in packages if package.get("name") == image]
+    if (len(roots) != 1 or roots[0].get("primaryPackagePurpose") != "CONTAINER"
+            or not isinstance(roots[0].get("SPDXID"), str)
+            or not roots[0]["SPDXID"].startswith("SPDXRef-ContainerImage-")):
+        return False
+    references = roots[0].get("externalRefs", [])
+    if not isinstance(references, list) or any(
+        not isinstance(row, dict) or str(row.get("referenceLocator", "")).startswith("pkg:oci/")
+        for row in references
+    ):
+        return False
+    annotations = roots[0].get("annotations")
+    if not isinstance(annotations, list) or not all(isinstance(row, dict) for row in annotations):
+        return False
+    identity_annotations = [row for row in annotations if isinstance(row.get("comment"), str)
+                            and row["comment"].startswith(("ImageID:", "DiffID:"))]
+    if any(row.get("annotator") != "Tool: trivy-0.76.2" or row.get("annotationType") != "OTHER"
+           or not row["comment"].startswith(("ImageID: ", "DiffID: ")) for row in identity_annotations):
+        return False
+    comments = [row["comment"] for row in identity_annotations]
+    metadata = scan["Metadata"]
+    identity = metadata["ImageID"]
+    image_ids = [value for value in comments if isinstance(value, str) and value.startswith("ImageID:")]
+    if image_ids != ["ImageID: " + identity]:
+        return False
+    layers = metadata.get("DiffIDs")
+    rootfs = metadata["ImageConfig"].get("rootfs")
+    if (not isinstance(layers, list) or not layers or not all(isinstance(value, str) and IMAGE_ID.fullmatch(value) for value in layers)
+            or not isinstance(rootfs, dict) or rootfs.get("type") != "layers" or rootfs.get("diff_ids") != layers):
+        return False
+    recorded = [value.removeprefix("DiffID: ") for value in comments
+                if isinstance(value, str) and value.startswith("DiffID: ")]
+    return Counter(recorded) == Counter(layers)
+
+
 def _image_identity(image: str, local_image_id: str | None, upstream_component: str | None) -> tuple[str, str | None, dict]:
     """Resolve the allowed subject mode before accepting scanner evidence."""
     repository = None
@@ -167,7 +210,7 @@ def _scan_identity(scan: dict, *, image: str, platform: str, image_component: st
 
 
 def _sbom_inventory(sbom: dict, *, image: str, artifact_subject: str, platform: str,
-                    repository: str | None, sbom_digests: set[str]) -> dict:
+                    repository: str | None, sbom_digests: set[str], native_scan: dict | None = None) -> dict:
     """Verify the root image linkage and retain its complete package inventory."""
     if isinstance(sbom.get("spdxVersion"), str) and sbom["spdxVersion"].startswith("SPDX-"):
         if sbom.get("name") != artifact_subject:
@@ -193,9 +236,10 @@ def _sbom_inventory(sbom: dict, *, image: str, artifact_subject: str, platform: 
     if any(not isinstance(package, dict) or not package.get("name") for package in packages):
         raise ValueError("SBOM contains malformed package entries")
     if sbom_format.startswith("SPDX-"):
-        if not _spdx_identity(packages, artifact_subject,
+        if not (_spdx_identity(packages, artifact_subject,
                               name=image.split("@", 1)[0].split(":", 1)[0].rsplit("/", 1)[-1], digests=sbom_digests,
-                              architecture=platform.split("/", 1)[1], repository=repository):
+                              architecture=platform.split("/", 1)[1], repository=repository)
+                or native_scan is not None and _native_spdx_identity(packages, artifact_subject, native_scan)):
             raise ValueError("SPDX root package does not bind the image identity/platform/repository")
     elif not _purl_identity(component.get("purl"), digests=sbom_digests,
                             architecture=platform.split("/", 1)[1],
@@ -250,7 +294,8 @@ def inventory(scan: dict, sbom: dict, policy: dict, *, image: str, platform: str
         image_component=image_component, repository=repository, identity=identity,
         local_image_id=local_image_id, upstream_component=upstream_component)
     sbom_summary = _sbom_inventory(sbom, image=image, artifact_subject=artifact_subject,
-        platform=platform, repository=repository, sbom_digests=sbom_digests)
+        platform=platform, repository=repository, sbom_digests=sbom_digests,
+        native_scan=scan if local_image_id is not None else None)
     reviewed = exceptions(policy, today)
     findings = _assess_findings(scan, reviewed, image_component=image_component,
         platform=platform, upstream_component=upstream_component)
@@ -274,7 +319,7 @@ def main() -> int:
     parser.add_argument("--image", required=True)
     parser.add_argument("--platform", choices=sorted(PLATFORMS), required=True)
     parser.add_argument("--local-image-id", help="Explicit local qualification only; obtain from docker image inspect")
-    parser.add_argument("--upstream-component", choices=sorted(INFRASTRUCTURE),
+    parser.add_argument("--upstream-component", choices=sorted(UPSTREAM_COMPONENTS),
                         help="Explicit advisory inventory of a real docker.io/library vendor subject; never attests our build")
     parser.add_argument("--require-triage", action="store_true")
     args = parser.parse_args()

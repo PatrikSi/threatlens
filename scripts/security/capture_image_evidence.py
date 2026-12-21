@@ -41,6 +41,37 @@ def _raw_file(path: Path) -> dict:
     return {"present": True, "bytes": path.stat().st_size, "sha256": checksum}
 
 
+def scan_remote_formats(report: dict, *, image: str, platform: str, output: Path, trivy: str,
+                        cache_dir: Path | None, skip_db_update: bool, runner) -> None:
+    """Use one strict scanner contract for owned and external remote subjects."""
+    environment = {key: value for key, value in os.environ.items() if not key.startswith("TRIVY_")}
+    version = runner([trivy, "--version"], capture_output=True, text=True, timeout=30, env=environment)
+    if version.returncode or not re.search(r"(?m)^Version: 0\.76\.2$", version.stdout):
+        raise ValueError("Capture requires the pinned Trivy 0.76.2 scanner")
+    report["scanner_version"] = SCANNER_VERSION
+    configuration = output / "trivy-empty.yaml"
+    with configuration.open("x") as stream:
+        stream.write("{}\n")
+    arguments = [trivy, "image", "--image-src", "remote", "--platform", platform,
+                 "--scanners", "vuln", "--ignore-unfixed=false", "--ignorefile", os.devnull,
+                 "--config", str(configuration), "--severity", "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL",
+                 "--list-all-pkgs", "--exit-code", "0"]
+    if cache_dir is not None:
+        arguments += ["--cache-dir", str(cache_dir)]
+    if skip_db_update:
+        arguments += ["--skip-db-update", "--skip-java-db-update"]
+    for format_name, filename in FORMATS:
+        entry = {"format": format_name, "exit_code": None}
+        try:
+            scanned = runner([*arguments, "--format", format_name, "--output", str(output / filename), image],
+                             capture_output=True, text=True, timeout=360, env=environment)
+            entry["exit_code"] = scanned.returncode
+        except FAILURES as error:
+            entry["error"] = type(error).__name__
+        entry["output"] = _raw_file(output / filename)
+        report["formats"].append(entry)
+
+
 def capture(*, image: str, platform: str, output: Path, trivy: str = "trivy",
             cache_dir: Path | None = None, skip_db_update: bool = False,
             registry=None, runner=subprocess.run) -> dict:
@@ -53,7 +84,6 @@ def capture(*, image: str, platform: str, output: Path, trivy: str = "trivy",
     report = {"schema_version": 1, "passed": False, "image": None, "platform": None,
               "vulnerability_policy_evaluated": False, "formats": [],
               "scope": "Complete immutable-platform evidence capture; vulnerability policy is a separate gate."}
-    environment = {key: value for key, value in os.environ.items() if not key.startswith("TRIVY_")}
     try:
         match = IMAGE.fullmatch(image)
         if match is None or platform not in PLATFORMS:
@@ -66,31 +96,8 @@ def capture(*, image: str, platform: str, output: Path, trivy: str = "trivy",
                 or not re.fullmatch(r"sha256:[a-f0-9]{64}", subject.get("config_digest", ""))):
             raise ValueError("Registry subject does not bind the requested platform")
         report["subject"] = subject
-        version = runner([trivy, "--version"], capture_output=True, text=True, timeout=30, env=environment)
-        if version.returncode or not re.search(r"(?m)^Version: 0\.76\.2$", version.stdout):
-            raise ValueError("Capture requires the pinned Trivy 0.76.2 scanner")
-        report["scanner_version"] = SCANNER_VERSION
-        configuration = output / "trivy-empty.yaml"
-        with configuration.open("x") as stream:
-            stream.write("{}\n")
-        arguments = [trivy, "image", "--image-src", "remote", "--platform", platform,
-                     "--scanners", "vuln", "--ignore-unfixed=false", "--ignorefile", os.devnull,
-                     "--config", str(configuration), "--severity", "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL",
-                     "--list-all-pkgs", "--exit-code", "0"]
-        if cache_dir is not None:
-            arguments += ["--cache-dir", str(cache_dir)]
-        if skip_db_update:
-            arguments += ["--skip-db-update", "--skip-java-db-update"]
-        for format_name, filename in FORMATS:
-            entry = {"format": format_name, "exit_code": None}
-            try:
-                scanned = runner([*arguments, "--format", format_name, "--output", str(output / filename), image],
-                                 capture_output=True, text=True, timeout=360, env=environment)
-                entry["exit_code"] = scanned.returncode
-            except FAILURES as error:
-                entry["error"] = type(error).__name__
-            entry["output"] = _raw_file(output / filename)
-            report["formats"].append(entry)
+        scan_remote_formats(report, image=image, platform=platform, output=output, trivy=trivy,
+                            cache_dir=cache_dir, skip_db_update=skip_db_update, runner=runner)
         if any(entry["exit_code"] != 0 or not entry["output"]["present"] for entry in report["formats"]):
             raise ValueError("A scanner command failed or omitted its output")
         scan, sbom = load_json(output / "scan.json"), load_json(output / "sbom.spdx.json")

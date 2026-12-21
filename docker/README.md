@@ -18,7 +18,9 @@ works as `./build.sh web` from this directory or by absolute path elsewhere.
 | [backend.Dockerfile](backend.Dockerfile) | `backend/` | `threatlens-backend:dev` | `migrate`, `api`, `worker`, `worker-ai`, `worker-exports`, `worker-maintenance`, `worker-notifications`, `beat` |
 | [web.Dockerfile](web.Dockerfile) | `web/` | `threatlens-web:dev` | `web` |
 
-PostgreSQL and Redis use upstream images. Each build context retains its own
+PostgreSQL uses the maintained `threatlens-postgres` image; its separate
+`docker/infrastructure/` build context rebuilds the unchanged gosu helper. Redis
+is a digest-pinned official external image. Each build context retains its own
 `.dockerignore`; the repository root is not sent as the build context.
 Both contexts exclude local `.env` files, their variants and named `*.env`
 configuration files, while retaining `.env.example` templates. The backend also
@@ -39,16 +41,18 @@ For a new installation, generate the runtime configuration with `./bootstrap.sh`
 For an existing database volume that predates separate runtime and migration
 roles, first follow the [database role cutover](../docs/pages/database-privileges.md#existing-installations-explicit-offline-cutover).
 Keep the existing database credentials and encryption keys.
-After building both images, start them with the source-build override:
+After building the application images, build PostgreSQL and pull official Redis
+with the source-build override, then start the complete stack:
 
 ```bash
+docker compose -f docker-compose.yml -f docker-compose.build.yml build db
+docker compose -f docker-compose.yml -f docker-compose.build.yml pull redis
 docker compose -f docker-compose.yml -f docker-compose.build.yml \
   up -d --no-build --pull never
 ```
 
-This command requires the PostgreSQL and Redis images to be present too. On the
-first run, fetch them with `docker compose pull db redis`, or build and start
-everything together:
+Alternatively, let Compose build all three maintained images and fetch its
+external Redis dependency together:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
@@ -56,7 +60,8 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 Open `http://localhost:3000` (or your configured `THREATLENS_WEB_PORT`).
 Keep including both Compose files for development-stack operations. The base
-Compose file alone selects the published GHCR images.
+Compose file alone selects published GHCR images for backend, web and PostgreSQL,
+and the pinned official Redis dependency.
 
 After editing only the frontend, rebuild and recreate just that service:
 

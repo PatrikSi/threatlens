@@ -78,9 +78,9 @@ write_text(
 )
 
 for dockerfile in ("docker/backend.Dockerfile", "docker/web.Dockerfile",
-                   "docker/postgres.Dockerfile", "docker/redis.Dockerfile"):
+                   "docker/postgres.Dockerfile"):
     write_text(dockerfile, re.sub(r"ARG APP_VERSION=[^\n]+", f"ARG APP_VERSION={version}", read_text(dockerfile)))
-    if dockerfile in {"docker/postgres.Dockerfile", "docker/redis.Dockerfile"}:
+    if dockerfile == "docker/postgres.Dockerfile":
         write_text("docker/infrastructure/recipes/" + Path(dockerfile).name, read_text(dockerfile))
 
 write_text(

@@ -4,10 +4,12 @@
 !MODIFICATIONS.txt
 !LICENSE.threatlens.txt
 !sources.lock.json
-!redis-license-paths.txt
 !generate-metadata.sh
-!start-redis.sh
+!verify-postgres-source-coverage.sh
+!postgres-source-coverage.json
+!postgres-source-coverage.tsv
 !recipes/
-!recipes/**
+!recipes/postgres.Dockerfile
 !upstream/
-!upstream/**
+!upstream/postgres/
+!upstream/postgres/**

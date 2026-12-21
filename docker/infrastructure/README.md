@@ -1,47 +1,37 @@
-# ThreatLens infrastructure image materials
+# ThreatLens PostgreSQL image materials
 
-This context builds the `threatlens-postgres` and `threatlens-redis` image families.
-It contains no application, deployment environment, database or credentials.
-The upstream server binary, entrypoint, UID/GID behavior, volume paths and stop
-signal are inherited. PostgreSQL replaces only gosu 1.20 with the same verified
-source rebuilt on Go 1.27.5. Redis updates packages from the stable Alpine 3.22
-repositories; its server and entrypoint hashes must remain unchanged.
+This narrow context builds `threatlens-postgres`. PostgreSQL 16.16, Debian Trixie,
+the official entrypoint, accounts, volumes and stop signal remain unchanged.
+Only the existing gosu 1.20 helper is rebuilt from its exact unchanged source
+with the pinned Go 1.27.5 toolchain.
 
-Each image retains `/usr/share/doc/threatlens-infrastructure/`:
+The image retains `/usr/share/doc/threatlens-infrastructure/`:
 
-- `metadata.json`: first-party component/app version, actual server/helper and
-  entrypoint hashes, and build identity. App and server versions are distinct.
-- `sources.lock.json`: exact multi-platform base/builder and upstream source
-  references/checksums. Observed archive hashes are not represented as upstream
-  signatures. Go main-module build metadata remains honestly `(devel)`.
-- `os-packages.tsv`, `os-package-legal/`: actual installed versions and source
-  package/origin records, plus available copyright/license materials. Alpine
-  records include source commits; metadata alone is not complete source delivery.
-- `licenses/`, `sources/`: exact helper/dependency notices and source archives;
-  Redis includes its complete release archive, both upstream license alternatives,
-  contribution notice and bundled dependency licenses.
-- `build/recipes/`, `build/generate-metadata.sh`: the local image recipes and
-  metadata generation source. `MODIFICATIONS.txt` describes the packaging changes.
+- `metadata.json`, `sources.lock.json`: app/build identity, actual server/helper
+  hashes, immutable base/builder and upstream source/checksum references.
+- `sources/`, `licenses/`, `upstream/`: exact helper/module sources, available
+  notices and the official PostgreSQL build/entrypoint source references.
+- `os-packages.tsv`, `os-package-legal/`: final installed binary/source versions
+  and available package notices.
+- `postgres-source-coverage.json`, `.tsv`, `source-coverage-report.json`: the
+  canonical source-asset reference, exact platform inventory hashes and verified
+  source-package coverage. The build rejects uncovered tuples or inventory drift.
+- `build/recipes/` and build scripts: the reviewed image recipe, metadata
+  generator and source-coverage checker. `MODIFICATIONS.txt` describes the change.
 
-## Distribution obligations
+The complete PostgreSQL OS source asset is published separately at the URL in the
+coverage manifest and OCI source-materials label. Its large source archives stay
+outside the runtime image. The repository's canonical coverage JSON and both
+context copies must agree before release.
 
-This is an engineering provenance bundle, not legal clearance. PostgreSQL/Go/
-gosu and their dependencies retain their respective notices. Redis 7.4.12 offers
-RSALv2 **or** SSPLv1; both exact texts are retained, and this work selects neither
-commercial terms nor a license basis for someone else's external distribution or
-hosted service. `LicenseRef-Redis-RSALv2` refers to the attached text, not a
-registered SPDX identifier.
+Redis is consumed directly from the official image pinned in
+[`config/runtime-images.json`](../../config/runtime-images.json). Its configuration
+is embedded in the production Compose manifest from the reviewed launcher under
+`scripts/redis/`; it has no ThreatLens Dockerfile or infrastructure material bundle.
+Historical Alpine recipe/notices remain under `docker/external/` for the retained
+state/rollback fixture.
 
-Before external distribution, the release owner must assess the applicable
-Redis terms and publish/retain the required corresponding source, installation
-and build materials or valid source offers for Redis and OS/dependency licenses.
-SSPL's service provisions and RSAL's functionality/service restrictions require
-separate review for the actual delivery model. Archive/source URLs, notices and
-an SBOM do not by themselves discharge those obligations. The lock records this
-as `obligations pending`; local preparation and functional tests do not clear it.
-
-The source bundle for a release must include the exact local recipes, generator,
-lock and modifications, together with the upstream archives and OS source/build
-materials required by the chosen licenses. Pin the source revision and image
-digests together. Never substitute a version tag for an immutable provenance or
-source-delivery record.
+These are engineering provenance and source-delivery materials, not legal
+clearance. The release owner must assess the actual PostgreSQL/helper/OS
+distribution obligations and bind the separate source asset to the exact released
+inventory. Capturing notices or an SBOM alone does not establish that disposition.

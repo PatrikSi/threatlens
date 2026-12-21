@@ -18,14 +18,6 @@ services:
       dockerfile: ../postgres.Dockerfile
       args: *release-build-args
 
-  redis:
-    image: threatlens-redis:${THREATLENS_DEV_IMAGE_TAG:-dev}
-    pull_policy: build
-    build:
-      context: ./docker/infrastructure
-      dockerfile: ../redis.Dockerfile
-      args: *release-build-args
-
   migrate:
     image: *backend-image
     pull_policy: never

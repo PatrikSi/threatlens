@@ -1,4 +1,4 @@
-"""Bounded, authenticated reads of the four first-party GHCR image families."""
+"""Bounded, authenticated reads of the three first-party GHCR image families."""
 from __future__ import annotations
 
 import base64
@@ -10,10 +10,10 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-COMPONENTS = ("backend", "web", "postgres", "redis")
+COMPONENTS = ("backend", "web", "postgres")
 DIGEST = re.compile(r"sha256:[a-f0-9]{64}\Z")
 TAG = re.compile(r"(?:main|latest|sha-[a-f0-9]{7,40}|v?[0-9]+\.[0-9]+(?:\.[0-9]+)?)\Z")
-REPOSITORY = re.compile(r"ghcr\.io/patriksi/threatlens-(backend|web|postgres|redis)\Z")
+REPOSITORY = re.compile(r"ghcr\.io/patriksi/threatlens-(backend|web|postgres)\Z")
 ACCEPT = ("application/vnd.oci.image.index.v1+json, "
           "application/vnd.docker.distribution.manifest.list.v2+json, "
           "application/vnd.oci.image.manifest.v1+json, "
@@ -172,11 +172,11 @@ class Registry:
         if not isinstance(config, dict) or (config.get("os"), config.get("architecture")) != (operating_system, architecture):
             raise RegistryError("Platform image configuration has another architecture")
         titles = {"backend": "ThreatLens Backend", "web": "ThreatLens Web",
-                  "postgres": "ThreatLens PostgreSQL", "redis": "ThreatLens Redis"}
+                  "postgres": "ThreatLens PostgreSQL"}
         settings = config.get("config")
         labels = settings.get("Labels", {}) if isinstance(settings, dict) else {}
         if (not isinstance(labels, dict) or labels.get("org.opencontainers.image.title") != titles[component]
-                or component in {"postgres", "redis"} and labels.get("io.threatlens.component") != component):
+                or component == "postgres" and labels.get("io.threatlens.component") != component):
             raise RegistryError("Platform configuration does not identify the requested first-party component")
         return {"component": component, "platform": platform, "image": name + "@" + digest,
                 "config_digest": config_digest,

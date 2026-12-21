@@ -105,18 +105,6 @@ jobs:
             dockerfile: ./docker/postgres.Dockerfile
             platform: linux/arm64
             platform-slug: linux-arm64
-          - name: redis
-            image: threatlens-redis
-            context: ./docker/infrastructure
-            dockerfile: ./docker/redis.Dockerfile
-            platform: linux/amd64
-            platform-slug: linux-amd64
-          - name: redis
-            image: threatlens-redis
-            context: ./docker/infrastructure
-            dockerfile: ./docker/redis.Dockerfile
-            platform: linux/arm64
-            platform-slug: linux-arm64
 
     steps:
       - name: Checkout repository
@@ -222,7 +210,7 @@ jobs:
           retention-days: 30
 
       - name: Verify the exact infrastructure source and notice materials
-        if: matrix.name == 'postgres' || matrix.name == 'redis'
+        if: matrix.name == 'postgres'
         run: >-
           timeout 8m python3 scripts/export_infrastructure_materials.py
           --image "${REGISTRY_IMAGE}@${{ steps.build.outputs.digest }}"
@@ -230,7 +218,7 @@ jobs:
           --version "$APP_VERSION" --revision "$VCS_REF" --output infrastructure-materials
 
       - name: Retain exact infrastructure source and notice materials
-        if: always() && (matrix.name == 'postgres' || matrix.name == 'redis')
+        if: always() && matrix.name == 'postgres'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: infrastructure-materials-${{ matrix.name }}-${{ matrix.platform-slug }}
@@ -270,9 +258,43 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  vendor-redis:
+    name: Qualify official Redis dependency (${{ matrix.platform }})
+    needs: [quality, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            platform-slug: linux-amd64
+          - platform: linux/arm64
+            platform-slug: linux-arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install pinned complete-inventory scanner
+        uses: aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514 # v0.2.6
+        with:
+          version: v0.76.2
+      - name: Capture and gate the immutable upstream Redis platform
+        run: >-
+          python3 scripts/security/capture_upstream_redis.py
+          --platform '${{ matrix.platform }}' --output vendor-redis
+      - name: Retain every upstream scan, SPDX and manifest receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: upstream-redis-${{ matrix.platform-slug }}
+          path: vendor-redis/
+          if-no-files-found: warn
+          retention-days: 30
+
   smoke:
     name: Smoke-test four-family release set (${{ matrix.platform }})
-    needs: build
+    needs: [build, vendor-redis]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 50
     permissions:
@@ -301,6 +323,18 @@ jobs:
           pattern: image-digest-*-${{ matrix.platform-slug }}
           merge-multiple: true
           path: image-digests
+
+      - name: Download the qualified external Redis evidence
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: upstream-redis-${{ matrix.platform-slug }}
+          path: upstream-redis
+
+      - name: Revalidate the external Redis dependency before execution
+        id: vendor
+        run: >-
+          python3 scripts/security/capture_upstream_redis.py --verify-only
+          --platform '${{ matrix.platform }}' --output upstream-redis
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -336,7 +370,7 @@ jobs:
           backend_ref="${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-backend@$(cat image-digests/backend-${{ matrix.platform-slug }}.txt)"
           web_ref="${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-web@$(cat image-digests/web-${{ matrix.platform-slug }}.txt)"
           postgres_ref="${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-postgres@$(cat image-digests/postgres-${{ matrix.platform-slug }}.txt)"
-          redis_ref="${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-redis@$(cat image-digests/redis-${{ matrix.platform-slug }}.txt)"
+          redis_ref='${{ steps.vendor.outputs.image }}'
           cat > "$RUNNER_TEMP/release-images.yml" <<EOF
           x-smoke-worker-health: &smoke-worker-health
             interval: 90s
@@ -445,10 +479,10 @@ jobs:
         run: |
           python3 scripts/security/write_execution_context.py --platform "${{ matrix.platform }}" --output infrastructure-evidence/execution-context.json
           upstream_postgres="$(python3 -c 'import json; print(json.load(open("docker/infrastructure/sources.lock.json"))["components"]["postgres"]["upstream_image"])')"
-          upstream_redis="$(python3 -c 'import json; print(json.load(open("docker/infrastructure/sources.lock.json"))["components"]["redis"]["upstream_image"])')"
+          upstream_redis="$(python3 -c 'import json; print(json.load(open("config/runtime-images.json"))["qualification_fixtures"]["redis_previous"]["image"])')"
           timeout 15m python3 scripts/verify_infrastructure_images.py \
             --postgres-image "${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-postgres@$(cat image-digests/postgres-${{ matrix.platform-slug }}.txt)" \
-            --redis-image "${REGISTRY}/${IMAGE_NAMESPACE}/threatlens-redis@$(cat image-digests/redis-${{ matrix.platform-slug }}.txt)" \
+            --redis-image '${{ steps.vendor.outputs.image }}' \
             --upstream-postgres-image "$upstream_postgres" --upstream-redis-image "$upstream_redis" \
             --platform "${{ matrix.platform }}" --expected-version "$(cat VERSION)" \
             --expected-revision "$GITHUB_SHA" --evidence-dir infrastructure-evidence
@@ -540,10 +574,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Download all eight complete image-security records
+      - name: Download all six complete owned image-security records
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: image-security-*
+          path: image-security
+
+      - name: Download both immutable upstream Redis inventories
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: upstream-redis-*
           path: image-security
 
       - name: Prepare the complete read-only recovery snapshot
@@ -566,7 +606,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Assemble and promote the qualified four-family release set
+      - name: Assemble and promote three owned images with the external Redis dependency
         id: promote
         env:
           REGISTRY_USERNAME: ${{ github.actor }}
@@ -613,14 +653,6 @@ jobs:
           subject-digest: ${{ steps.promote.outputs.postgres-digest }}
           push-to-registry: true
 
-      - name: Generate Redis wrapper manifest attestation
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          create-storage-record: false
-          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAMESPACE }}/threatlens-redis
-          subject-digest: ${{ steps.promote.outputs.redis-digest }}
-          push-to-registry: true
-
       - name: Upload promoted image digests
         if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -650,7 +682,7 @@ jobs:
           name: promoted-image-digests
           path: image-digests
 
-      - name: Download the four verified infrastructure source and notice exports
+      - name: Download both verified PostgreSQL source and notice exports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: infrastructure-materials-*
@@ -677,7 +709,7 @@ jobs:
           backend_digest="$(cat image-digests/threatlens-backend.txt)"
           web_digest="$(cat image-digests/threatlens-web.txt)"
           postgres_digest="$(cat image-digests/threatlens-postgres.txt)"
-          redis_digest="$(cat image-digests/threatlens-redis.txt)"
+          redis_image="$(python3 -c 'import json; print(json.load(open("image-digests/release-set.json"))["external_dependencies"]["redis"]["image"])')"
 
           cat > release-notes.md <<EOF
           ## ThreatLens ${GITHUB_REF_NAME}
@@ -690,17 +722,19 @@ jobs:
           - ghcr.io/patriksi/threatlens-web:${GITHUB_REF_NAME}
           - ghcr.io/patriksi/threatlens-postgres:${app_version}
           - ghcr.io/patriksi/threatlens-postgres:${GITHUB_REF_NAME}
-          - ghcr.io/patriksi/threatlens-redis:${app_version}
-          - ghcr.io/patriksi/threatlens-redis:${GITHUB_REF_NAME}
+
+          External vendor-owned Redis dependency (not published or attested by ThreatLens):
+
+          - ${redis_image}
 
           Image digests:
 
           - backend: ${backend_digest}
           - web: ${web_digest}
           - postgres: ${postgres_digest}
-          - redis: ${redis_digest}
+          - external Redis: ${redis_image}
 
-          Use the four immutable references recorded in release-set.json as one deployable set.
+          Use the three owned indexes and exact external Redis dependency in release-set.json as one deployable set.
           Mutable aliases are not an atomic cross-repository release pointer.
 
           OpenAPI contract:
@@ -717,9 +751,9 @@ jobs:
           processes are unsupported. Use the same environment and Compose selection for every command.
 
           Before infrastructure replacement, complete the retained-data/index/collation assessment
-          in docs/reference/postgresql-minor-upgrades.md. Redis source/notices and corresponding-source
-          obligations remain subject to the actual distribution/service model; release ownership must
-          complete that review before external distribution. Image scans are not legal clearance.
+          in docs/reference/postgresql-minor-upgrades.md. Redis is consumed directly from its official
+          vendor repository; its use/service terms remain applicable. Source-delivery obligations for
+          our redistributed PostgreSQL image must be satisfied separately. Image scans are not legal clearance.
 
           Pinned Compose upgrade (after configuration, infrastructure review and any required cutover):
 

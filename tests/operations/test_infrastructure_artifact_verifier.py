@@ -60,7 +60,7 @@ class InfrastructureArtifactVerifierTests(unittest.TestCase):
     def test_control_files_cannot_follow_symlinks_before_parsing(self):
         (self.root / "metadata.json").symlink_to(self.member)
         with self.assertRaisesRegex(ValueError, "symlink"):
-            ARTIFACTS.verify(self.root, source=self.root, component="redis", version="2.3.0")
+            ARTIFACTS.verify(self.root, source=self.root, component="postgres", version="2.3.0")
 
     def test_unrecorded_dangling_and_directory_symlinks_fail(self):
         for name, target in (("dangling", self.root / "absent"), ("directory-link", Path(tempfile.gettempdir()))):

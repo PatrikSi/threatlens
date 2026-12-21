@@ -1,16 +1,22 @@
 # PostgreSQL and Redis patch upgrades
 
-The production manifest selects release-paired `threatlens-postgres` and
-`threatlens-redis` images alongside the application images. Their server versions
-remain PostgreSQL 16.16 on Debian Trixie and Redis 7.4.12 on Alpine 3.22; packaging
-rebuilds the existing gosu helper and updates stable Alpine packages. The
-[infrastructure context](../../docker/infrastructure/README.md) records exact base,
-source, notice and distribution-obligation details. Disposable functional-server
-fixtures still select `postgres:16.16` and `redis:7.4.12-alpine`; they qualify
-server behavior separately from the release images. Version tags can be rebuilt: pull before a new
-qualification and record the actual image IDs/digests, server versions and OS
-inventory. Do not treat a cached major tag or an older passing test run as proof
-of the selected patch. Historical performance artifacts retain their own inputs.
+The production manifest selects release-paired `threatlens-postgres` alongside
+backend/web and a digest-pinned official Redis dependency. PostgreSQL remains
+16.16 on Debian Trixie, with its unchanged gosu source rebuilt on the patched Go
+toolchain. Redis remains 7.4.12 but moves from Alpine 3.22 to the official Bookworm
+image; ThreatLens embeds its protected startup configuration in Compose and does
+not publish a Redis image. See [ADR 0011](../architecture/0011-use-upstream-redis.md)
+and the [infrastructure context](../../docker/infrastructure/README.md).
+
+The Redis distribution change requires actual persistence and ownership checks:
+Alpine uses GID 1000 and Bookworm uses GID 999, while both use Redis UID 999.
+Preserve its existing AOF/queue volume and stop writers before replacing the
+service. Equal server versions do not imply equal binary hashes or universal
+rollback compatibility. Current qualification results and any outstanding gates
+are recorded in the [publication check](../reviews/2026-12-21-publication-check.md).
+Disposable fixtures and historical performance artifacts retain their own scope.
+Pull before new qualification and record actual image IDs/digests, server versions
+and OS inventory; cached tags and older tests do not establish the selected image.
 
 This procedure covers retained PostgreSQL 16.14/16.15 installations moving to
 16.16. Same-major upgrades retain the data format and do not require dump/restore;
