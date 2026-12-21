@@ -1670,3 +1670,24 @@ No authentication/global configuration was changed.
 Next: complete independently reviewed immutable-cohort selection and explicit
 release-qualification evidence, prepare2.3.1 and require new main/tag publication
 gates. User uv.lock/backups/deployments remain untouched.
+
+
+## 2026-12-21 — Select only the verified original main image cohort
+
+The strict resolver requires all three full-SHA indexes and six exact platform
+configurations with matching application/source identity. It verifies nine original
+main SLSA statements with the pinned standard client, exact certificate/source/
+signer identity, repository and owner numeric IDs, issuer and hosted-runner
+identity. Push and manual main triggers must agree with the signed statement.
+Only an authenticated all-three404 main result permits new builds; tag misses,
+partial sets, alias conflicts and registry/verifier uncertainty fail closed.
+
+Eleven focused cases/Ruff and independent review approve source aggregate
+c895f8f7cb3920650dd995fd818040d028d6aa6ab2c0c534f6b7cd9fe161afdf. Actual
+read-only pinned-client verification of all nine existing80ba subjects passes;
+both tag and main selection contexts bind all six selectors to the promoted
+main leaves/configs. These are actual existing-subject interoperability checks,
+not qualification of new2.3.1 images. No registry writes occurred.
+
+Next: integrate the independently reviewed workflow and completed-promotion
+qualification predicates, finish2.3.1 metadata/docs and require full hosted gates.
