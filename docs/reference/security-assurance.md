@@ -124,9 +124,16 @@ The existing blocking publication scan remains in place.
 
 Both smoke lanes run all roles, including PostgreSQL and Redis, on the selected
 architecture and execute the isolated upstream→maintained→rollback persistence
-and backup/restore helper. Hosted ARM64 is explicitly **QEMU emulated**; its
-execution context is retained and never described as native ARM hardware.
-Material export alone never establishes server execution on an architecture.
+and backup/restore helper. Runtime matrices select native `ubuntu-latest` AMD64
+and `ubuntu-24.04-arm` ARM64 hosts, using the supported
+[GitHub runner labels](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+(verified 2026-12-21). The execution-context helper rejects a mismatch between the
+requested platform and observed runner architecture. It records `native-amd64`
+or `native-arm64` while leaving hardware qualification false: actual image,
+transition and restore checks must pass separately. Redis's ARM64 COW startup
+guard remains enabled. Historical QEMU records retain their original scope;
+they do not become native execution evidence. Material export alone never
+establishes server execution on an architecture.
 
 Promotion revalidates the eight scan/SPDX/policy hashes and build identities
 before any write, refuses to overwrite different immutable tags, and records the

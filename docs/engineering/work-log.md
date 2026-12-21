@@ -1415,3 +1415,43 @@ outside these fixtures. No push, tag, deployment, history rewrite, global host
 change or retained user-data repair occurred. User uv.lock/backups and deployment
 remain untouched. Next executable step is the release-owner distribution record,
 followed by separately authorized hosted release qualification.
+
+
+## 2026-12-21 — Push the 2.3.0 source and correct hosted qualification
+
+Pushed a90a6e28 to origin/maintenance/2026-12-20 and opened draft PR #56. Initial
+hosted quality run 50727494123 and security run 50727494255 preserve the original
+outcomes. Security evidence/lint, four-canary/zero-finding source scan, frontend
+1,824 tests/build, all three browsers, both CodeQL analyses, OpenSearch, migrations
+and the complete AMD64 image/material/runtime/research/scanner job pass. Current
+job details remain in GitHub; no pending/cancelled job is counted as a pass.
+CodeQL #35 was independently traced to UUID credential-row identifiers used for
+cursor scope, then specifically dismissed as false positive; query unchanged.
+
+The literal thin recovery environment omitted locked httpx. Its negative-CLI
+regression reproduced the import failure in a clean environment. Added only the
+existing pin; the literal corrected snippet passes 309 of 310 selected cases,
+with one explicit skip and pipcheck clean. The ARM64 stack separately failed Redis's ARM64-COW-BUG
+protection under QEMU. The correction uses the standard native ARM runner for
+both quality and published runtime smoke. All 11 roles, all four images, exact
+platform, authentication, persistence, rollback, backup/restore and scanner gates remain;
+no warning bypass. Cross-platform image builds retain their prior QEMU setup.
+
+Both separate reviews approved the six-file source aggregate
+189caebea98d4f587a1f9bd51395a56420dcaca99696242eddb89619268c426c.
+Clean minimal-environment validation passes 310 of 311 selected operations cases
+(one opt-in skip), 23 backend CI/Compose contracts, project Ruff and actionlint. Context rejects host/
+target mismatches and never grants hardware qualification from caller metadata.
+Actual hosted native ARM execution remains pending until the source retry passes.
+
+The December 21 publication check and fresh security evidence distinguish today's
+211/0/415/0 image matches from yesterday's snapshot. All four have zero fixable
+HIGH/CRITICAL blockers; the PG LOW module match is Windows-only by official Go
+source evidence, with the raw finding/policy retained. Strict 92/106/114-package
+Python and 470-dependency npm audits are clean. The user asked about external Redis;
+the official same-patch Bookworm image passes fresh scans on both architectures
+but still needs real authentication/AOF migration/rollback/native execution. This
+assessment does not choose terms or change the pending publication record. No main/tag/image publication/deployment,
+user-data repair or global host change occurred. User uv.lock/backups preserved.
+Next: push this reviewed CI retry, require green actual hosted gates and settle
+Redis delivery before main/release publication. See the December 21 check for exact links.

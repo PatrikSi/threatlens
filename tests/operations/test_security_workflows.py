@@ -73,7 +73,23 @@ class SecurityWorkflowTests(unittest.TestCase):
             self.assertIn("--upstream-postgres-image", helper["run"])
             self.assertIn("--upstream-redis-image", helper["run"])
             self.assertIn("--expected-revision", helper["run"])
-            self.assertTrue(any("setup-qemu-action@" in step.get("uses", "") for step in steps))
+            self.assertFalse(any("setup-qemu-action@" in step.get("uses", "") for step in steps))
+            self.assertTrue(any("write_execution_context.py" in step.get("run", "") for step in steps))
+
+    def test_runtime_smoke_matrices_require_native_hosts_for_both_architectures(self):
+        for name, job, architecture_key in (("quality-gates.yml", "container-smoke", "arch"),
+                                            ("publish-images.yml", "smoke", "platform")):
+            with self.subTest(workflow=name):
+                smoke = workflow(name)["jobs"][job]
+                self.assertEqual(smoke["runs-on"], "${{ matrix.runner }}")
+                rows = smoke["strategy"]["matrix"]["include"]
+                expected = {"amd64": "ubuntu-latest", "arm64": "ubuntu-24.04-arm"}
+                self.assertEqual(len(rows), len(expected))
+                self.assertEqual({row[architecture_key].removeprefix("linux/"): row["runner"]
+                                  for row in rows}, expected)
+                commands = "\n".join(step.get("run", "") for step in smoke["steps"])
+                self.assertNotIn("ignore-warnings", commands)
+                self.assertNotIn("ARM64-COW-BUG", commands)
 
     def test_recurring_matrix_covers_four_families_and_reusable_calls_test_the_tools(self):
         jobs = workflow("security-assurance.yml")["jobs"]

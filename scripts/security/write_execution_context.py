@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record the bounded hosted smoke execution mode without claiming native ARM."""
+"""Require matching native smoke architecture without claiming hardware qualification."""
 from __future__ import annotations
 
 import argparse
@@ -9,11 +9,12 @@ from pathlib import Path
 
 
 def context(requested: str, machine: str) -> dict:
-    normalized = {"x86_64": "amd64", "amd64": "amd64"}.get(machine.lower())
-    if normalized != "amd64" or requested not in {"linux/amd64", "linux/arm64"}:
-        raise ValueError("Hosted smoke requires the reviewed AMD64 runner and explicit target platform")
+    normalized = {"x86_64": "amd64", "amd64": "amd64",
+                  "aarch64": "arm64", "arm64": "arm64"}.get(machine.lower())
+    if normalized is None or requested != "linux/" + normalized:
+        raise ValueError("Release smoke requires the requested platform to match the observed native runner")
     return {"requested_platform": requested, "runner_machine": machine,
-            "execution_mode": "native-amd64" if requested == "linux/amd64" else "qemu-emulated",
+            "execution_mode": "native-" + normalized,
             "native_arm_hardware_qualified": False,
             "scope": "Caller execution configuration; actual server transition results must also pass."}
 

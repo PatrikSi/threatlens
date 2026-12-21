@@ -1,5 +1,8 @@
 # Maintenance implementation and qualification — 2026-12-20
 
+Latest publication work is tracked in the [December 21 check](2026-12-21-publication-check.md);
+this document preserves the December 20 local qualification.
+
 The maintenance implementation is on `maintenance/2026-12-20`, prepared as
 **2.3.0**. Final image source is `7c85d552e7c0a5ed3cafec764d817977afe50fed`.
 The complete backend suite, final four-image stack/inventories, baked research,

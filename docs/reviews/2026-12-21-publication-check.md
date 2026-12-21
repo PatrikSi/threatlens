@@ -1,0 +1,109 @@
+# ThreatLens 2.3.0 publication check — 2026-12-21
+
+Source `a90a6e28` was pushed to `maintenance/2026-12-20` and
+[draft PR #56](https://github.com/PatrikSi/threatlens/pull/56) opened for hosted
+qualification. Remote main was `f7e1f589` at the check. No main merge, release tag,
+image publication or deployment has occurred. User `backend/uv.lock`, backups,
+deployment and global configuration remain untouched.
+
+## Final source and advisory refresh
+
+Independent review verified all approved release/scanner and documentation blobs,
+all 25 private evidence identities, version 2.3.0 consistency and unchanged
+backend/web/infrastructure image build inputs versus qualified `7c85d552`.
+The existing complete backend/browser/native qualifications retain their exact
+recorded scope; local AMD64 results do not establish another architecture.
+
+Today's fresh advisory database is updated 2026-12-21T01:14:49Z and downloaded
+04:20 UTC. All four exact saved AMD64 subjects pass the zero-fixable-HIGH/CRITICAL
+policy. Backend has 211 raw matches, web 0, PostgreSQL 415 and Redis 0. The backend
+has 211 unfixed matches; PostgreSQL has 414 unfixed matches plus one fixable LOW
+module match. The [sanitized refresh](evidence/2026-12-21-publication-check/security-refresh.json)
+records immutable Docker identities, complete scan/SPDX hashes and audit receipts.
+Its scan/SPDX/inventory hashes refer to the private maintenance state directory
+`dec21-security-refresh/image-inventory-fresh-db/<family>/`; image identity is
+in the parent directory. Raw Docker inspection metadata is not published here.
+
+The LOW `CVE-2026-39824` / `GO-2026-5024` match concerns
+`golang.org/x/sys/windows.NewNTUnicodeString` on Windows. The exact gosu binary
+is built for Linux and its retained source/vendor archives use the Unix package;
+the affected Windows symbol is absent. This is a platform-specific source
+assessment, without exploit testing or a scanner-policy waiver. The raw match
+remains. See the [official Go advisory](https://vuln.go.dev/ID/GO-2026-5024.json).
+Earlier shorthand describing every PostgreSQL match as vendor-unfixed was too
+broad; the original raw inventories remain unchanged. The vendor-unfixed
+libxml2 CRITICAL remains visible and is not waived by a successful fixable gate.
+
+Fresh strict package audits cover 92 runtime, 106 development and 114 SDK packages
+with zero skipped packages/known vulnerabilities; npm audit covers 470 dependencies
+with zero findings. Existing dependency pins and image contents were unchanged.
+
+## Hosted results and corrections
+
+The initial [quality run 50727494123](https://github.com/PatrikSi/threatlens/actions/runs/50727494123)
+uses PR source `a90a6e28`. Its completed frontend/build, Chromium/Firefox/WebKit,
+Python/JavaScript CodeQL, OpenSearch contract, PostgreSQL migration and complete
+AMD64 stack/material/proxy/research/image-scan jobs pass. At the 04:32 UTC initial snapshot, the three backend lanes
+were still running; the linked run records subsequent outcomes. The separate
+[security run 50727494255](https://github.com/PatrikSi/threatlens/actions/runs/50727494255)
+passes 103 evidence-control tests, project-configured lint, the actual four-canary
+check and zero-finding PR changes scan. Scheduled-only jobs correctly skip on PR;
+this is not a published-image or scheduled-regression pass.
+
+Two concrete failures require a new hosted run:
+
+- The thin recovery job omitted locked `httpx`, causing the frozen topology CLI
+  to fail import before its negative-argument test. The actual literal install
+  snippet reproduces the failure in a clean environment. Adding the existing
+  pin passes 309 of 310 selected operations cases, with one explicit host-loss skip;
+  the affected guard and workflow lint also pass independently. No assertion,
+  harness or dependency version was weakened.
+- QEMU ARM64 Redis startup fails its `ARM64-COW-BUG` protection test; PostgreSQL
+  reaches readiness. This is not evidence that native ARM hardware is unsafe,
+  and the guard must not be bypassed. The reviewed correction moves runtime smoke lanes to
+  GitHub's native `ubuntu-24.04-arm` runner, preserving all four image families,
+  all 11 roles and persistence/backup/rollback gates. Its actual hosted execution
+  remains unverified until the new run succeeds. The existing context helper
+  records caller configuration separately from executed transition evidence.
+  [GitHub runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+
+CodeQL alert #35 was independently source-traced and dismissed as a false positive.
+Its sink `item_library.py:63` hashes navigation filters/actor/policy/authority/page
+size. The reported `items.py:176` value is `ApiToken.id`, a UUID primary key
+returned by `deps.py:628` and assigned at 823–828, separate from token/verifier
+material. Session/service-account branches also use credential row IDs. Existing
+request authentication, current read fences and changed/revoked-credential tests
+remain. The specific alert is triaged; the query remains enabled and no product
+hashing behavior changed.
+
+## Publication prerequisite
+
+The source-lock-bound distribution record remains `pending`. It intentionally
+blocks every main/tag platform push until actual release-owner/reviewer decisions
+and source-delivery evidence are recorded. Current source push and PR testing do
+not distribute the new Redis binary image or choose terms on anyone's behalf.
+
+Redis 7.4.12 offers RSALv2 or SSPLv1. Its public standalone server image needs an
+actual delivery-model/license determination and sufficient corresponding-source,
+notice and OS-package delivery arrangements. Existing source/notice archives are
+engineering preparation, rather than legal clearance. See the
+[exact license](https://raw.githubusercontent.com/redis/redis/7.4.12/LICENSE.txt),
+[SSPL text](https://www.mongodb.com/legal/licensing/server-side-public-license),
+[existing gate](../../config/releases/infrastructure-distribution.json) and
+[operator instructions](../reference/security-assurance.md#external-distribution-remains-blocked-pending-owner-disposition).
+The release owner asked why Redis is being republished and whether it should
+remain an upstream dependency. The derivative was a security-maintenance choice,
+not an application requirement. A current official-image alternative is under
+read-only assessment. The official same-patch Bookworm index
+`sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669`
+has zero fixable findings on both architectures in today's complete inventories.
+It retains vendor-unfixed matches, including a MiniZip source-package match that
+[Debian identifies as absent from Bookworm binaries](https://security-tracker.debian.org/tracker/CVE-2023-45853).
+It is a candidate, not runtime-qualified: changing Alpine to Debian changes libc
+and group ownership, and requires actual authentication, AOF migration/rollback
+and native ARM execution checks. Consuming the upstream image would remove our
+Redis-image publication step; it would not remove Redis use/service terms or
+source-delivery obligations of other redistributed components. No license basis or owner/reviewer approval has been
+invented. Next: push the independently reviewed CI corrections and require green
+hosted quality; settle the actual delivery model and distribution prerequisite
+before any main merge or release publication.

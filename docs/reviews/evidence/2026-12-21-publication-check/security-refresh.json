@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "assessed_at": "2026-12-21T04:24:31.274999+00:00",
+  "reviewed_revision": "a90a6e280f10ab941088938db396370230188c39",
+  "image_source_revision": "7c85d552e7c0a5ed3cafec764d817977afe50fed",
+  "version": "2.3.0",
+  "tracked_image_context_diff_from_built_source": [],
+  "platform_scope": "Actual local linux/amd64 only; no registry publication, ARM64 execution or production traffic",
+  "image_identity_evidence": "image-identity.json",
+  "trivy_version": "0.76.2",
+  "database": {
+    "Version": 2,
+    "NextUpdate": "2026-12-22T01:14:49.407887954Z",
+    "UpdatedAt": "2026-12-21T01:14:49.407888215Z",
+    "DownloadedAt": "2026-12-21T04:20:48.573630205Z"
+  },
+  "database_sha256": "efc039f82d14cd460d9c771c36f2b502794ff0be744d2827dc66c0e0d2859fd7",
+  "images": {
+    "backend": {
+      "image": "threatlens-backend:maintenance-7c85d552",
+      "image_id": "sha256:38f5568c3f20f34fcf4d6d7d820b8b3736774c65e7aa311a6836e20707324937",
+      "platform": "linux/amd64",
+      "passed": true,
+      "blocking_findings": 0,
+      "findings": 211,
+      "counts": {
+        "HIGH": 51,
+        "LOW": 68,
+        "MEDIUM": 72,
+        "UNKNOWN": 20
+      },
+      "fixable_matches": 0,
+      "unfixed_matches": 211,
+      "raw_evidence_sha256": {
+        "scan.json": "70ea903b42794cdb9e9211afa925a25346020d1b0958269325e55f8112c83b70",
+        "sbom.spdx.json": "07d101fe3aa9b772badb6be48c2ff7ac9bcdde0d8a93522f0e3684aabbff6336",
+        "inventory.json": "7ab56545cc32a3698d7cadfea5c2ae38c803660903a08577d911412b07d24dc4"
+      }
+    },
+    "web": {
+      "image": "threatlens-web:maintenance-7c85d552",
+      "image_id": "sha256:81b53f4ae8087f05a5962c1917c2c54677629c291d91dc02533856dc59dbba76",
+      "platform": "linux/amd64",
+      "passed": true,
+      "blocking_findings": 0,
+      "findings": 0,
+      "counts": {},
+      "fixable_matches": 0,
+      "unfixed_matches": 0,
+      "raw_evidence_sha256": {
+        "scan.json": "da05b254f2b6a51a020b1feb48022027af51c8cbb56f5d4a0d69750087875033",
+        "sbom.spdx.json": "536092e668e6c8bd96f9e235251f48e6a65b1a54bbfd4e41b3e28423c9155255",
+        "inventory.json": "9825375a748bac741225dd41876677c498d652c5476f9aa9d2caf3cce467f5f8"
+      }
+    },
+    "postgres": {
+      "image": "threatlens-postgres:maintenance-7c85d552",
+      "image_id": "sha256:f573caf79fafc8f3f4fa943fee435e5dfdb5f1ccfadaac5dd485a31b0724b008",
+      "platform": "linux/amd64",
+      "passed": true,
+      "blocking_findings": 0,
+      "findings": 415,
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 73,
+        "LOW": 151,
+        "MEDIUM": 167,
+        "UNKNOWN": 23
+      },
+      "fixable_matches": 1,
+      "unfixed_matches": 414,
+      "raw_evidence_sha256": {
+        "scan.json": "bef588894e77045c2cf5aebbc4381430b832de80deaa69eb6f979dd1c81aff55",
+        "sbom.spdx.json": "6302150f45f48e8c8fba05f840558e520eba779122b84a0d5dd7be78c068d01b",
+        "inventory.json": "88a508fd8433ccf56c2ce3655102ca039df8c806972f5a3b3553729a483ab0f6"
+      }
+    },
+    "redis": {
+      "image": "threatlens-redis:maintenance-7c85d552",
+      "image_id": "sha256:7063e8b9442ce5c73d94e4c1e93389def676aca0cbc8759ece92272ef4a1ecd8",
+      "platform": "linux/amd64",
+      "passed": true,
+      "blocking_findings": 0,
+      "findings": 0,
+      "counts": {},
+      "fixable_matches": 0,
+      "unfixed_matches": 0,
+      "raw_evidence_sha256": {
+        "scan.json": "8985f12349cee997e231533bc9f7ad28c9bcb965d14f46510ffa0c3393464486",
+        "sbom.spdx.json": "3cf9b6d23f655bf04bcd6354604145d59ad28c1e9f84acdcab2dc7cb382277a2",
+        "inventory.json": "ee438741ddcc882908da7e3b7e52af74ea068eaf6a34e1594e34e581c69a178c"
+      }
+    }
+  },
+  "package_audits": {
+    "runtime": {
+      "tool": "pip-audit2.10.1",
+      "exit_code": 0,
+      "strict": true,
+      "packages": 92,
+      "skipped_packages": 0,
+      "vulnerability_count": 0,
+      "sha256": "ca126293139f04cc168229fa147bc1e44cc7e405509e1a1bd93dd879030f47a7",
+      "cache": "New isolated HTTP cache for this Dec21 run"
+    },
+    "dev": {
+      "tool": "pip-audit2.10.1",
+      "exit_code": 0,
+      "strict": true,
+      "packages": 106,
+      "skipped_packages": 0,
+      "vulnerability_count": 0,
+      "sha256": "d99a78ad0ec2fc6e208c9652de1c490b2ba50f42708b5be632c4d4b4d622094a",
+      "cache": "New isolated HTTP cache for this Dec21 run"
+    },
+    "sdk": {
+      "tool": "pip-audit2.10.1",
+      "exit_code": 0,
+      "strict": true,
+      "packages": 114,
+      "skipped_packages": 0,
+      "vulnerability_count": 0,
+      "sha256": "a512b27f0543c6a595080b151efb529db728610f0395c526e0ae463e311200a5",
+      "cache": "New isolated HTTP cache for this Dec21 run"
+    },
+    "npm": {
+      "exit_code": 0,
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 115,
+          "dev": 356,
+          "optional": 82,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 470
+        }
+      },
+      "sha256": "61dc29da7fd5271cc058a0c40adf19096f9dc16e2a268301c6801cc9e98fc38e"
+    }
+  },
+  "residuals": [
+    {
+      "id": "CVE-2026-6653",
+      "package": "libxml2",
+      "scanner_severity": "CRITICAL",
+      "vendor_status": "Trixie vulnerable; no-dsa/minor issue per official Debian tracker; no stable fix provided",
+      "application_exploitability": "Not established by package scanner; retained without waiver",
+      "official_source": "https://security-tracker.debian.org/tracker/CVE-2026-6653"
+    },
+    {
+      "ids": [
+        "CVE-2026-156327",
+        "CVE-2026-156328",
+        "CVE-2026-156329",
+        "CVE-2026-156330",
+        "CVE-2026-156331",
+        "CVE-2026-156332",
+        "CVE-2026-156333",
+        "CVE-2026-156334",
+        "CVE-2026-156335"
+      ],
+      "package": "libsqlite3-0",
+      "scanner_severity": "UNKNOWN",
+      "vendor_fix_in_scanner": null,
+      "new_since_dec20": true,
+      "primary_vendor_page_verification": "Individual Debian pages unavailable through web tool; leave as scanner leads, no severity/exploitability assumption"
+    },
+    {
+      "id": "CVE-2026-39824",
+      "scanner_severity": "LOW",
+      "package": "golang.org/x/sys",
+      "fixed_version": "0.44.0",
+      "qualified_platform_disposition": "Not applicable to this Linux gosu binary: official advisory affects only x/sys/windows NewNTUnicodeString; recorded GOOS=linux; retained exact source/vendor archives contain no symbol definition/reference",
+      "policy_exception_added": false,
+      "official_source": "https://vuln.go.dev/ID/GO-2026-5024.json"
+    }
+  ],
+  "distribution_gate": {
+    "schema_version": 1,
+    "publication_allowed": false,
+    "legal_clearance": false,
+    "sources_lock_sha256": "b5ab213f3766ebe3ebcc5e720f36040303be8e6104d718c1a8f53b0fb2f6b3d8",
+    "delivery_model": "public-oci-images-via-ghcr",
+    "scope": "Release-owner engineering prerequisite only; does not accept terms or determine legal rights.",
+    "reason": "External publication is pending actual owner/reviewer determination"
+  },
+  "repository_changes": false,
+  "external_writes": false
+}

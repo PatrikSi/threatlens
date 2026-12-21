@@ -536,7 +536,7 @@ jobs:
           runtime = Path("backend/requirements-lock.txt").read_text().splitlines()
           development = Path("backend/requirements-dev.txt").read_text().splitlines()
           dependencies = [next(line for line in runtime if line.startswith(name + "=="))
-                          for name in ("cryptography", "SQLAlchemy", "PyYAML")]
+                          for name in ("cryptography", "SQLAlchemy", "PyYAML", "httpx")]
           dependencies.extend(next(line for line in development if line.startswith(name + "=="))
                               for name in ("pip", "pytest"))
           subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=:all:",
@@ -652,7 +652,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
     env:
       THREATLENS_DEV_IMAGE_TAG: dev
       THREATLENS_SMOKE_ARCH: ${{ matrix.arch }}
@@ -664,17 +668,11 @@ jobs:
     # These isolated builds consume no test-job artifacts. Run them independently
     # so a test failure does not hide deployment failures in the same candidate.
     if: ${{ toJSON(inputs.run_container_smoke) != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 50
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up ARM64 emulation
-        if: matrix.arch == 'arm64'
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-        with:
-          platforms: arm64
 
       - name: Generate isolated Compose environment
         env:
@@ -733,14 +731,14 @@ jobs:
               "docker-compose.build.yml", "config", "--services",
           ], text=True).splitlines()
           # Qualify every process, including both infrastructure images, on
-          # the requested architecture. ARM64 execution here uses hosted QEMU.
+          # the native architecture selected by the runner matrix.
           services = {
               name: {"platform": os.environ["THREATLENS_SMOKE_PLATFORM"]}
               for name in service_names
           }
           if os.environ["THREATLENS_SMOKE_ARCH"] == "arm64":
-              # Match exact-image publication's QEMU startup allowance. Native
-              # smoke retains the normal deployment health-check budgets.
+              # Native ARM64 retains its bounded startup allowance, with the
+              # same image identity and persistence/restore checks required.
               for name, service in services.items():
                   if name.startswith("worker") or name == "beat":
                       service["healthcheck"] = {
