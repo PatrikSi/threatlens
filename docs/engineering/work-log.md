@@ -1649,3 +1649,24 @@ APT metadata from commit-bound Alpine Git recipes. Only the release-note wording
 and this checkpoint change; source bytes, controls and actual receipts are
 unchanged. Whitespace validation passes. The ensuing full hosted CI must qualify
 the actual final commit before merge; earlier head results remain scoped.
+
+
+## 2026-12-21 — Pin provenance verification for publication recovery
+
+Main80ba publication50751228272 passed every required gate; all three promoted
+indexes and both architecture manifests/configs are anonymously readable. The
+v2.3.0 tag50757158903 passed quality and native runtime checks but stopped in
+read-only promotion preflight. Both backend filesystem/runtime configurations
+match main; two history timestamps changed the OCI digests. No version-tag or
+channel mutation occurred during that failed promotion, and the tag is preserved.
+
+A pinned GitHub CLI2.108.0 installer now verifies the official archive, executable
+and MIT notice, installs only in an explicit task directory and refuses modified
+existing contents. Four focused cases/Ruff and actual official-archive installation
+pass. Independent security review approves both source files; the original main
+provenance also passes the standard verifier with exact source/signer identity.
+No authentication/global configuration was changed.
+
+Next: complete independently reviewed immutable-cohort selection and explicit
+release-qualification evidence, prepare2.3.1 and require new main/tag publication
+gates. User uv.lock/backups/deployments remain untouched.
