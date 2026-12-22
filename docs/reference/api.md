@@ -5,7 +5,7 @@ This file is generated from the live FastAPI OpenAPI schema. Do not edit it by h
 ## Published Contract
 
 - Schema version: `2.3.1`
-- OpenAPI contract anchor: `openapi-sha256:0202ec3b2aa8b0a0af363ece39ed796f41c23af9f9c1b2f3446538d34161e819`
+- OpenAPI contract anchor: `openapi-sha256:fd05042a2ff9e42102376e8197ccf992a94237b500b8a705906ab4115c6b6ac0`
 - API service base path: `/v1`
 - Web proxy base path: `/api/v1`
 - Bundled web proxy publishes only `/api/v1/*` plus `/api/openapi.json`.
@@ -858,6 +858,15 @@ Error responses retain FastAPI's top-level `detail` field for compatibility and 
 - Summary: Public Oidc Settings
 - Auth: none
 - Responses: `200` `application/json` -> OIDCPublicSettingsResponse
+### `POST /v1/auth/passkeys/login`
+- Summary: Complete Passkey Login
+- Auth: none
+- Request body: `application/json` -> PasskeyAssertion
+- Responses: `200` `application/json` -> TokenResponse, `422` `application/json` -> ApiErrorResponse
+### `POST /v1/auth/passkeys/login/options`
+- Summary: Begin Passkey Login
+- Auth: none
+- Responses: `200` `application/json` -> Response Begin Passkey Login V1 Auth Passkeys Login Options Post
 ### `POST /v1/auth/register`
 - Summary: Register
 - Auth: none
@@ -895,6 +904,27 @@ Error responses retain FastAPI's top-level `detail` field for compatibility and 
 - Auth: ApiTokenBearer or SessionCookieAuth
 - Request body: `application/json` -> TOTPSensitiveActionRequest
 - Responses: `200` `application/json` -> TOTPRecoveryCodesResponse, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `GET /v1/auth/security/passkeys`
+- Summary: List Passkeys
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Responses: `200` `application/json` -> PasskeyInventory, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `POST /v1/auth/security/passkeys/enroll`
+- Summary: Complete Passkey Enrollment
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Request body: `application/json` -> PasskeyEnrollment
+- Responses: `200` `application/json` -> PasskeySummary, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `POST /v1/auth/security/passkeys/enroll/options`
+- Summary: Begin Passkey Enrollment
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Request body: `application/json` -> PasskeyProof
+- Responses: `200` `application/json` -> Response Begin Passkey Enrollment V1 Auth Security Passkeys Enroll Options Post, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
+### `DELETE /v1/auth/security/passkeys/{key_id}`
+- Summary: Remove Passkey
+- Auth: ApiTokenBearer or SessionCookieAuth
+- Parameters:
+  - `key_id` (path, required): string
+- Request body: `application/json` -> PasskeyProof
+- Responses: `204`, `401` `application/json` -> ApiErrorResponse, `403` `application/json` -> ApiErrorResponse, `422` `application/json` -> ApiErrorResponse, `503` `application/json` -> ApiErrorResponse
 ### `POST /v1/auth/security/reauthenticate`
 - Summary: Reauthenticate Local Session
 - Auth: ApiTokenBearer or SessionCookieAuth

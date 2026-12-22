@@ -10,7 +10,7 @@
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
     "version": "2.3.1",
-    "x-threatlens-contract-sha256": "0202ec3b2aa8b0a0af363ece39ed796f41c23af9f9c1b2f3446538d34161e819"
+    "x-threatlens-contract-sha256": "fd05042a2ff9e42102376e8197ccf992a94237b500b8a705906ab4115c6b6ac0"
   },
   "servers": [
     {
@@ -4758,6 +4758,379 @@
             "SessionCookieAuth": []
           }
         ]
+      }
+    },
+    "/v1/auth/passkeys/login/options": {
+      "post": {
+        "tags": [
+          "auth",
+          "security"
+        ],
+        "summary": "Begin Passkey Login",
+        "operationId": "begin_passkey_login_v1_auth_passkeys_login_options_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Begin Passkey Login V1 Auth Passkeys Login Options Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/passkeys/login": {
+      "post": {
+        "tags": [
+          "auth",
+          "security"
+        ],
+        "summary": "Complete Passkey Login",
+        "operationId": "complete_passkey_login_v1_auth_passkeys_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyAssertion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/security/passkeys": {
+      "get": {
+        "tags": [
+          "auth",
+          "security"
+        ],
+        "summary": "List Passkeys",
+        "operationId": "list_passkeys_v1_auth_security_passkeys_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyInventory"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or the credential is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated principal is not allowed to perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authorization policy could not be evaluated safely",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiTokenBearer": []
+          },
+          {
+            "SessionCookieAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/auth/security/passkeys/enroll/options": {
+      "post": {
+        "tags": [
+          "auth",
+          "security"
+        ],
+        "summary": "Begin Passkey Enrollment",
+        "operationId": "begin_passkey_enrollment_v1_auth_security_passkeys_enroll_options_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyProof"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Begin Passkey Enrollment V1 Auth Security Passkeys Enroll Options Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or the credential is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated principal is not allowed to perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authorization policy could not be evaluated safely",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiTokenBearer": []
+          },
+          {
+            "SessionCookieAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/auth/security/passkeys/enroll": {
+      "post": {
+        "tags": [
+          "auth",
+          "security"
+        ],
+        "summary": "Complete Passkey Enrollment",
+        "operationId": "complete_passkey_enrollment_v1_auth_security_passkeys_enroll_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyEnrollment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeySummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or the credential is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated principal is not allowed to perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authorization policy could not be evaluated safely",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiTokenBearer": []
+          },
+          {
+            "SessionCookieAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/auth/security/passkeys/{key_id}": {
+      "delete": {
+        "tags": [
+          "auth",
+          "security"
+        ],
+        "summary": "Remove Passkey",
+        "operationId": "remove_passkey_v1_auth_security_passkeys__key_id__delete",
+        "security": [
+          {
+            "ApiTokenBearer": []
+          },
+          {
+            "SessionCookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Key Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or the credential is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated principal is not allowed to perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Authorization policy could not be evaluated safely",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/auth/oidc/settings": {
@@ -48651,6 +49024,42 @@
         ],
         "title": "ArticleResponse"
       },
+      "AssertionData": {
+        "properties": {
+          "clientDataJSON": {
+            "type": "string",
+            "maxLength": 8192,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Clientdatajson"
+          },
+          "userHandle": {
+            "type": "string",
+            "maxLength": 86,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Userhandle"
+          },
+          "authenticatorData": {
+            "type": "string",
+            "maxLength": 8192,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Authenticatordata"
+          },
+          "signature": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Signature"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clientDataJSON",
+          "userHandle",
+          "authenticatorData",
+          "signature"
+        ],
+        "title": "AssertionData"
+      },
       "AssessmentCommand": {
         "properties": {
           "reason": {
@@ -49793,6 +50202,11 @@
       },
       "CurrentAuthenticationResponse": {
         "properties": {
+          "passkeys_enabled": {
+            "type": "boolean",
+            "title": "Passkeys Enabled",
+            "default": false
+          },
           "credential_kind": {
             "type": "string",
             "enum": [
@@ -61437,6 +61851,188 @@
         ],
         "title": "OperationsWorkerTopologyResponse"
       },
+      "PasskeyAssertion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 1364,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Id"
+          },
+          "rawId": {
+            "type": "string",
+            "maxLength": 1364,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Rawid"
+          },
+          "type": {
+            "type": "string",
+            "const": "public-key",
+            "title": "Type"
+          },
+          "response": {
+            "$ref": "#/components/schemas/AssertionData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rawId",
+          "type",
+          "response"
+        ],
+        "title": "PasskeyAssertion"
+      },
+      "PasskeyEnrollment": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/PasskeyRegistration"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "credential"
+        ],
+        "title": "PasskeyEnrollment"
+      },
+      "PasskeyInventory": {
+        "properties": {
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/PasskeySummary"
+            },
+            "type": "array",
+            "title": "Keys"
+          },
+          "mfa_required": {
+            "type": "boolean",
+            "title": "Mfa Required"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keys",
+          "mfa_required",
+          "limit"
+        ],
+        "title": "PasskeyInventory"
+      },
+      "PasskeyProof": {
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "format": "password",
+            "title": "Current Password",
+            "writeOnly": true
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 48
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_password"
+        ],
+        "title": "PasskeyProof"
+      },
+      "PasskeyRegistration": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 1364,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Id"
+          },
+          "rawId": {
+            "type": "string",
+            "maxLength": 1364,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Rawid"
+          },
+          "type": {
+            "type": "string",
+            "const": "public-key",
+            "title": "Type"
+          },
+          "response": {
+            "$ref": "#/components/schemas/RegistrationData"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rawId",
+          "type",
+          "response"
+        ],
+        "title": "PasskeyRegistration"
+      },
+      "PasskeySummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "rp_id": {
+            "type": "string",
+            "title": "Rp Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "rp_id",
+          "created_at",
+          "last_used_at"
+        ],
+        "title": "PasskeySummary"
+      },
       "PermissionResponse": {
         "properties": {
           "id": {
@@ -62488,8 +63084,35 @@
         ],
         "title": "RegisterRequest"
       },
+      "RegistrationData": {
+        "properties": {
+          "clientDataJSON": {
+            "type": "string",
+            "maxLength": 8192,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Clientdatajson"
+          },
+          "attestationObject": {
+            "type": "string",
+            "maxLength": 65536,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Attestationobject"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clientDataJSON",
+          "attestationObject"
+        ],
+        "title": "RegistrationData"
+      },
       "RegistrationSettingsResponse": {
         "properties": {
+          "passkeys_enabled": {
+            "type": "boolean",
+            "title": "Passkeys Enabled",
+            "default": false
+          },
           "allow_self_registration": {
             "type": "boolean",
             "title": "Allow Self Registration"
@@ -72478,6 +73101,11 @@
             "title": "Role Managed By",
             "default": "local"
           },
+          "oidc_role_override": {
+            "type": "boolean",
+            "title": "Oidc Role Override",
+            "default": false
+          },
           "mfa_enabled": {
             "type": "boolean",
             "title": "Mfa Enabled",
@@ -72831,6 +73459,18 @@
               }
             ],
             "title": "Role"
+          },
+          "oidc_role_override": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oidc Role Override",
+            "description": "Select local base-role control for an SSO-provisioned account. Requires an explicit role and security version. Release with viewer."
           },
           "is_active": {
             "anyOf": [
