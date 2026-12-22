@@ -21,6 +21,7 @@ export interface AdminUser extends User {
   oidc_last_login_at: string | null
   password_managed_by: 'local' | 'oidc'
   role_managed_by: 'local' | 'oidc'
+  oidc_role_override?: boolean
   identity_linked?: boolean
   sso_sign_in_available?: boolean
   oidc_identity_status?:
@@ -199,6 +200,7 @@ export interface UserCreateRequest {
 }
 
 export interface UserUpdateRequest {
+  oidc_role_override?: boolean
   expected_security_version?: number
   email?: string
   password?: string

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { OidcRoleSource } from './OidcRoleSource'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { CopyableIdentifier } from '../components/CopyableIdentifier'
 import type { AdminUser, User, UserUpdateRequest } from '../types/api'
@@ -273,6 +274,14 @@ export function UserDirectoryRow({
             </button>
           </div>
 
+          <OidcRoleSource
+            key={user.id + '-' + user.security_version}
+            user={user}
+            canManage={canManage}
+            actingUser={actingUser}
+            disabled={saving || Boolean(settingsConflict || settingsConfirmation)}
+            onSave={onSave}
+          />
           <div className="mt-3 border-t border-slate/15 pt-3 dark:border-cyan-900/30">
             <p className="text-xs font-semibold text-slate dark:text-slate-300">
               Sign-in methods

@@ -151,6 +151,9 @@ class ExternalIdentity(Base):
     last_login_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    manual_base_role: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false", nullable=False,
+    )
     role_sync_provenance: Mapped[str | None] = mapped_column(String(16), nullable=True)
     role_sync_previous_role: Mapped[str | None] = mapped_column(
         String(32), nullable=True

@@ -136,7 +136,7 @@ def authenticate_oidc_identity(
     cleared_investigation_assignments = 0
     mapped_role = (
         resolve_oidc_role(provider, oidc_claims.claims)
-        if provider.sync_roles_on_login
+        if provider.sync_roles_on_login and not identity.manual_base_role
         else None
     )
     if mapped_role is not None and user.role != mapped_role:

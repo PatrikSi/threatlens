@@ -351,6 +351,9 @@ def update_user(
 
     management = load_user_management_context(db, user.id)
     _ensure_locally_managed_changes(user, payload, management)
+    if payload.oidc_role_override is not None:
+        _validate_role_source_change(user, admin, payload, management)
+        access_state_changed = True
 
     email_before_update = user.email
     normalized_email = payload.email.lower() if payload.email is not None else None
@@ -435,21 +438,10 @@ def update_user(
             error_code="investigation_owner_reassignment_required",
             error_context={"affected_investigation_count": affected_count},
         ) from exc
-    should_rotate_auth_tokens = payload.password is not None or email_changed
+    should_rotate_auth_tokens = payload.password is not None or email_changed or access_state_changed
     revoked_api_tokens = 0
     revoked_auth_sessions = 0
-    oidc_role_provenance_cleared = False
-
-    if payload.role is not None:
-        if payload.role != user.role:
-            should_rotate_auth_tokens = True
-        user.role = payload.role
-        if (
-            management.identity is not None
-            and management.identity.role_sync_provenance is not None
-        ):
-            clear_oidc_role_provenance(management.identity)
-            oidc_role_provenance_cleared = True
+    oidc_role_provenance_cleared = _apply_base_role(user, payload, management)
 
     if normalized_email is not None:
         existing = db.scalar(
@@ -525,6 +517,7 @@ def update_user(
             "revoked_auth_sessions": int(revoked_auth_sessions),
             "cleared_investigation_assignments": investigation_access.cleared_assignment_count,
             "oidc_role_provenance_cleared": oidc_role_provenance_cleared,
+            "oidc_role_override": payload.oidc_role_override,
         },
     )
     try:
@@ -712,6 +705,40 @@ def reset_user_mfa(
     )
 
 
+def _apply_base_role(
+    user: User, payload: UserUpdateRequest, management: UserManagementContext
+) -> bool:
+    if payload.role is None:
+        return False
+    user.role = payload.role
+    identity = management.identity
+    if identity is None:
+        return False
+    if payload.oidc_role_override is not None:
+        identity.manual_base_role = payload.oidc_role_override
+    if identity.role_sync_provenance is None:
+        return False
+    clear_oidc_role_provenance(identity)
+    return True
+
+
+def _validate_role_source_change(
+    user: User, admin: User, payload: UserUpdateRequest, management: UserManagementContext
+) -> None:
+    if admin.id == user.id:
+        raise HTTPException(403, "Another administrator must change your role source.")
+    if (
+        user.provisioning_source != PROVISIONING_SOURCE_OIDC
+        or management.identity is None
+        or management.identity.manual_base_role == payload.oidc_role_override
+    ):
+        raise HTTPException(409, "Refresh the linked SSO account and review its base role source.")
+    if payload.role is None or payload.expected_security_version is None:
+        raise HTTPException(422, "Choose an explicit base role and provide the current security version.")
+    if payload.oidc_role_override is False and payload.role != "viewer":
+        raise HTTPException(422, "Use Viewer when releasing a manual base role.")
+
+
 def _ensure_locally_managed_changes(
     user: User,
     payload: UserUpdateRequest,
@@ -743,6 +770,7 @@ def _ensure_locally_managed_changes(
         payload.role is not None
         and payload.role != user.role
         and management.role_managed_by == "oidc"
+        and payload.oidc_role_override is not True
     ):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -791,6 +819,7 @@ def _user_admin_response(
         credential_management_source=management.password_managed_by(user),
         password_managed_by=management.password_managed_by(user),
         role_managed_by=management.role_managed_by,
+        oidc_role_override=bool(identity and identity.manual_base_role),
         mfa_enabled=management.mfa_enabled,
         mfa_confirmed_at=management.mfa_confirmed_at,
         active_session_count=management.active_session_count,

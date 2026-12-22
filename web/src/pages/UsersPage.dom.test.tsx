@@ -712,6 +712,30 @@ describe('UsersPage DOM workflows', () => {
     expect(view.querySelector('#user-reset-password-user-1')).toBeNull()
   })
 
+  it.each([true, false])('confirms versioned per-account SSO base role control from override=%s', (releasing) => {
+    usersPageDomMocks.usersData[0] = {
+      ...usersPageDomMocks.usersData[0],
+      identity_linked: true, provisioning_source: 'oidc', password_login_enabled: false,
+      authentication_methods: ['oidc'], password_managed_by: 'oidc',
+      role_managed_by: releasing ? 'local' : 'oidc', oidc_role_override: releasing, security_version: 12,
+    }
+    renderPage()
+    const clickButton = (text: string) => {
+      act(() => Array.from(document.querySelectorAll('button')).find((b) => b.textContent === text)!.click())
+    }
+    clickButton('Manage')
+    clickButton(releasing ? 'Release base role override' : 'Override SSO base role')
+    if (!releasing) {
+      act(() => setSelectValue(document.querySelector<HTMLSelectElement>('select[aria-label="Local base role"]')!, 'admin'))
+      expect(pageText()).toContain('grants administrator access')
+    }
+    clickButton(releasing ? 'Release override' : 'Assign base role')
+    expect(usersPageDomMocks.mutate).toHaveBeenCalledWith({
+      id: 'user-1',
+      body: { expected_security_version: 12, role: releasing ? 'viewer' : 'admin', oidc_role_override: !releasing },
+    })
+  })
+
   it('requires administrator reauthentication and a reason before resetting local MFA', async () => {
     usersPageDomMocks.usersData[0] = {
       ...usersPageDomMocks.usersData[0],

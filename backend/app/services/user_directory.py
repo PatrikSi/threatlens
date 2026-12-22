@@ -37,6 +37,7 @@ class UserManagementContext:
             and self.provider is not None
             and self.provider.enabled
             and self.provider.sync_roles_on_login
+            and not self.identity.manual_base_role
         ):
             return "oidc"
         return "local"

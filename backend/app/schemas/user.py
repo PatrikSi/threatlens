@@ -44,6 +44,11 @@ class UserUpdateRequest(BaseModel):
         json_schema_extra={"format": "password", "writeOnly": True},
     )
     role: RoleValue | None = None
+    oidc_role_override: bool | None = Field(
+        default=None,
+        strict=True,
+        description="Select local base-role control for an SSO-provisioned account. Requires an explicit role and security version. Release with viewer.",
+    )
     is_active: bool | None = None
     is_approved: bool | None = None
 
@@ -72,6 +77,7 @@ class UserAdminResponse(BaseModel):
     credential_management_source: ManagementSource = "local"
     password_managed_by: ManagementSource = "local"
     role_managed_by: ManagementSource = "local"
+    oidc_role_override: bool = False
     mfa_enabled: bool = False
     mfa_confirmed_at: datetime | None = None
     active_session_count: int = Field(default=0, ge=0)

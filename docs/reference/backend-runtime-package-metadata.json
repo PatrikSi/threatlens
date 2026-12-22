@@ -363,6 +363,36 @@
     ]
   },
   {
+    "name": "cbor2",
+    "version": "6.3.0",
+    "license": "MIT",
+    "license_source": "license_expression",
+    "summary": "CBOR (de)serializer with extensive tag support",
+    "metadata_license_expression": "MIT",
+    "license_files": [
+      "LICENSE.txt"
+    ],
+    "notice_files": [],
+    "redistribution_files": [
+      {
+        "kind": "license",
+        "file_name": "LICENSE.txt",
+        "source_path": "cbor2-6.3.0.dist-info/licenses/LICENSE.txt",
+        "artifact_path": "cbor2/6.3.0/cbor2-6.3.0.dist-info/licenses/LICENSE.txt",
+        "sha256": "a6afd126d8f545a15166a22f25fadff4b9fb4978bbdd17e97d97d950b66d2fef"
+      }
+    ],
+    "project_urls": [
+      "Changelog, https://cbor2.readthedocs.io/en/latest/versionhistory.html",
+      "Documentation, https://cbor2.readthedocs.org/en/latest/",
+      "Source Code, https://github.com/agronholm/cbor2",
+      "Issue Tracker, https://github.com/agronholm/cbor2/issues"
+    ],
+    "metadata_license_files": [
+      "LICENSE.txt"
+    ]
+  },
+  {
     "name": "celery",
     "version": "5.7.0",
     "license": "BSD-3-Clause",
@@ -1765,6 +1795,71 @@
     ]
   },
   {
+    "name": "pyasn1",
+    "version": "0.6.5",
+    "license": "BSD-2-Clause",
+    "license_source": "license",
+    "summary": "Pure-Python implementation of ASN.1 types and DER/BER/CER codecs (X.208)",
+    "metadata_license": "BSD-2-Clause",
+    "license_files": [
+      "LICENSE.rst"
+    ],
+    "notice_files": [],
+    "redistribution_files": [
+      {
+        "kind": "license",
+        "file_name": "LICENSE.rst",
+        "source_path": "pyasn1-0.6.5.dist-info/licenses/LICENSE.rst",
+        "artifact_path": "pyasn1/0.6.5/pyasn1-0.6.5.dist-info/licenses/LICENSE.rst",
+        "sha256": "2aad5fc00f705c4a1addb83eed10a6a75d286a3779f0cf8519d87e62bc4735fd"
+      }
+    ],
+    "project_urls": [
+      "Homepage, https://github.com/pyasn1/pyasn1",
+      "Documentation, https://pyasn1.readthedocs.io",
+      "Source, https://github.com/pyasn1/pyasn1",
+      "Issues, https://github.com/pyasn1/pyasn1/issues",
+      "Changelog, https://pyasn1.readthedocs.io/en/latest/changelog.html"
+    ],
+    "metadata_license_files": [
+      "LICENSE.rst"
+    ]
+  },
+  {
+    "name": "pyasn1_modules",
+    "version": "0.4.2",
+    "license": "BSD",
+    "license_source": "license",
+    "summary": "A collection of ASN.1-based protocols modules",
+    "home_page": "https://github.com/pyasn1/pyasn1-modules",
+    "author": "Ilya Etingof",
+    "metadata_license": "BSD",
+    "license_files": [
+      "LICENSE.txt"
+    ],
+    "notice_files": [],
+    "redistribution_files": [
+      {
+        "kind": "license",
+        "file_name": "LICENSE.txt",
+        "source_path": "pyasn1_modules-0.4.2.dist-info/licenses/LICENSE.txt",
+        "artifact_path": "pyasn1_modules/0.4.2/pyasn1_modules-0.4.2.dist-info/licenses/LICENSE.txt",
+        "sha256": "2aad5fc00f705c4a1addb83eed10a6a75d286a3779f0cf8519d87e62bc4735fd"
+      }
+    ],
+    "project_urls": [
+      "Source, https://github.com/pyasn1/pyasn1-modules",
+      "Issues, https://github.com/pyasn1/pyasn1-modules/issues",
+      "Changelog, https://github.com/pyasn1/pyasn1-modules/blob/master/CHANGES.txt"
+    ],
+    "license_classifiers": [
+      "License :: OSI Approved :: BSD License"
+    ],
+    "metadata_license_files": [
+      "LICENSE.txt"
+    ]
+  },
+  {
     "name": "pycparser",
     "version": "3.12",
     "license": "BSD-3-Clause",
@@ -1946,6 +2041,35 @@
       "Documentation, https://pymisp.readthedocs.io",
       "Repository, https://github.com/MISP/PyMISP",
       "issues, https://github.com/MISP/PyMISP/issues"
+    ],
+    "metadata_license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "name": "pyOpenSSL",
+    "version": "26.5.1",
+    "license": "Apache-2.0",
+    "license_source": "license",
+    "summary": "Python wrapper module around the OpenSSL library",
+    "home_page": "https://pyopenssl.org/",
+    "author": "The pyOpenSSL developers",
+    "metadata_license": "Apache-2.0",
+    "license_files": [
+      "LICENSE"
+    ],
+    "notice_files": [],
+    "redistribution_files": [
+      {
+        "kind": "license",
+        "file_name": "LICENSE",
+        "source_path": "pyopenssl-26.5.1.dist-info/licenses/LICENSE",
+        "artifact_path": "pyOpenSSL/26.5.1/pyopenssl-26.5.1.dist-info/licenses/LICENSE",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      }
+    ],
+    "project_urls": [
+      "Source, https://github.com/pyca/pyopenssl"
     ],
     "metadata_license_files": [
       "LICENSE"
@@ -2902,6 +3026,33 @@
     ],
     "license_classifiers": [
       "License :: OSI Approved :: MIT License"
+    ],
+    "metadata_license_files": [
+      "LICENSE"
+    ]
+  },
+  {
+    "name": "webauthn",
+    "version": "3.1.0",
+    "license": "BSD-3-Clause",
+    "license_source": "license_expression",
+    "summary": "Pythonic WebAuthn",
+    "metadata_license_expression": "BSD-3-Clause",
+    "license_files": [
+      "LICENSE"
+    ],
+    "notice_files": [],
+    "redistribution_files": [
+      {
+        "kind": "license",
+        "file_name": "LICENSE",
+        "source_path": "webauthn-3.1.0.dist-info/licenses/LICENSE",
+        "artifact_path": "webauthn/3.1.0/webauthn-3.1.0.dist-info/licenses/LICENSE",
+        "sha256": "5922ad23a214080d72535c733f69aa36de0f0135f7e5859239758a550042de81"
+      }
+    ],
+    "project_urls": [
+      "Homepage, https://github.com/duo-labs/py_webauthn"
     ],
     "metadata_license_files": [
       "LICENSE"

@@ -100,6 +100,7 @@ from app.models.lifecycle import (
     LifecyclePreview,
     LifecycleRun,
 )
+from app.models.passkey import UserPasskey
 from app.models.mfa import MFALoginChallenge, UserRecoveryCode, UserTOTPCredential
 from app.models.notification_webhook import NotificationWebhook
 from app.models.webhook_credential import WebhookCredentialProfile
@@ -260,6 +261,7 @@ __all__ = [
     "LifecycleRun",
     "LifecycleScanCursor",
     "LifecyclePruningRecord",
+    "UserPasskey",
     "MFALoginChallenge",
     "NotificationWebhook",
     "WebhookCredentialProfile",
