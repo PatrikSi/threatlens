@@ -1,0 +1,1880 @@
+{
+  "database_update": "2026-12-22T13:16:59.982225113Z",
+  "native_scans": [
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "7dc25f40f78dbd417a8243bc3105818b23fd64bdf49a047fb9d3a93a6abbd21f",
+      "severity": {
+        "HIGH": 61,
+        "LOW": 87,
+        "MEDIUM": 102,
+        "UNKNOWN": 19
+      },
+      "subject": "threatlens-backend:hardening-639af521"
+    },
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "0dc2bafca433664e806417b187c2436df03a9873b080722c979c312cf49eef75",
+      "severity": {
+        "CRITICAL": 1,
+        "HIGH": 81,
+        "LOW": 152,
+        "MEDIUM": 159,
+        "UNKNOWN": 23
+      },
+      "subject": "threatlens-postgres:hardening-639af521"
+    },
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "86e27a427dbc9cb2c017b6b573170dc3878168398d64620916a2c1c1fd4dcab2",
+      "severity": {},
+      "subject": "threatlens-web:hardening-639af521"
+    },
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "d30b463b8fcb3fec6680730ebcec50b8a396c73cc5c750c5323f1e143e684be3",
+      "severity": {
+        "HIGH": 61,
+        "LOW": 87,
+        "MEDIUM": 102,
+        "UNKNOWN": 19
+      },
+      "subject": "threatlens-backend:hardening-dc8f4fe9"
+    },
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "47e889b7ed9640f3a1f566828fa5855908a6871efcf1ea54a78a12036f6d825d",
+      "severity": {
+        "CRITICAL": 1,
+        "HIGH": 81,
+        "LOW": 152,
+        "MEDIUM": 159,
+        "UNKNOWN": 23
+      },
+      "subject": "threatlens-postgres:hardening-dc8f4fe9"
+    },
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "2b82f8726aaff18fd9becd91178fd57c82465980f0bd2a12a646763f384049e2",
+      "severity": {},
+      "subject": "threatlens-web:hardening-dc8f4fe9"
+    },
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "8985dc675a8e4c105a5e6787f7ee03991141216b15874aac8dd6967ccd8ff6f7",
+      "severity": {
+        "HIGH": 61,
+        "LOW": 87,
+        "MEDIUM": 102,
+        "UNKNOWN": 19
+      },
+      "subject": "threatlens-backend:hardening-e35896bb"
+    },
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "e0ff2200da685d604535cdf1003e92565f57e58f8f4898c948fa16ea0dfbca14",
+      "severity": {
+        "CRITICAL": 1,
+        "HIGH": 81,
+        "LOW": 152,
+        "MEDIUM": 159,
+        "UNKNOWN": 23
+      },
+      "subject": "threatlens-postgres:hardening-e35896bb"
+    },
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "c36b3edcf3706127aea81f81630e8d46dc29186a9e8523034770a18f682c4a75",
+      "severity": {},
+      "subject": "threatlens-web:hardening-e35896bb"
+    },
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "cc3dc7d2c3432432db8836294e393b42bca15328f55265f98e1a7f5dbde35d04",
+      "severity": {
+        "HIGH": 61,
+        "LOW": 87,
+        "MEDIUM": 102,
+        "UNKNOWN": 19
+      },
+      "subject": "threatlens-backend:hardening-ef67780b"
+    },
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "5275016876a0cf858d49adfd8da166379c20603cab72ea950d16aa064514aeb2",
+      "severity": {
+        "CRITICAL": 1,
+        "HIGH": 81,
+        "LOW": 152,
+        "MEDIUM": 159,
+        "UNKNOWN": 23
+      },
+      "subject": "threatlens-postgres:hardening-ef67780b"
+    },
+    {
+      "fixable_high_critical": 0,
+      "scan_sha256": "4d88060b32997419752c43de777ac56103b423d64446eae5d929feff0be3f63e",
+      "severity": {},
+      "subject": "threatlens-web:hardening-ef67780b"
+    }
+  ],
+  "runs": [
+    {
+      "admission": [
+        {
+          "acceptance_ms": 787.86,
+          "lag_ms": 0.49
+        },
+        {
+          "acceptance_ms": 370.74,
+          "lag_ms": 1.33
+        },
+        {
+          "acceptance_ms": 396.32,
+          "lag_ms": 0.86
+        }
+      ],
+      "analyze": false,
+      "cleanup": "verified",
+      "database_profile": "default",
+      "dropped_reads": {
+        "detail": 1
+      },
+      "elapsed_seconds": 60.06,
+      "error": "Missing or unsuccessful reads",
+      "finished": "2026-12-22T20:37:28.842238+00:00",
+      "images": {
+        "docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669": {
+          "architecture": "amd64",
+          "id": "sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669",
+          "revision": null,
+          "version": null
+        },
+        "threatlens-backend:hardening-e35896bb": {
+          "architecture": "amd64",
+          "id": "sha256:5dc6d2733fbdd2d6fd2b72a4285759180c5cf7dfee4827b7975fdbbebde649f3",
+          "revision": "e35896bb096ad9605140850859dbf1410d79321f",
+          "version": "2.3.1"
+        },
+        "threatlens-postgres:hardening-e35896bb": {
+          "architecture": "amd64",
+          "id": "sha256:30ac002b105167666c386f75db52df4dd49a60c3a4562d799d74c7d40ed6e8cb",
+          "revision": "e35896bb096ad9605140850859dbf1410d79321f",
+          "version": "2.3.1"
+        },
+        "threatlens-web:hardening-e35896bb": {
+          "architecture": "amd64",
+          "id": "sha256:ee30adff2af49197a37ccc50852a5c3e4da5b5fb4961630987e4fda4f33c226e",
+          "revision": "e35896bb096ad9605140850859dbf1410d79321f",
+          "version": "2.3.1"
+        }
+      },
+      "items": 100000,
+      "mix": [
+        "library",
+        "overview",
+        "search",
+        "detail",
+        "series",
+        "graph",
+        "library",
+        "heatmap",
+        "overview",
+        "radar"
+      ],
+      "mode": "measurement",
+      "original_report_sha256": "60a492b66cee4f9a95e9f89258f3dba3457c0bb685cf0716881c339db2302587",
+      "phase": "exercise",
+      "rate": 6,
+      "read_errors": {},
+      "read_ms": {
+        "detail": {
+          "max": 198.1,
+          "p50": 44.97,
+          "p95": 62.79,
+          "p99": 198.1,
+          "samples": 35
+        },
+        "graph": {
+          "max": 1428.65,
+          "p50": 379.98,
+          "p95": 791.72,
+          "p99": 1428.65,
+          "samples": 36
+        },
+        "heatmap": {
+          "max": 198.5,
+          "p50": 40.21,
+          "p95": 52.33,
+          "p99": 198.5,
+          "samples": 36
+        },
+        "library": {
+          "max": 1583.33,
+          "p50": 43.48,
+          "p95": 112.07,
+          "p99": 1583.33,
+          "samples": 72
+        },
+        "overview": {
+          "max": 1430.72,
+          "p50": 406.78,
+          "p95": 669.04,
+          "p99": 1430.72,
+          "samples": 72
+        },
+        "radar": {
+          "max": 973.43,
+          "p50": 266.49,
+          "p95": 425.99,
+          "p99": 973.43,
+          "samples": 36
+        },
+        "search": {
+          "max": 1945.48,
+          "p50": 43.46,
+          "p95": 1415.71,
+          "p99": 1945.48,
+          "samples": 36
+        },
+        "series": {
+          "max": 235.89,
+          "p50": 45.21,
+          "p95": 132.17,
+          "p99": 235.89,
+          "samples": 36
+        }
+      },
+      "readers": 8,
+      "remaining_queues": {
+        "ai": 0,
+        "ai-reports-v2": 0,
+        "ai-reports-v3": 0,
+        "default": 0,
+        "exports-v1": 0,
+        "ingest": 0,
+        "lifecycle-v1": 0,
+        "maintenance": 0,
+        "notifications": 0,
+        "processing": 0
+      },
+      "scheduled_reads": 360,
+      "schema": {
+        "metrics_available": true,
+        "migration": "0133_stats_rollups"
+      },
+      "schema_version": 1,
+      "seconds": 60,
+      "seed_seconds": 25.92,
+      "service_peaks": {
+        "api": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 324431872,
+          "restarts": 0
+        },
+        "beat": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 402653184,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 108863488,
+          "restarts": 0
+        },
+        "db": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 1578303488,
+          "restarts": 0
+        },
+        "provider": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 29155328,
+          "restarts": 0
+        },
+        "redis": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 536870912,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 8921088,
+          "restarts": 0
+        },
+        "source": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 17231872,
+          "restarts": 0
+        },
+        "web": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 134217728,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 7864320,
+          "restarts": 0
+        },
+        "worker": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 750440448,
+          "restarts": 0
+        },
+        "worker-ai": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 407207936,
+          "restarts": 0
+        },
+        "worker-exports": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 275750912,
+          "restarts": 0
+        },
+        "worker-maintenance": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 805306368,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 317038592,
+          "restarts": 0
+        },
+        "worker-notifications": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 712335360,
+          "restarts": 0
+        }
+      },
+      "start_delay_ms": {
+        "max": 14.24,
+        "p50": 0.22,
+        "p95": 0.33,
+        "p99": 2.35,
+        "samples": 359
+      },
+      "started": "2026-12-22T20:34:41.743170+00:00",
+      "status": "failed",
+      "successful_reads": 359,
+      "successful_reads_per_second": 5.98,
+      "tag": "hardening-e35896bb",
+      "visible_after": 95467,
+      "visible_before": 95455,
+      "workers": {
+        "articles": 12,
+        "by_batch": [
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          }
+        ],
+        "errors": 0,
+        "ingested": 12,
+        "processed": 12,
+        "provider_calls": 6,
+        "research_ready": 3,
+        "settle_seconds": 1.2
+      }
+    },
+    {
+      "admission": [
+        {
+          "acceptance_ms": 643.79,
+          "lag_ms": 0.43
+        },
+        {
+          "acceptance_ms": 252.01,
+          "lag_ms": 0.14
+        },
+        {
+          "acceptance_ms": 261.93,
+          "lag_ms": 0.2
+        }
+      ],
+      "analyze": false,
+      "cleanup": "verified",
+      "database_profile": "default",
+      "dropped_reads": {},
+      "elapsed_seconds": 60.0,
+      "finished": "2026-12-22T20:41:27.625722+00:00",
+      "images": {
+        "docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669": {
+          "architecture": "amd64",
+          "id": "sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669",
+          "revision": null,
+          "version": null
+        },
+        "threatlens-backend:hardening-639af521": {
+          "architecture": "amd64",
+          "id": "sha256:a9795f18d94d90cc3e75c1207c04042d0a22c940d11498de69de8e7275b5de26",
+          "revision": "639af5212d7dd051fd9fa4e9deae265dae4cab58",
+          "version": "2.3.1"
+        },
+        "threatlens-postgres:hardening-639af521": {
+          "architecture": "amd64",
+          "id": "sha256:c9ca814227617e12b540d08675afff38089960f5b9efe2ea431cd281c3f9515b",
+          "revision": "639af5212d7dd051fd9fa4e9deae265dae4cab58",
+          "version": "2.3.1"
+        },
+        "threatlens-web:hardening-639af521": {
+          "architecture": "amd64",
+          "id": "sha256:c0a8929576caa34bfa89c77f0b712f82b19fafc20919b28eb312247c6f4a35c4",
+          "revision": "639af5212d7dd051fd9fa4e9deae265dae4cab58",
+          "version": "2.3.1"
+        }
+      },
+      "items": 100000,
+      "metrics_series": {
+        "credentials": 50,
+        "redis_queue_depth": 10,
+        "runtime_observed_seconds": 1,
+        "work_oldest_seconds": 4,
+        "work_pending": 4
+      },
+      "mix": [
+        "library",
+        "overview",
+        "search",
+        "detail",
+        "series",
+        "graph",
+        "library",
+        "heatmap",
+        "overview",
+        "radar"
+      ],
+      "mode": "measurement",
+      "original_report_sha256": "c57679e711cb61a135a8f4025a311568ca228c40d8dec94c74492f83d988d91a",
+      "phase": "complete",
+      "rate": 6,
+      "read_errors": {},
+      "read_ms": {
+        "detail": {
+          "max": 117.39,
+          "p50": 31.55,
+          "p95": 42.93,
+          "p99": 117.39,
+          "samples": 36
+        },
+        "graph": {
+          "max": 496.98,
+          "p50": 252.18,
+          "p95": 329.39,
+          "p99": 496.98,
+          "samples": 36
+        },
+        "heatmap": {
+          "max": 69.01,
+          "p50": 30.71,
+          "p95": 40.08,
+          "p99": 69.01,
+          "samples": 36
+        },
+        "library": {
+          "max": 608.74,
+          "p50": 31.92,
+          "p95": 82.78,
+          "p99": 608.74,
+          "samples": 72
+        },
+        "overview": {
+          "max": 621.8,
+          "p50": 269.86,
+          "p95": 417.67,
+          "p99": 621.8,
+          "samples": 72
+        },
+        "radar": {
+          "max": 456.9,
+          "p50": 169.68,
+          "p95": 304.27,
+          "p99": 456.9,
+          "samples": 36
+        },
+        "search": {
+          "max": 617.14,
+          "p50": 34.03,
+          "p95": 44.37,
+          "p99": 617.14,
+          "samples": 36
+        },
+        "series": {
+          "max": 62.87,
+          "p50": 33.77,
+          "p95": 51.85,
+          "p99": 62.87,
+          "samples": 36
+        }
+      },
+      "readers": 8,
+      "remaining_queues": {
+        "ai": 0,
+        "ai-reports-v2": 0,
+        "ai-reports-v3": 0,
+        "default": 0,
+        "exports-v1": 0,
+        "ingest": 0,
+        "lifecycle-v1": 0,
+        "maintenance": 0,
+        "notifications": 0,
+        "processing": 0
+      },
+      "scheduled_reads": 360,
+      "schema": {
+        "metrics_available": true,
+        "migration": "0133_stats_rollups"
+      },
+      "schema_version": 1,
+      "seconds": 60,
+      "seed_seconds": 20.27,
+      "service_peaks": {
+        "api": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 331304960,
+          "restarts": 0
+        },
+        "beat": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 402653184,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 108036096,
+          "restarts": 0
+        },
+        "db": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 1533980672,
+          "restarts": 0
+        },
+        "provider": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 29196288,
+          "restarts": 0
+        },
+        "redis": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 536870912,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 8691712,
+          "restarts": 0
+        },
+        "source": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 16936960,
+          "restarts": 0
+        },
+        "web": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 134217728,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 8683520,
+          "restarts": 0
+        },
+        "worker": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 753184768,
+          "restarts": 0
+        },
+        "worker-ai": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 401432576,
+          "restarts": 0
+        },
+        "worker-exports": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 274247680,
+          "restarts": 0
+        },
+        "worker-maintenance": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 805306368,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 316141568,
+          "restarts": 0
+        },
+        "worker-notifications": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 711290880,
+          "restarts": 0
+        }
+      },
+      "start_delay_ms": {
+        "max": 11.88,
+        "p50": 0.21,
+        "p95": 0.37,
+        "p99": 8.14,
+        "samples": 360
+      },
+      "started": "2026-12-22T20:38:45.909476+00:00",
+      "status": "completed",
+      "successful_reads": 360,
+      "successful_reads_per_second": 6.0,
+      "tag": "hardening-639af521",
+      "visible_after": 95467,
+      "visible_before": 95455,
+      "workers": {
+        "articles": 12,
+        "by_batch": [
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          }
+        ],
+        "errors": 0,
+        "ingested": 12,
+        "processed": 12,
+        "provider_calls": 6,
+        "research_ready": 3,
+        "settle_seconds": 0.86
+      }
+    },
+    {
+      "admission": [
+        {
+          "acceptance_ms": 417.52,
+          "lag_ms": 0.44
+        },
+        {
+          "acceptance_ms": 1117.53,
+          "lag_ms": 0.2
+        },
+        {
+          "acceptance_ms": 1225.33,
+          "lag_ms": 0.21
+        }
+      ],
+      "analyze": false,
+      "cleanup": "verified",
+      "database_profile": "default",
+      "dropped_reads": {
+        "detail": 12,
+        "graph": 8,
+        "heatmap": 3,
+        "library": 19,
+        "overview": 6,
+        "radar": 10,
+        "search": 13,
+        "series": 10
+      },
+      "elapsed_seconds": 60.47,
+      "error": "Missing or unsuccessful reads",
+      "finished": "2026-12-22T20:44:35.207992+00:00",
+      "images": {
+        "docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669": {
+          "architecture": "amd64",
+          "id": "sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669",
+          "revision": null,
+          "version": null
+        },
+        "threatlens-backend:hardening-639af521": {
+          "architecture": "amd64",
+          "id": "sha256:a9795f18d94d90cc3e75c1207c04042d0a22c940d11498de69de8e7275b5de26",
+          "revision": "639af5212d7dd051fd9fa4e9deae265dae4cab58",
+          "version": "2.3.1"
+        },
+        "threatlens-postgres:hardening-639af521": {
+          "architecture": "amd64",
+          "id": "sha256:c9ca814227617e12b540d08675afff38089960f5b9efe2ea431cd281c3f9515b",
+          "revision": "639af5212d7dd051fd9fa4e9deae265dae4cab58",
+          "version": "2.3.1"
+        },
+        "threatlens-web:hardening-639af521": {
+          "architecture": "amd64",
+          "id": "sha256:c0a8929576caa34bfa89c77f0b712f82b19fafc20919b28eb312247c6f4a35c4",
+          "revision": "639af5212d7dd051fd9fa4e9deae265dae4cab58",
+          "version": "2.3.1"
+        }
+      },
+      "items": 200000,
+      "mix": [
+        "library",
+        "overview",
+        "search",
+        "detail",
+        "series",
+        "graph",
+        "library",
+        "heatmap",
+        "overview",
+        "radar"
+      ],
+      "mode": "measurement",
+      "original_report_sha256": "96774a574a5c1fb4ba10723d9ef906374eb0d6481834056bbf1bcc00da37821b",
+      "phase": "exercise",
+      "rate": 6,
+      "read_errors": {},
+      "read_ms": {
+        "detail": {
+          "max": 107.21,
+          "p50": 66.12,
+          "p95": 103.99,
+          "p99": 107.21,
+          "samples": 24
+        },
+        "graph": {
+          "max": 4830.14,
+          "p50": 3223.72,
+          "p95": 4459.88,
+          "p99": 4830.14,
+          "samples": 28
+        },
+        "heatmap": {
+          "max": 106.51,
+          "p50": 39.74,
+          "p95": 106.48,
+          "p99": 106.51,
+          "samples": 33
+        },
+        "library": {
+          "max": 129.7,
+          "p50": 55.68,
+          "p95": 118.2,
+          "p99": 129.7,
+          "samples": 53
+        },
+        "overview": {
+          "max": 5298.62,
+          "p50": 3854.82,
+          "p95": 5228.64,
+          "p99": 5298.62,
+          "samples": 66
+        },
+        "radar": {
+          "max": 3187.94,
+          "p50": 2322.2,
+          "p95": 3036.6,
+          "p99": 3187.94,
+          "samples": 26
+        },
+        "search": {
+          "max": 210.68,
+          "p50": 66.7,
+          "p95": 186.3,
+          "p99": 210.68,
+          "samples": 23
+        },
+        "series": {
+          "max": 117.88,
+          "p50": 42.69,
+          "p95": 111.88,
+          "p99": 117.88,
+          "samples": 26
+        }
+      },
+      "readers": 8,
+      "remaining_queues": {
+        "ai": 0,
+        "ai-reports-v2": 0,
+        "ai-reports-v3": 0,
+        "default": 0,
+        "exports-v1": 0,
+        "ingest": 0,
+        "lifecycle-v1": 0,
+        "maintenance": 0,
+        "notifications": 0,
+        "processing": 0
+      },
+      "scheduled_reads": 360,
+      "schema": {
+        "metrics_available": true,
+        "migration": "0133_stats_rollups"
+      },
+      "schema_version": 1,
+      "seconds": 60,
+      "seed_seconds": 40.62,
+      "service_peaks": {
+        "api": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 319864832,
+          "restarts": 0
+        },
+        "beat": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 402653184,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 108400640,
+          "restarts": 0
+        },
+        "db": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 195,
+          "oom_kills": 0,
+          "peak_bytes": 2147487744,
+          "restarts": 0
+        },
+        "provider": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 29155328,
+          "restarts": 0
+        },
+        "redis": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 536870912,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 8499200,
+          "restarts": 0
+        },
+        "source": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 17215488,
+          "restarts": 0
+        },
+        "web": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 134217728,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 7405568,
+          "restarts": 0
+        },
+        "worker": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 753123328,
+          "restarts": 0
+        },
+        "worker-ai": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 407756800,
+          "restarts": 0
+        },
+        "worker-exports": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 273969152,
+          "restarts": 0
+        },
+        "worker-maintenance": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 805306368,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 317022208,
+          "restarts": 0
+        },
+        "worker-notifications": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 711049216,
+          "restarts": 0
+        }
+      },
+      "start_delay_ms": {
+        "max": 7.14,
+        "p50": 0.24,
+        "p95": 0.41,
+        "p99": 1.72,
+        "samples": 279
+      },
+      "started": "2026-12-22T20:41:27.706087+00:00",
+      "status": "failed",
+      "successful_reads": 279,
+      "successful_reads_per_second": 4.61,
+      "tag": "hardening-639af521",
+      "visible_after": 190922,
+      "visible_before": 190910,
+      "workers": {
+        "articles": 12,
+        "by_batch": [
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          }
+        ],
+        "errors": 0,
+        "ingested": 12,
+        "processed": 12,
+        "provider_calls": 6,
+        "research_ready": 3,
+        "settle_seconds": 7.32
+      }
+    },
+    {
+      "admission": [
+        {
+          "acceptance_ms": 349.79,
+          "lag_ms": 0.42
+        },
+        {
+          "acceptance_ms": 274.74,
+          "lag_ms": 0.23
+        },
+        {
+          "acceptance_ms": 290.09,
+          "lag_ms": 1.68
+        }
+      ],
+      "analyze": false,
+      "cleanup": "verified",
+      "database_profile": "large",
+      "dropped_reads": {
+        "library": 1,
+        "overview": 1
+      },
+      "elapsed_seconds": 60.37,
+      "error": "Missing or unsuccessful reads",
+      "finished": "2026-12-22T20:50:14.039354+00:00",
+      "images": {
+        "docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669": {
+          "architecture": "amd64",
+          "id": "sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669",
+          "revision": null,
+          "version": null
+        },
+        "threatlens-backend:hardening-dc8f4fe9": {
+          "architecture": "amd64",
+          "id": "sha256:9a28c7cf4f8701faec53b47f2876b17c5c7ef281701d7bcd245b0c546e3c7cc9",
+          "revision": "dc8f4fe90c43e688f9bb84a97cde0db2e8afba46",
+          "version": "2.3.1"
+        },
+        "threatlens-postgres:hardening-dc8f4fe9": {
+          "architecture": "amd64",
+          "id": "sha256:c59970350af9e7dabc513a85d07acaa78d197f2c619a7c958ef1d98ca20c35e3",
+          "revision": "dc8f4fe90c43e688f9bb84a97cde0db2e8afba46",
+          "version": "2.3.1"
+        },
+        "threatlens-web:hardening-dc8f4fe9": {
+          "architecture": "amd64",
+          "id": "sha256:596dfefb3c739fa8ed8f6a5dd92811a40ab39d7e89e902141ee1506a4bcc35bf",
+          "revision": "dc8f4fe90c43e688f9bb84a97cde0db2e8afba46",
+          "version": "2.3.1"
+        }
+      },
+      "items": 200000,
+      "mix": [
+        "library",
+        "overview",
+        "search",
+        "detail",
+        "series",
+        "graph",
+        "library",
+        "heatmap",
+        "overview",
+        "radar"
+      ],
+      "mode": "measurement",
+      "original_report_sha256": "5f3a3d36f528fefef2f7e3be9ef7d7c3b0524bc5073e833a02cb19d403375844",
+      "phase": "exercise",
+      "rate": 6,
+      "read_errors": {},
+      "read_ms": {
+        "detail": {
+          "max": 87.25,
+          "p50": 32.12,
+          "p95": 61.23,
+          "p99": 87.25,
+          "samples": 36
+        },
+        "graph": {
+          "max": 1933.28,
+          "p50": 521.13,
+          "p95": 1917.74,
+          "p99": 1933.28,
+          "samples": 36
+        },
+        "heatmap": {
+          "max": 70.79,
+          "p50": 31.13,
+          "p95": 56.92,
+          "p99": 70.79,
+          "samples": 36
+        },
+        "library": {
+          "max": 1901.59,
+          "p50": 33.92,
+          "p95": 1050.32,
+          "p99": 1901.59,
+          "samples": 71
+        },
+        "overview": {
+          "max": 2520.24,
+          "p50": 688.07,
+          "p95": 1521.02,
+          "p99": 2520.24,
+          "samples": 71
+        },
+        "radar": {
+          "max": 1160.68,
+          "p50": 574.84,
+          "p95": 1130.37,
+          "p99": 1160.68,
+          "samples": 36
+        },
+        "search": {
+          "max": 2937.25,
+          "p50": 34.89,
+          "p95": 1527.91,
+          "p99": 2937.25,
+          "samples": 36
+        },
+        "series": {
+          "max": 87.38,
+          "p50": 36.55,
+          "p95": 63.02,
+          "p99": 87.38,
+          "samples": 36
+        }
+      },
+      "readers": 8,
+      "remaining_queues": {
+        "ai": 0,
+        "ai-reports-v2": 0,
+        "ai-reports-v3": 0,
+        "default": 0,
+        "exports-v1": 0,
+        "ingest": 0,
+        "lifecycle-v1": 0,
+        "maintenance": 0,
+        "notifications": 0,
+        "processing": 0
+      },
+      "scheduled_reads": 360,
+      "schema": {
+        "metrics_available": true,
+        "migration": "0133_stats_rollups"
+      },
+      "schema_version": 1,
+      "seconds": 60,
+      "seed_seconds": 30.69,
+      "service_peaks": {
+        "api": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 319827968,
+          "restarts": 0
+        },
+        "beat": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 402653184,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 108503040,
+          "restarts": 0
+        },
+        "db": {
+          "cpu_quota": 4.0,
+          "limit_bytes": 4294967296,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 2113368064,
+          "restarts": 0
+        },
+        "provider": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 29151232,
+          "restarts": 0
+        },
+        "redis": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 536870912,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 8503296,
+          "restarts": 0
+        },
+        "source": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 16945152,
+          "restarts": 0
+        },
+        "web": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 134217728,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 7254016,
+          "restarts": 0
+        },
+        "worker": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 752308224,
+          "restarts": 0
+        },
+        "worker-ai": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 401457152,
+          "restarts": 0
+        },
+        "worker-exports": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 274419712,
+          "restarts": 0
+        },
+        "worker-maintenance": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 805306368,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 317083648,
+          "restarts": 0
+        },
+        "worker-notifications": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 711454720,
+          "restarts": 0
+        }
+      },
+      "start_delay_ms": {
+        "max": 9.5,
+        "p50": 0.24,
+        "p95": 0.36,
+        "p99": 0.68,
+        "samples": 358
+      },
+      "started": "2026-12-22T20:47:30.671653+00:00",
+      "status": "failed",
+      "successful_reads": 358,
+      "successful_reads_per_second": 5.93,
+      "tag": "hardening-dc8f4fe9",
+      "visible_after": 190922,
+      "visible_before": 190910,
+      "workers": {
+        "articles": 12,
+        "by_batch": [
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          }
+        ],
+        "errors": 0,
+        "ingested": 12,
+        "processed": 12,
+        "provider_calls": 6,
+        "research_ready": 3,
+        "settle_seconds": 1.25
+      }
+    },
+    {
+      "admission": [
+        {
+          "acceptance_ms": 328.27,
+          "lag_ms": 0.39
+        },
+        {
+          "acceptance_ms": 266.84,
+          "lag_ms": 0.52
+        },
+        {
+          "acceptance_ms": 277.87,
+          "lag_ms": 0.43
+        }
+      ],
+      "analyze": true,
+      "analyze_seconds": 1.14,
+      "cleanup": "verified",
+      "database_profile": "default",
+      "dropped_reads": {},
+      "elapsed_seconds": 60.0,
+      "finished": "2026-12-22T20:54:05.534108+00:00",
+      "images": {
+        "docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669": {
+          "architecture": "amd64",
+          "id": "sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669",
+          "revision": null,
+          "version": null
+        },
+        "threatlens-backend:hardening-ef67780b": {
+          "architecture": "amd64",
+          "id": "sha256:900ed80095c07ce1f337ad51237c9655e12ed21d7c237b0abf1aba4beef03d10",
+          "revision": "ef67780baa11bfa9fea5078ce0b4f73ba615bc97",
+          "version": "2.3.1"
+        },
+        "threatlens-postgres:hardening-ef67780b": {
+          "architecture": "amd64",
+          "id": "sha256:4ff7a8a1875629f3d1ef01966ed353d65444b95b47f394a10c9885581c7c8e16",
+          "revision": "ef67780baa11bfa9fea5078ce0b4f73ba615bc97",
+          "version": "2.3.1"
+        },
+        "threatlens-web:hardening-ef67780b": {
+          "architecture": "amd64",
+          "id": "sha256:f9689caddfaa3ef07b5828809be079116357655daef293b9b4e305933c45781e",
+          "revision": "ef67780baa11bfa9fea5078ce0b4f73ba615bc97",
+          "version": "2.3.1"
+        }
+      },
+      "items": 100000,
+      "metrics_series": {
+        "credentials": 50,
+        "redis_queue_depth": 10,
+        "runtime_observed_seconds": 1,
+        "work_oldest_seconds": 4,
+        "work_pending": 4
+      },
+      "mix": [
+        "library",
+        "overview",
+        "search",
+        "detail",
+        "series",
+        "graph",
+        "library",
+        "heatmap",
+        "overview",
+        "radar"
+      ],
+      "mode": "measurement",
+      "original_report_sha256": "b854a6a41527203b0f57996791a7e61b74ebf2ebfff8fb5d036c67180c97b8e7",
+      "phase": "complete",
+      "rate": 6,
+      "read_errors": {},
+      "read_ms": {
+        "detail": {
+          "max": 52.56,
+          "p50": 31.27,
+          "p95": 43.11,
+          "p99": 52.56,
+          "samples": 36
+        },
+        "graph": {
+          "max": 177.18,
+          "p50": 85.53,
+          "p95": 98.5,
+          "p99": 177.18,
+          "samples": 36
+        },
+        "heatmap": {
+          "max": 43.06,
+          "p50": 30.25,
+          "p95": 37.56,
+          "p99": 43.06,
+          "samples": 36
+        },
+        "library": {
+          "max": 57.76,
+          "p50": 31.14,
+          "p95": 45.07,
+          "p99": 57.76,
+          "samples": 72
+        },
+        "overview": {
+          "max": 156.76,
+          "p50": 123.76,
+          "p95": 146.6,
+          "p99": 156.76,
+          "samples": 72
+        },
+        "radar": {
+          "max": 74.64,
+          "p50": 62.91,
+          "p95": 70.11,
+          "p99": 74.64,
+          "samples": 36
+        },
+        "search": {
+          "max": 51.66,
+          "p50": 32.95,
+          "p95": 49.18,
+          "p99": 51.66,
+          "samples": 36
+        },
+        "series": {
+          "max": 278.48,
+          "p50": 33.0,
+          "p95": 47.39,
+          "p99": 278.48,
+          "samples": 36
+        }
+      },
+      "readers": 8,
+      "remaining_queues": {
+        "ai": 0,
+        "ai-reports-v2": 0,
+        "ai-reports-v3": 0,
+        "default": 0,
+        "exports-v1": 0,
+        "ingest": 0,
+        "lifecycle-v1": 0,
+        "maintenance": 0,
+        "notifications": 0,
+        "processing": 0
+      },
+      "scheduled_reads": 360,
+      "schema": {
+        "metrics_available": true,
+        "migration": "0133_stats_rollups"
+      },
+      "schema_version": 1,
+      "seconds": 60,
+      "seed_seconds": 15.88,
+      "service_peaks": {
+        "api": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 319762432,
+          "restarts": 0
+        },
+        "beat": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 402653184,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 108044288,
+          "restarts": 0
+        },
+        "db": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 1504501760,
+          "restarts": 0
+        },
+        "provider": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 29061120,
+          "restarts": 0
+        },
+        "redis": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 536870912,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 8450048,
+          "restarts": 0
+        },
+        "source": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 17219584,
+          "restarts": 0
+        },
+        "web": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 134217728,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 7458816,
+          "restarts": 0
+        },
+        "worker": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 752721920,
+          "restarts": 0
+        },
+        "worker-ai": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 401231872,
+          "restarts": 0
+        },
+        "worker-exports": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 274034688,
+          "restarts": 0
+        },
+        "worker-maintenance": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 805306368,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 316461056,
+          "restarts": 0
+        },
+        "worker-notifications": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 711061504,
+          "restarts": 0
+        }
+      },
+      "start_delay_ms": {
+        "max": 0.82,
+        "p50": 0.21,
+        "p95": 0.34,
+        "p99": 0.41,
+        "samples": 360
+      },
+      "started": "2026-12-22T20:51:31.377134+00:00",
+      "status": "completed",
+      "successful_reads": 360,
+      "successful_reads_per_second": 6.0,
+      "tag": "hardening-ef67780b",
+      "visible_after": 95467,
+      "visible_before": 95455,
+      "workers": {
+        "articles": 12,
+        "by_batch": [
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          }
+        ],
+        "errors": 0,
+        "ingested": 12,
+        "processed": 12,
+        "provider_calls": 6,
+        "research_ready": 3,
+        "settle_seconds": 0.82
+      }
+    },
+    {
+      "admission": [
+        {
+          "acceptance_ms": 327.73,
+          "lag_ms": 0.46
+        },
+        {
+          "acceptance_ms": 258.57,
+          "lag_ms": 1.44
+        },
+        {
+          "acceptance_ms": 251.45,
+          "lag_ms": 0.29
+        }
+      ],
+      "analyze": true,
+      "analyze_seconds": 1.09,
+      "cleanup": "verified",
+      "database_profile": "default",
+      "dropped_reads": {},
+      "elapsed_seconds": 60.0,
+      "finished": "2026-12-22T20:57:09.840836+00:00",
+      "images": {
+        "docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669": {
+          "architecture": "amd64",
+          "id": "sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669",
+          "revision": null,
+          "version": null
+        },
+        "threatlens-backend:hardening-ef67780b": {
+          "architecture": "amd64",
+          "id": "sha256:900ed80095c07ce1f337ad51237c9655e12ed21d7c237b0abf1aba4beef03d10",
+          "revision": "ef67780baa11bfa9fea5078ce0b4f73ba615bc97",
+          "version": "2.3.1"
+        },
+        "threatlens-postgres:hardening-ef67780b": {
+          "architecture": "amd64",
+          "id": "sha256:4ff7a8a1875629f3d1ef01966ed353d65444b95b47f394a10c9885581c7c8e16",
+          "revision": "ef67780baa11bfa9fea5078ce0b4f73ba615bc97",
+          "version": "2.3.1"
+        },
+        "threatlens-web:hardening-ef67780b": {
+          "architecture": "amd64",
+          "id": "sha256:f9689caddfaa3ef07b5828809be079116357655daef293b9b4e305933c45781e",
+          "revision": "ef67780baa11bfa9fea5078ce0b4f73ba615bc97",
+          "version": "2.3.1"
+        }
+      },
+      "items": 200000,
+      "metrics_series": {
+        "credentials": 50,
+        "redis_queue_depth": 10,
+        "runtime_observed_seconds": 1,
+        "work_oldest_seconds": 4,
+        "work_pending": 4
+      },
+      "mix": [
+        "library",
+        "overview",
+        "search",
+        "detail",
+        "series",
+        "graph",
+        "library",
+        "heatmap",
+        "overview",
+        "radar"
+      ],
+      "mode": "measurement",
+      "original_report_sha256": "84aef34c3b9a3d49d74efb6f1dd318dc09229ac3dddc4479c4659dbc26aa660b",
+      "phase": "complete",
+      "rate": 6,
+      "read_errors": {},
+      "read_ms": {
+        "detail": {
+          "max": 132.49,
+          "p50": 31.84,
+          "p95": 49.09,
+          "p99": 132.49,
+          "samples": 36
+        },
+        "graph": {
+          "max": 127.21,
+          "p50": 113.15,
+          "p95": 125.6,
+          "p99": 127.21,
+          "samples": 36
+        },
+        "heatmap": {
+          "max": 44.35,
+          "p50": 29.79,
+          "p95": 36.37,
+          "p99": 44.35,
+          "samples": 36
+        },
+        "library": {
+          "max": 65.51,
+          "p50": 31.47,
+          "p95": 45.93,
+          "p99": 65.51,
+          "samples": 72
+        },
+        "overview": {
+          "max": 436.65,
+          "p50": 202.27,
+          "p95": 236.39,
+          "p99": 436.65,
+          "samples": 72
+        },
+        "radar": {
+          "max": 130.18,
+          "p50": 85.96,
+          "p95": 122.24,
+          "p99": 130.18,
+          "samples": 36
+        },
+        "search": {
+          "max": 285.31,
+          "p50": 35.67,
+          "p95": 46.59,
+          "p99": 285.31,
+          "samples": 36
+        },
+        "series": {
+          "max": 45.84,
+          "p50": 34.83,
+          "p95": 44.33,
+          "p99": 45.84,
+          "samples": 36
+        }
+      },
+      "readers": 8,
+      "remaining_queues": {
+        "ai": 0,
+        "ai-reports-v2": 0,
+        "ai-reports-v3": 0,
+        "default": 0,
+        "exports-v1": 0,
+        "ingest": 0,
+        "lifecycle-v1": 0,
+        "maintenance": 0,
+        "notifications": 0,
+        "processing": 0
+      },
+      "scheduled_reads": 360,
+      "schema": {
+        "metrics_available": true,
+        "migration": "0133_stats_rollups"
+      },
+      "schema_version": 1,
+      "seconds": 60,
+      "seed_seconds": 35.17,
+      "service_peaks": {
+        "api": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 319823872,
+          "restarts": 0
+        },
+        "beat": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 402653184,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 108007424,
+          "restarts": 0
+        },
+        "db": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 2079002624,
+          "restarts": 0
+        },
+        "provider": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 28999680,
+          "restarts": 0
+        },
+        "redis": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 536870912,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 8179712,
+          "restarts": 0
+        },
+        "source": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 201326592,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 17399808,
+          "restarts": 0
+        },
+        "web": {
+          "cpu_quota": 0.5,
+          "limit_bytes": 134217728,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 7450624,
+          "restarts": 0
+        },
+        "worker": {
+          "cpu_quota": 2.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 752680960,
+          "restarts": 0
+        },
+        "worker-ai": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 404336640,
+          "restarts": 0
+        },
+        "worker-exports": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 2147483648,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 274243584,
+          "restarts": 0
+        },
+        "worker-maintenance": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 805306368,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 316932096,
+          "restarts": 0
+        },
+        "worker-notifications": {
+          "cpu_quota": 1.0,
+          "limit_bytes": 1073741824,
+          "memory_max_events": 0,
+          "oom_kills": 0,
+          "peak_bytes": 711864320,
+          "restarts": 0
+        }
+      },
+      "start_delay_ms": {
+        "max": 7.34,
+        "p50": 0.24,
+        "p95": 0.36,
+        "p99": 0.49,
+        "samples": 360
+      },
+      "started": "2026-12-22T20:54:05.615108+00:00",
+      "status": "completed",
+      "successful_reads": 360,
+      "successful_reads_per_second": 6.0,
+      "tag": "hardening-ef67780b",
+      "visible_after": 190922,
+      "visible_before": 190910,
+      "workers": {
+        "articles": 12,
+        "by_batch": [
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          },
+          {
+            "articles": 4,
+            "errors": 0,
+            "ingested": 4,
+            "processed": 4
+          }
+        ],
+        "errors": 0,
+        "ingested": 12,
+        "processed": 12,
+        "provider_calls": 6,
+        "research_ready": 3,
+        "settle_seconds": 11.93
+      }
+    }
+  ],
+  "trivy_version": "0.76.2"
+}

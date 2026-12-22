@@ -205,6 +205,27 @@ reverts the cache change in the same transaction. Deleting a feed cascades
 to all its counters. Monitor dead tuples, autovacuum, transaction age, lock
 timeouts and storage growth on high-churn installations.
 
+After a large import or restore, [refresh PostgreSQL planner statistics](https://www.postgresql.org/docs/16/populate.html#POPULATE-ANALYZE)
+before measuring read performance. During maintenance, the migration owner
+can run the same targeted refresh used by the [image capacity runner](../reference/image-capacity.md).
+Check for warnings about skipped tables, especially after changing ownership.
+
+```sql
+ANALYZE public.feeds, public.items, public.articles,
+        public.item_classifications, public.item_iocs, public.stats_item_buckets;
+
+SELECT relname, n_live_tup, n_mod_since_analyze, last_analyze, last_autoanalyze
+FROM pg_stat_user_tables
+WHERE schemaname = 'public'
+  AND relname IN ('feeds', 'items', 'articles', 'item_classifications',
+                  'item_iocs', 'stats_item_buckets')
+ORDER BY relname;
+```
+
+This refresh updates query planning estimates. It leaves the cached counts
+unchanged. Keep automatic maintenance enabled and budget extra I/O for the
+refresh. Use the reconciliation query below to check the counts themselves.
+
 After a restore or suspected trigger bypass, the migration owner can check
 for drift with this read-only query. It scans all retained items. Run it in
 a maintenance window and expect zero mismatches.

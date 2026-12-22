@@ -1790,3 +1790,63 @@ on 9b872d83 with the 90bf9e80 image. The same image passed an offline policy
 probe with Compose JSON and secure login settings. No host timer was enabled.
 Next run the full integrated suites and [image capacity procedure](../reference/image-capacity.md).
 The strict Python audit still blocks release. See the advisory above.
+
+## 2026-12-22 — Integrated verification and capacity
+
+Reviewed the application through 639af521, the host tools through ef67780b and
+the isolated evaluator tests at 6e23f52e. The [maintenance record](../reviews/2026-12-22-maintenance.md)
+contains upgrade steps, dependency blockers, remote housekeeping decisions
+and [image measurements](../reviews/evidence/2026-12-22-image-capacity.json).
+Changes since d91b94f4 include the account directory, OIDC role history, IOC
+and investigation projections, incremental publication-date corrections,
+migration tests, type checking and the test-only PDF reader. Independent
+review found two privacy and authorization issues. ccb8b7a0 keeps the first
+raw spelling of a shared indicator out of restricted projections. 827f12b2
+preserves the prior synchronized role when synchronization is paused.
+The revised graphs, Atom fallback, worker settlement checks, monitoring
+validator and planner refresh also received independent read-only review.
+
+- Five isolated pytest groups at 402006c6 using PostgreSQL and Redis produced
+  5,458 passes and five skips. Three optional SDK cases were absent in those
+  groups. With the pinned SDK installed, 119 protocol and two HTTP tests
+  passed. The two remaining opt-ins concern a separate controlled workload
+  and worker death. There was no fault-injection campaign.
+- Follow-up runs passed 104 feed and rollup cases with the Atom correction
+  and 110 PDF, citation and SDK cases with the updated reader. Six new tests
+  at 6e23f52e cover payload bounds and failure responses. Running
+  `pytest tests/unit/test_{bounded_regex,ai_redaction}.py --cov=app.services.bounded_regex --cov-branch`
+  passed 50 tests with 100% coverage on the named module. Overall hosted
+  coverage was not measured locally.
+- The final frontend passed 1,829 tests across 217 files, lint, production
+  build, distribution smoke, bundle limits and browser type checking.
+  Playwright repeated enrollment, sign-in and recovery against a disposable
+  HTTPS server using a Chromium virtual authenticator. Hardware devices
+  and other browsers remain separate qualification targets.
+- `python -m unittest discover -s tests/operations` ran 477 tests with one
+  opt-in skip. The corresponding recovery suite ran 137 with five skips.
+  Separately, four disposable PostgreSQL recovery cases and the scheduled
+  restore drill passed in Docker. A repeat scheduled run with the 639af521
+  image passed. No host-loss simulation or installation of timers took place.
+- An independent check of `scripts/operations/publish_runtime_metrics.sh`
+  reproduced silent loss of one alerting credential row. c81ce452 added
+  `validate_runtime_metrics.py`, a complete 69-series fixture and collector
+  tests. An independent recheck against the real formatter rejected all
+  single-line omissions and duplicates. The capacity runner now checks the
+  same contract with live database and broker observations.
+- `qualify_image_capacity.py --analyze` on the same ef67780b amd64 images
+  completed 360 scheduled reads each at 100k and 200k using default database
+  limits. Overview p95 was 147 ms and 236 ms. The record includes all six
+  attempts, including the three failed schedules without the refresh.
+  Each disposable project verified removal. The 200k peak was close to the
+  memory cap. Repeat on deployment hardware before sizing.
+- Backend Ruff passed and strict mypy passed for 27 configured modules.
+  `check_dependency_environment.py` found no drift among 103 development
+  and three SDK pins. Runtime lock generation, legal inventory comparison,
+  web audit, actionlint and source-size checks passed. Both strict Python
+  audits still report CVE-2026-137940. No exception was applied.
+
+The only live repository setting changed was main protection. All 20 contexts
+and app IDs matched PR 60 check runs. No source was pushed, deployed or tagged.
+The next release step is to resolve the outstanding Pillow advisory, repeat
+the strict audits, PDF checks and image verification, then obtain the required
+hosted checks and independent review of the proposed merge revision.
