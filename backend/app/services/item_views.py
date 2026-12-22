@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException, status
 from sqlalchemy import and_, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from app.models.article import Article
 from app.models.feed import Feed
@@ -178,6 +178,13 @@ def build_item_graph(
     edges: list[ItemGraphEdgeResponse] = []
     seen_edges: set[tuple[str, str, str]] = set()
 
+    # Global IOC recency can include hidden feeds. Do not let those observations
+    # affect which equal-weight links survive a limit under label enforcement.
+    ioc_order = (
+        (ItemIOC.occurrences.desc(), IOC.id, ItemIOC.item_id)
+        if data_access.enforced
+        else (ItemIOC.occurrences.desc(), IOC.last_seen_at.desc(), IOC.id, ItemIOC.item_id)
+    )
     if focus_kind == "item":
         focus_row = (
             base_row
@@ -203,10 +210,10 @@ def build_item_graph(
         )
 
         ioc_rows = db.execute(
-            select(ItemIOC, IOC)
+            select(ItemIOC.occurrences, IOC)
             .join(IOC, IOC.id == ItemIOC.ioc_id)
             .where(ItemIOC.item_id == focus_item.id)
-            .order_by(ItemIOC.occurrences.desc(), IOC.last_seen_at.desc())
+            .order_by(*ioc_order)
             .limit(ioc_limit)
         ).all()
 
@@ -216,7 +223,7 @@ def build_item_graph(
             ioc_ids=selected_ioc_ids,
             data_access=data_access,
         )
-        for link, ioc in ioc_rows:
+        for occurrences, ioc in ioc_rows:
             ioc_node_id = f"ioc:{ioc.id}"
             nodes[ioc_node_id] = _build_ioc_graph_node(
                 ioc,
@@ -232,61 +239,14 @@ def build_item_graph(
                 source=current_focus_node_id,
                 target=ioc_node_id,
                 relation="mentions",
-                weight=max(1.0, float(link.occurrences)),
+                weight=max(1.0, float(occurrences)),
             )
 
-        related_item_scores: dict[uuid.UUID, float] = {}
-        related_item_latest: dict[uuid.UUID, float] = {}
-        related_item_iocs: dict[uuid.UUID, set[uuid.UUID]] = {}
-        edge_weights: dict[tuple[uuid.UUID, uuid.UUID], float] = {}
-
-        if selected_ioc_ids:
-            related_rows = db.execute(
-                select(
-                    ItemIOC.item_id,
-                    ItemIOC.ioc_id,
-                    ItemIOC.occurrences,
-                    Item.first_seen_at,
-                )
-                .join(Item, Item.id == ItemIOC.item_id)
-                .join(Feed, Feed.id == Item.feed_id)
-                .where(
-                    and_(
-                        ItemIOC.ioc_id.in_(selected_ioc_ids),
-                        ItemIOC.item_id != focus_item.id,
-                        Item.first_seen_at >= cutoff,
-                        handling_label_access_predicate(
-                            Feed.handling_label_id,
-                            data_access,
-                        ),
-                    )
-                )
-            ).all()
-
-            for related_item_id, ioc_id, occurrences, first_seen_at in related_rows:
-                related_item_scores[related_item_id] = (
-                    related_item_scores.get(related_item_id, 0.0)
-                    + float(occurrences)
-                    + 1.0
-                )
-                related_item_iocs.setdefault(related_item_id, set()).add(ioc_id)
-                related_item_latest[related_item_id] = max(
-                    related_item_latest.get(related_item_id, 0.0),
-                    first_seen_at.timestamp() if first_seen_at else 0.0,
-                )
-                edge_weights[(related_item_id, ioc_id)] = max(
-                    edge_weights.get((related_item_id, ioc_id), 0.0),
-                    float(occurrences),
-                )
-
-        ranked_related_items = sorted(
-            related_item_scores.keys(),
-            key=lambda candidate_id: (
-                related_item_scores.get(candidate_id, 0.0),
-                related_item_latest.get(candidate_id, 0.0),
-            ),
-            reverse=True,
-        )[:related_item_limit]
+        related_links = _ranked_item_links(
+            db, focus_item_id=focus_item.id, ioc_ids=selected_ioc_ids,
+            cutoff=cutoff, limit=related_item_limit, data_access=data_access,
+        )
+        ranked_related_items = list(related_links)
 
         item_rows = _load_item_graph_rows(
             db,
@@ -306,7 +266,7 @@ def build_item_graph(
                 is_root=related_item_id == item_id,
             )
 
-            for shared_ioc_id in related_item_iocs.get(related_item_id, set()):
+            for shared_ioc_id, occurrences in related_links[related_item_id]:
                 source_node = f"ioc:{shared_ioc_id}"
                 if source_node not in nodes:
                     continue
@@ -316,9 +276,7 @@ def build_item_graph(
                     source=source_node,
                     target=node_id,
                     relation="observed_in",
-                    weight=max(
-                        1.0, edge_weights.get((related_item_id, shared_ioc_id), 1.0)
-                    ),
+                    weight=max(1.0, float(occurrences)),
                 )
     else:
         accessible_observation = (
@@ -374,7 +332,7 @@ def build_item_graph(
                     ),
                 )
             )
-            .order_by(Item.first_seen_at.desc())
+            .order_by(Item.first_seen_at.desc(), Item.id)
             .limit(related_item_limit)
         ).all()
 
@@ -417,7 +375,7 @@ def build_item_graph(
                         ItemIOC.ioc_id != focus_ioc.id,
                     )
                 )
-                .order_by(ItemIOC.occurrences.desc(), IOC.last_seen_at.desc())
+                .order_by(*ioc_order)
                 .limit(ioc_limit * 6)
             ).all()
 
@@ -492,6 +450,51 @@ def build_item_graph(
     )
 
 
+def _ranked_item_links(
+    db: Session,
+    *,
+    focus_item_id: uuid.UUID,
+    ioc_ids: list[uuid.UUID],
+    cutoff: datetime,
+    limit: int,
+    data_access: DataAccessContext,
+) -> dict[uuid.UUID, list[tuple[uuid.UUID, int]]]:
+    """Rank authorized matches in PostgreSQL before expanding their edges.
+
+    The composite link key bounds the returned rows to limit * len(ioc_ids).
+    The score is sum(occurrences + 1), with newest observation then UUID
+    breaking ties. Sum before adding the edge count to avoid int32 overflow.
+    """
+    if not ioc_ids:
+        return {}
+    score = (func.sum(ItemIOC.occurrences) + func.count()).label("score")
+    ranked = (
+        select(Item.id.label("item_id"), Item.first_seen_at, score)
+        .join(ItemIOC, ItemIOC.item_id == Item.id)
+        .join(Feed, Feed.id == Item.feed_id)
+        .where(
+            ItemIOC.ioc_id.in_(ioc_ids),
+            Item.id != focus_item_id,
+            Item.first_seen_at >= cutoff,
+            handling_label_access_predicate(Feed.handling_label_id, data_access),
+        )
+        .group_by(Item.id, Item.first_seen_at)
+        .order_by(score.desc(), Item.first_seen_at.desc(), Item.id)
+        .limit(limit)
+        .cte("ranked_graph_items")
+    )
+    links = (
+        select(ItemIOC.item_id, ItemIOC.ioc_id, ItemIOC.occurrences)
+        .join(ranked, ranked.c.item_id == ItemIOC.item_id)
+        .where(ItemIOC.ioc_id.in_(ioc_ids))
+        .order_by(ranked.c.score.desc(), ranked.c.first_seen_at.desc(), ranked.c.item_id, ItemIOC.ioc_id)
+    )
+    result: dict[uuid.UUID, list[tuple[uuid.UUID, int]]] = {}
+    for item_id, ioc_id, occurrences in db.execute(links):
+        result.setdefault(item_id, []).append((ioc_id, occurrences))
+    return result
+
+
 def _load_item_ioc_values_by_type(
     db: Session, *, item_id: uuid.UUID
 ) -> dict[str, list[str]]:
@@ -544,6 +547,7 @@ def _load_item_graph_row(
             ItemClassification.primary_category.label("primary_category"),
         )
         .join(Feed, Feed.id == Item.feed_id)
+        .options(load_only(Item.id, Item.title, Item.published_at))
         .outerjoin(ItemClassification, ItemClassification.item_id == Item.id)
         .where(
             Item.id == item_id,
@@ -575,6 +579,7 @@ def _load_item_graph_rows(
             ItemClassification.primary_category.label("primary_category"),
         )
         .join(Feed, Feed.id == Item.feed_id)
+        .options(load_only(Item.id, Item.title, Item.published_at))
         .outerjoin(ItemClassification, ItemClassification.item_id == Item.id)
         .where(
             Item.id.in_(item_ids),

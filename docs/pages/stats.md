@@ -154,3 +154,15 @@ are not additional billable requests, and currency costs are not estimated.
 reliability, latency, retry receipts and queue ages. Both use current authorization
 and data-policy scope. A transient error retains previously loaded metrics with
 an error and retry action; confirmed access withdrawal hides cached data.
+
+## Related item ranking
+
+When an analyst follows an article through `GET /items/{item_id}/graph`, related
+articles must be currently accessible and within the first-seen window.
+PostgreSQL ranks matches by the sum of occurrence counts plus one per shared
+indicator. Most recently observed articles then stable item IDs break ties.
+Only edges for those selected articles and the requested indicators reach the
+application. Both limits are at most 60, so even a common indicator returns at
+most 3,600 related edges. Ranking still examines matching links in PostgreSQL.
+Under label enforcement, equal-frequency indicators use stable IDs to avoid
+letting a hidden feed's activity influence the selection.
