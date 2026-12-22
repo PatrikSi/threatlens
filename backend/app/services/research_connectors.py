@@ -754,8 +754,25 @@ def available_research_connector_tools(db, *, data_access):
         or not data_access.principal_eligible
     ):
         return []
-    rows = db.execute(
-        select(ResearchConnector, ResearchConnectorTool, HandlingLabel.name)
+    # Stream one ordered snapshot so denied destinations, unavailable labels
+    # and stale definitions never consume the caller's 50 visible slots.
+    # Select only the fields needed for policy and presentation, never secrets.
+    limit = 50
+    statement = (
+        select(
+            ResearchConnector.endpoint,
+            ResearchConnector.allowed_label_ids,
+            ResearchConnector.result_handling_label_id,
+            ResearchConnector.name.label("connector_name"),
+            HandlingLabel.name.label("label_name"),
+            ResearchConnectorTool.id,
+            ResearchConnectorTool.name,
+            ResearchConnectorTool.description,
+            ResearchConnectorTool.input_schema,
+            ResearchConnectorTool.definition_json,
+            ResearchConnectorTool.schema_digest,
+        )
+        .select_from(ResearchConnector)
         .join(
             ResearchConnectorTool,
             ResearchConnectorTool.connector_id == ResearchConnector.id,
@@ -766,35 +783,34 @@ def available_research_connector_tools(db, *, data_access):
         )
         .where(
             HandlingLabel.is_active.is_(True),
+            handling_label_access_predicate(ResearchConnector.result_handling_label_id, data_access),
             ResearchConnector.enabled.is_(True),
             ResearchConnectorTool.approved.is_(True),
             ResearchConnectorTool.connector_revision == ResearchConnector.revision,
         )
         .order_by(ResearchConnector.id, ResearchConnectorTool.name)
-        .limit(51)
-    ).all()
+        .execution_options(yield_per=limit)
+    )
     result = []
-    for connector, tool, result_label_name in rows[:50]:
-        if (
-            connector.allowed_label_ids
-            and _destination_allowed(connector)
-            and str(connector.result_handling_label_id) in connector.allowed_label_ids
-            and data_access.allows(connector.result_handling_label_id)
-            and not approval_block_reason(tool)
-            and (
-                not data_access.enforced
-                or set(connector.allowed_label_ids)
-                & {str(value) for value in data_access.allowed_label_ids}
-            )
-        ):
+    with db.execute(statement) as rows:
+        for row in rows:
+            if (
+                not row.allowed_label_ids
+                or str(row.result_handling_label_id) not in row.allowed_label_ids
+                or not _destination_allowed(row)
+                or approval_block_reason(row)
+            ):
+                continue
             result.append(
                 ResearchToolView(
-                    id=str(tool.id),
-                    name=f"{connector.name}: {tool.name}",
-                    description=tool.description,
+                    id=str(row.id),
+                    name=f"{row.connector_name}: {row.name}",
+                    description=row.description,
                     external=True,
-                    result_handling_label_id=connector.result_handling_label_id,
-                    result_handling_label_name=result_label_name,
+                    result_handling_label_id=row.result_handling_label_id,
+                    result_handling_label_name=row.label_name,
                 )
             )
+            if len(result) == limit:
+                break
     return result

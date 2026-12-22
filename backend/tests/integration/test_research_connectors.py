@@ -900,3 +900,48 @@ def test_deployment_policy_revokes_existing_tool_even_after_acceptance(connector
         _call(connector_env, run_id, tool_id)
     assert error.value.code == "research_tool_unavailable"
     assert requests == []
+
+
+def test_capability_limit_counts_only_authorized_usable_tools(connector_env, monkeypatch):
+    env, headers, _, _, requests, _ = connector_env
+    monkeypatch.setenv(
+        "OUTBOUND_CONNECTOR_ORIGINS_JSON", '{"research_mcp":["https://approved.example"]}'
+    )
+    get_settings.cache_clear()
+    # Deterministic connector order, with a full revoked catalog before
+    # authorized entries and one stale definition inside the next page.
+    identifiers = sorted(uuid.uuid4() for _ in range(4))
+    catalogs = [("revoked", 50), ("unlabeled", 1), ("approved", 50), ("more", 2)]
+    try:
+        with Session(env.engine) as db:
+            for identifier, (name, count) in zip(identifiers, catalogs, strict=True):
+                host = "revoked" if name == "revoked" else "approved"
+                labels = [] if name == "unlabeled" else [str(UNRESTRICTED_HANDLING_LABEL_ID)]
+                db.add(ResearchConnector(
+                    id=identifier, name=name, endpoint=f"https://{host}.example/mcp",
+                    enabled=True, allowed_label_ids=labels,
+                    result_handling_label_id=UNRESTRICTED_HANDLING_LABEL_ID,
+                ))
+                db.flush()
+                for index in range(count):
+                    definition = DEFINITION | {"name": f"lookup{index:02}"}
+                    stale = name == "approved" and index == 0
+                    db.add(ResearchConnectorTool(
+                        connector_id=identifier, connector_revision=1, approved=True,
+                        name=definition["name"], description=definition["description"],
+                        input_schema=definition["inputSchema"], definition_json=definition,
+                        schema_digest="0" * 64 if stale else service.digest(definition),
+                    ))
+            db.commit()
+
+        response = env.client.get("/v1/research/capabilities", headers=headers)
+        assert response.status_code == 200, response.text
+        assert [row["name"] for row in response.json()["tools"]] == [
+            *(f"approved: lookup{i:02}" for i in range(1, 50)),
+            "more: lookup00",
+        ]
+        assert requests == []
+    finally:
+        with Session(env.engine) as db:
+            db.execute(delete(ResearchConnector).where(ResearchConnector.id.in_(identifiers)))
+            db.commit()
