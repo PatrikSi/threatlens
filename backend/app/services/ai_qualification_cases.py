@@ -3,7 +3,7 @@ import json
 import hashlib
 import re
 from markdown_it import MarkdownIt
-from app.services.ai_extraction import EXTRACTION_PROMPT, validate_structured_extraction
+from app.services.ai_extraction import EXTRACTION_PROMPT, EXTRACTION_SYSTEM_INSTRUCTIONS, validate_structured_extraction
 from app.services.report_grounding import validate_stage_output
 from app.services.team_assessment_contract import ASSESSMENT_SYSTEM_PROMPT, validate_team_assessment_output
 
@@ -14,8 +14,11 @@ FEATURES = ("extraction", "report", "hunt")
 
 def qualification_messages(feature: str) -> list[dict[str, str]]:
     if feature == "extraction":
-        system = "Return only JSON with structured_extraction. " + EXTRACTION_PROMPT
-        body = {"item": {"title": "Synthetic qualification", "summary": "", "article_text": SOURCE}}
+        system = "Return only JSON with structured_extraction. " + EXTRACTION_SYSTEM_INSTRUCTIONS
+        body = {
+            "requested_output": {"structured_extraction": EXTRACTION_PROMPT},
+            "item": {"title": "Synthetic qualification", "summary": "", "article_text": SOURCE},
+        }
     elif feature == "report":
         system = ('Return JSON with findings, an array of {text, citations: ["S1"], evidence_quotes: '
                   '[{citation: "S1", quote: exact source quote}]}. Use only supplied evidence. Do not infer maliciousness of references.')

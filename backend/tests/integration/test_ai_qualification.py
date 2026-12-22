@@ -130,3 +130,43 @@ def test_exhausted_budget_blocks_unsent_probe(db_session, setup_qualification, m
     with pytest.raises(AIIntegrationError, match="token budget"):
         generate_qualification(db_session, run_id=run_id)
     assert db_session.get(AIQualification, run_id).reserved_tokens == 0
+
+
+def test_extraction_probe_queues_and_checks_the_actual_evidence_contract(client, auth_headers, db_session, monkeypatch):
+    from app.services.ai_extraction import EXTRACTION_PROMPT
+    from app.services.ai_qualification_cases import SOURCE
+
+    monkeypatch.setattr("app.api.routes.ai_qualification.publish_accepted_assessment", lambda *_args: None)
+    provider = _create(client, auth_headers, max_completion_tokens=1024)
+    url = f"/ai/providers/{provider['id']}/qualifications"
+    response = client.post(url, headers=auth_headers["admin"], json={
+        "request_id": str(uuid.uuid4()), "provider_version": provider["version"],
+        "features": ["extraction"], "token_budget": 24000, "authorize_provider_calls": True,
+    })
+    assert response.status_code == 202, response.text
+    run_id = uuid.UUID(response.json()["run_id"])
+    _start(db_session, run_id)
+
+    def complete(_active, **kwargs):
+        messages = kwargs["messages"]
+        assert isinstance(messages[0]["content"], str)
+        request = json.loads(messages[-1]["content"])
+        assert request["requested_output"]["structured_extraction"] == EXTRACTION_PROMPT
+        assert request["item"]["article_text"] == SOURCE
+        return AICompletionResult(
+            payload={"structured_extraction": {
+                "entities": [{
+                    "id": "e1", "kind": "malware", "name": "BeaconExample",
+                    "assertion": "reported", "description": "Synthetic example",
+                    "evidence": [{"source": "article_text", "quote": SOURCE}],
+                }],
+                "relationships": [],
+            }},
+            provider="openai_compatible", model="fixture", latency_ms=10,
+            prompt_tokens=100, completion_tokens=50, total_tokens=150,
+        )
+
+    monkeypatch.setattr("app.services.ai_integration._call_ai_json", complete)
+    assert generate_qualification(db_session, run_id=run_id) == "ready"
+    result = db_session.get(AIQualification, run_id).results_json[0]
+    assert result["feature"] == "extraction" and result["contract_passed"] is True
