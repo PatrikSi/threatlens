@@ -1085,17 +1085,26 @@ def test_ai_telemetry_retention_prunes_normalized_lineage(
         item_id=item.id,
         task_run_id=run.id,
     )
-    audit = record_audit(
-        db_session,
-        actor_user_id=seed_users["admin"].id,
-        action="ai.reprocess.queue",
-        resource_type="ai_task_run",
-        resource_id=str(run.id),
-    )
+    from sqlalchemy import event as orm_event
+
+    # Age this fixture at insertion instead of editing protected events.
+    def backdate(_mapper, _connection, target):
+        target.created_at = old
+
+    orm_event.listen(AuditLog, "before_insert", backdate)
+    try:
+        audit = record_audit(
+            db_session,
+            actor_user_id=seed_users["admin"].id,
+            action="ai.reprocess.queue",
+            resource_type="ai_task_run",
+            resource_id=str(run.id),
+        )
+    finally:
+        orm_event.remove(AuditLog, "before_insert", backdate)
     run.created_at = old
     run.finished_at = old
     usage.created_at = old
-    audit.created_at = old
     db_session.add_all([run, usage, audit])
     db_session.commit()
     run_id = run.id

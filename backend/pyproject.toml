@@ -15,6 +15,7 @@ python_version = "3.12"
 strict = true
 follow_imports = "skip"
 files = [
+    "scripts/verify_audit_history.py",
     "app/core/worker_queues.py",
     "app/core/redis_client.py",
     "app/services/ai_request_identity.py",

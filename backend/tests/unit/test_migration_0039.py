@@ -160,6 +160,7 @@ def test_already_0038_stale_guid_key_upgrades_and_runtime_upsert_finds_item(
         get_settings.cache_clear()
         with admin_engine.connect() as connection:
             connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema_name}" CASCADE'))
+            connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema_name}_audit" CASCADE'))
         admin_engine.dispose()
 
 
