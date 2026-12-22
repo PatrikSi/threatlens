@@ -43,3 +43,47 @@ are scanner observations. No waiver or exploitability determination is implied.
 Maintainers should inspect the Monday security assurance summaries and retained
 inventories for newly available stable fixes. Investigate missing evidence as
 a failed check. Rebuild and rescan before promoting any changed subject.
+
+## Python dependency gate
+
+The December 22 lock regeneration matched the checked-in requirements.
+The container's Python package metadata, license files and runtime inventory
+match the repository. WebAuthn adds webauthn, cbor2, pyOpenSSL, pyasn1 and
+pyasn1-modules. `pip check` passed. The frontend package audit also passed.
+
+The strict runtime audit failed on Pillow 13.0.0, installed by ReportLab.
+[GitHub's advisory for CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
+lists all versions through 13.0.0 and no patched version at review time. A
+source search found no use of ImageMath in the application or the installed
+ReportLab Python files. That search alone cannot establish unreachability.
+Keep both Python audits required. Before merging, resolve to a patched release
+when available, regenerate the dependency inventory, rerun the PDF tests and
+both strict audits and rebuild the affected images.
+
+## Deployment sequence for the next candidate
+
+1. Preserve an independently verified backup and current audit evidence.
+   Test restoration on a separate host. Confirm separate application and
+   migration roles. Allow disk and maintenance time for the identity index,
+   audit backfill and ingestion summaries.
+2. Drain AI jobs and stop all writers before upgrading. Keep API and worker
+   versions consistent. Upgrade from 0128 through 0133 in order. Review
+   [identity and rollback constraints](../pages/feeds.md#feed-identity-and-upgrades)
+   and [authentication recovery](../pages/authentication.md) first.
+3. Reconcile [statistics](../pages/stats.md#ingestion-count-cache-and-upgrades)
+   and create an [independent audit checkpoint](../reference/audit-integrity.md)
+   before reopening traffic. Protect the external key and the last accepted
+   checkpoint separately. Ledger storage grows even after audit payloads expire.
+4. Confirm local administrator recovery. Test passkeys, [connector origins](../reference/outbound-request-budgets.md#restrict-connector-destinations)
+   and [AI redaction](../pages/ai-redaction.md) in staging before enabling
+   each setting. They are opt-in. Applying an incomplete origins object blocks
+   any unlisted connector family. Coordinate worker restarts with each policy change.
+5. Configure [credential and queue monitoring](../pages/runtime-metrics.md)
+   and [scheduled drills](../pages/operations.md#schedule-isolated-restore-verification)
+   on a trusted host. Verify one result manually, then alert on missing results.
+   The repository examples do not install timers or send evidence off host.
+
+The database rollback path guards against losing independent feed observations,
+active role overrides and passkeys. Archive credential dates and audit history
+before any downgrade. A compatible backup may be necessary if earlier schemas
+cannot represent the retained records.

@@ -22,6 +22,12 @@ Important contract details:
 
 ## Browser Session Contract
 
+The optional [passkey flow](../pages/authentication.md) uses a user-verifying
+WebAuthn credential for the local sign-in step. The configured HTTPS origin,
+short-lived single-use challenge, account eligibility, existing MFA requirements
+and browser session controls still apply. Removing a passkey revokes sessions
+and API tokens. Rehearse recovery before enabling sign-in on a new domain.
+
 - `POST /api/v1/auth/login` accepts email/password, returns a JSON body (`token_type=session_cookie`, `csrf_token`), and sets:
   - an HttpOnly session cookie (`AUTH_COOKIE_NAME`)
   - a JS-readable CSRF cookie (`AUTH_CSRF_COOKIE_NAME`)
@@ -152,7 +158,7 @@ Account ownership and administration:
 - Directory responses expose `security_version`. The bundled UI sends it as `expected_security_version` for role, active, and approval mutations; a stale value returns coded `409 user_security_version_conflict` plus `X-Current-Security-Version`. Legacy PATCH clients remain compatible when they omit the precondition, with unversioned security changes explicitly logged and audited.
 - Passwords and email identifiers for SSO-provisioned accounts remain owned by the identity provider. ThreatLens does not expose local password reset, email edit, or identity unlink actions for these accounts.
 - A linked local account retains its local password and may unlink OIDC after password confirmation.
-- When role synchronization is enabled, linked users' roles are read-only in ThreatLens because the next OIDC login would otherwise overwrite a local edit. Active and approved status remain locally managed so administrators can suspend or approve access independently of the provider.
+- A synchronized base role stays with the provider unless another administrator explicitly [overrides it for an SSO-provisioned account](../pages/authentication.md#oidc-provisioned-accounts). A linked local account retains the automatic synchronization rules. Repeating an unchanged role does not transfer role ownership. Active and approved status remain locally managed.
 
 Local password login remains available as a break-glass path for local accounts. Keep at least one separate active, approved local admin and test that credential before enabling SSO. JIT-created OIDC accounts remain provider-managed and cannot be converted into local accounts by assigning a password.
 

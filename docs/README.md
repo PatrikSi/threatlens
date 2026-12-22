@@ -34,6 +34,8 @@ This documentation covers:
 - [Development Image Builds](../docker/README.md)
 - [Browser Workflow Tests](./development/browser-testing.md)
 - [Concurrent Capacity Baseline](./reference/capacity-baseline.md)
+- [Qualify runtime images at 100k and 200k articles](./reference/image-capacity.md)
+- [Scheduled isolated restore verification](./pages/operations.md#schedule-isolated-restore-verification)
 - [Code Review and Release Readiness — 2026-10-08](./reviews/2026-10-08-code-review.md)
 - [Code Review Remediation — 2026-10-08](./reviews/2026-10-08-remediation.md)
 - [Final Local Review — 2026-10-08](./reviews/2026-10-08-final-local-review.md)

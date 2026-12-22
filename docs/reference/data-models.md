@@ -11,6 +11,17 @@
 - `is_active: bool` (default `true`)
 - `created_at: timestamptz`
 
+### `UserPasskey` and `ExternalIdentity`
+
+`user_passkeys` stores a unique credential ID, public key, relying party ID,
+signature counter, backup eligibility, display label and creation and last-use
+times. Deleting the owning user cascades to these rows. Challenges expire in
+Redis. The database never receives authenticator private keys.
+
+`external_identities.manual_base_role` records explicit local management of
+an SSO-provisioned account's base role. The role itself stays on the user.
+See [account management and recovery](../pages/authentication.md).
+
 ### `ApiToken`
 
 - `id: UUID` (PK)
@@ -115,7 +126,8 @@ content-derived AI task runs and usage require governed envelopes.
 - `summary: text?`
 - `published_at: timestamptz?`
 - `first_seen_at: timestamptz`
-- `dedupe_key: text` (unique)
+- `dedupe_key: text` (original identity within the feed)
+- `dedupe_digest: string(64)` (generated, unique with `feed_id`)
 - `content_hash: string(64)`
 - `classification_required_version: bigint` (default `1`)
 - `classification_completed_version: bigint` (default `0`; between `0` and the required revision)
@@ -200,7 +212,18 @@ Composite PK `(user_id, item_id)`:
 - `query_json: JSON object`
 - `created_at: timestamptz`
 
+### Derived ingestion statistics
+
+`stats_item_buckets` stores signed count fragments by feed, UTC day and
+status. Statement triggers maintain the fragments transactionally. Readers
+sum them after selecting currently visible feeds. [Reconciliation](../pages/stats.md)
+compares the derived counts with the underlying items.
+
 ### `AuditLog`
+
+The private `threatlens_audit.history` table records digest transitions
+for inserts, updates and deletions. The independent [checkpoint verifier](audit-integrity.md)
+checks prior evidence as well as current rows. The runtime has no access to the ledger.
 
 - `id: UUID` (PK)
 - `actor_user_id: UUID?` (FK users, `SET NULL` on delete)
@@ -687,7 +710,7 @@ contracts while preserving existing IoC identities and notification templates:
 | `team_intel_states` | Per-team, per-item semantic revision for targeted assessment change events. |
 | `indicator_assessments`, `indicator_assessment_history` | Team verdicts, reasons, expiry, reviewed source/extraction revisions, captured handling label and versioned history. |
 | `indicator_suppressions`, `indicator_suppression_history` | Exact canonical indicator exclusions for one team, manager-controlled versions, active/expiry state and history. |
-| `webhook_credential_profiles` | Owner-scoped encrypted authentication/signing secrets, public configuration flags and optimistic revision. |
+| `webhook_credential_profiles` | Owner-scoped encrypted secrets, separate `auth_changed_at` and `signing_changed_at` dates, public configuration flags and optimistic revision. Unknown dates remain null across adoption. See [credential review](../pages/runtime-metrics.md). |
 | `notification_webhooks` additions | `payload_mode` defaults to `template`; nullable `conditions_json` and `credential_profile_id` preserve legacy defaults. |
 
 The generated digest uses the migration-owned `threatlens_indicator_digest`

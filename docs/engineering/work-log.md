@@ -1760,3 +1760,33 @@ during layout serialization. Both DashboardPage suites (65 tests) and tsc pass.
 settings readback, open proposal review, resolver conflicts, fresh scans and
 weekly summary. Pip check, root lock resolution and all 222 security operations
 tests passed. The scan covers published images. Qualify new images separately.
+
+## 2026-12-22 — Integrated hardening and operations
+
+Reviewed changes through d91b94f4 on the post-2.3.1 branch. Authentication,
+OIDC provenance and recovery are in the auth routes, user directory, Account
+and Login pages and recovery quarantine. HTTP, SMTP and provider code use
+exact origin controls and bounded regex redaction. Pipeline, graph, retention,
+live-authorized statistics, queue admission, operations CLI and private ledger
+changes are documented in the [upgrade sequence](../reviews/2026-12-22-maintenance.md).
+Migrations 0129–0133 form a single head.
+
+The populated CI migration sequence passed twice including Alembic check,
+downgrade to base and clean upgrade. The first combined run exposed a conflict
+with migration 0078's automatic AI governance update. 81eb6dd4 preserves that
+restriction and enforces receipt transitions. All 17 focused audit/AI tests
+passed. 81735d8b separates webhook ages including adoption, 12 integration cases
+passed. A 0068 fixture needed historical fields, corrected at 8b2e4c8b with
+35 migration cases passing. Review also identified a repeated-role PATCH and
+a hidden-tool catalog limit. The fixes at 421c53a4 and 3bf22dae passed their
+focused OIDC and connector tests. Audit, redaction and credential changes were
+independently rechecked at 81735d8b.
+
+Ruff and strict mypy passed on 19 selected Python files. The first integrated
+frontend run passed 1,827 tests, lint, build, dist smoke, bundle budgets and
+browser type checking. Disposable Chromium WebAuthn passed with a virtual
+device and real HTTPS application. Docker drill and quarantine checks passed
+on 9b872d83 with the 90bf9e80 image. The same image passed an offline policy
+probe with Compose JSON and secure login settings. No host timer was enabled.
+Next run the full integrated suites and [image capacity procedure](../reference/image-capacity.md).
+The strict Python audit still blocks release. See the advisory above.

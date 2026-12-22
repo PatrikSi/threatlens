@@ -332,7 +332,10 @@ Blocked hostname list:
 
 ### Dedupe key strategy (`dedupe.py`)
 
-Priority order:
+The uniqueness constraint and all retries pair the generated digest with the
+source feed ID. Matching URLs from different feeds retain independent handling
+labels and attribution. [Feed migration notes](../pages/feeds.md) explain
+historical limitations and rollback checks. The first available key wins.
 
 1. `guid:<feed_id>:<source_guid>` if GUID exists
 2. `url:<normalized_url>` if URL exists
