@@ -136,6 +136,9 @@ export function buildUserSettingsConfirmation(
     'All existing browser sessions and API tokens will be revoked so the updated access policy takes effect.',
   )
 
+  if (payload.is_approved === false || payload.is_active === false) {
+    details.push('This also removes all registered passkeys.')
+  }
   const warnings = resolveSelfLockoutWarnings(user, draft, actingUser)
   attachExpectedSecurityVersion(payload, user)
 
@@ -174,7 +177,7 @@ export function buildPasswordResetConfirmation(
       'The current password will stop working as soon as you confirm.',
       `The new password meets the minimum length requirement with ${nextPassword.length} characters.`,
       'All existing browser sessions and API tokens will be revoked. The user must sign in again.',
-      'Share the new password through a secure channel.',
+      'Any passkeys will be removed. Share the new password through a secure channel.',
     ],
     warnings: [],
     payload: attachExpectedSecurityVersion({ password: nextPassword }, user),

@@ -26,6 +26,7 @@ import type {
   PasswordChangeResponse,
 } from '../types/api'
 import { PasswordManagementSection } from './AccountPasswordManagement'
+import { AccountPasskeys } from './AccountPasskeys'
 import { AccountSecuritySection } from './AccountSecuritySection'
 import { ArticlePreviewPreferences } from './ArticlePreviewPreferences'
 import {
@@ -243,6 +244,9 @@ export function AccountPage() {
           onSubmit={onSubmit}
         />
       </div>
+      {meQuery.data?.authentication?.passkeys_enabled && (
+        <AccountPasskeys key={meQuery.data.id} userId={meQuery.data.id} />
+      )}
       <AccountSecuritySection onDraftWarningChange={setSecurityDraftWarning} />
     </div>
   )

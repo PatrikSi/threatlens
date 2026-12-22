@@ -102,7 +102,7 @@ export function AdminMFAResetDialog({
       title="Reset multi-factor authentication?"
       description={
         target
-          ? `Remove the local authenticator enrollment for ${target.email}? All of their browser sessions and API tokens will be revoked.`
+          ? `Remove the local authenticator enrollment for ${target.email}? All of their browser sessions and API tokens will be revoked. Any registered passkeys will be removed.`
           : undefined
       }
       confirmLabel="Reset MFA and revoke access"

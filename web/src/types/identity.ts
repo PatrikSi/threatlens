@@ -79,6 +79,7 @@ export interface CurrentUser extends User {
 }
 
 export interface CurrentAuthentication {
+  passkeys_enabled?: boolean
   credential_kind: 'opaque_session' | 'legacy_session' | 'api_token'
   session_auth_method: AuthMethod | null
   mfa_method: MFAMethod | null
@@ -210,6 +211,7 @@ export interface UserUpdateRequest {
 }
 
 export interface RegistrationSettingsResponse {
+  passkeys_enabled?: boolean
   allow_self_registration: boolean
   ai_enabled: boolean
 }

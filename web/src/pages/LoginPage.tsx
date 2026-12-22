@@ -16,6 +16,7 @@ import {
   TokenResponse,
 } from '../types/api'
 import { isExpiredMfaChallenge, resolveMfaLoginError } from './loginMfaModel'
+import { signInWithPasskey, supportsPasskeys } from './passkeyBrowser'
 import { resolveOIDCLoginError } from './oidcCallbackMessages'
 
 type AuthMode = 'login' | 'register'
@@ -99,8 +100,8 @@ export function LoginPage() {
   const login = useMutation({
     mutationKey: LOGIN_MUTATION_KEY,
     gcTime: 0,
-    mutationFn: (payload: { email: string; password: string }) =>
-      apiFetch<TokenResponse>(
+    mutationFn: (payload: { email: string; password: string } | 'passkey') =>
+      payload === 'passkey' ? signInWithPasskey() : apiFetch<TokenResponse>(
         '/auth/login',
         {
           method: 'POST',
@@ -121,7 +122,8 @@ export function LoginPage() {
       markAuthenticated()
       navigate(resolvePostLoginDestination(location.state), { replace: true, flushSync: true })
     },
-    onError: (error) => setLoginErrorMessage(resolveLoginError(error)),
+    onError: (error, payload) => setLoginErrorMessage(payload === 'passkey'
+      ? passkeyError(error) : resolveLoginError(error)),
     onSettled: () =>
       forgetCredentialMutationAfterSettlement(queryClient, LOGIN_MUTATION_KEY),
   })
@@ -186,6 +188,7 @@ export function LoginPage() {
       ),
   })
 
+  const credentialsPending = login.isPending || register.isPending
   const selfRegistrationEnabled =
     registrationSettingsQuery.data?.allow_self_registration ?? false
   const authMessage =
@@ -197,6 +200,7 @@ export function LoginPage() {
   const oidcError = new URLSearchParams(location.search).get('oidc_error')
 
   const switchMode = (nextMode: AuthMode) => {
+    if (credentialsPending) return
     setMode(nextMode)
     setRegisterFormError(null)
     setRegisterSuccessMessage(null)
@@ -218,6 +222,7 @@ export function LoginPage() {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault()
+    if (credentialsPending) return
     setRegisterFormError(null)
     setRegisterSuccessMessage(null)
 
@@ -289,6 +294,7 @@ export function LoginPage() {
                   ? 'bg-ink text-white dark:bg-cyan dark:text-[#053c2e]'
                   : 'text-slate dark:text-slate-300'
               }`}
+              disabled={credentialsPending}
               aria-pressed={mode === 'login'}
               onClick={() => switchMode('login')}
             >
@@ -301,6 +307,7 @@ export function LoginPage() {
                   ? 'bg-ink text-white dark:bg-cyan dark:text-[#053c2e]'
                   : 'text-slate dark:text-slate-300'
               }`}
+              disabled={credentialsPending}
               aria-pressed={mode === 'register'}
               onClick={() => switchMode('register')}
             >
@@ -318,6 +325,12 @@ export function LoginPage() {
           error={oidcSettingsQuery.error}
           onRetry={() => void oidcSettingsQuery.refetch()}
           onContinue={() => beginOidcLogin(location.state)}
+          passkeysEnabled={registrationSettingsQuery.data?.passkeys_enabled}
+          pending={login.isPending}
+          signInWithPasskey={() => {
+            setPassword('')
+            login.mutate('passkey')
+          }}
         />
 
         {loginStep === 'credentials' ? (
@@ -424,8 +437,7 @@ export function LoginPage() {
           type="submit"
           className="mt-5 w-full rounded bg-ink px-3 py-2 font-semibold text-white hover:bg-slate dark:bg-cyan dark:text-[#053c2e] dark:hover:bg-cyan/90"
           disabled={
-            login.isPending ||
-            register.isPending ||
+            credentialsPending ||
             verifyMfa.isPending ||
             (loginStep === 'mfa' && !mfaCode.trim())
           }
@@ -464,7 +476,15 @@ export function LoginPage() {
   )
 }
 
+function passkeyError(error: unknown): string {
+  if (error instanceof DOMException) return 'Passkey sign-in was cancelled or unavailable. You can sign in with your password.'
+  return resolveApiErrorMessage(error, 'Passkey sign-in failed. Try again or use your password.')
+}
+
 function LoginIdentityOptions({
+  passkeysEnabled,
+  pending,
+  signInWithPasskey,
   step,
   mode,
   settings,
@@ -475,6 +495,9 @@ function LoginIdentityOptions({
   onContinue,
 }: {
   step: LoginStep
+  passkeysEnabled?: boolean
+  pending: boolean
+  signInWithPasskey: () => void
   mode: AuthMode
   settings?: OIDCPublicSettings
   isLoading: boolean
@@ -484,15 +507,28 @@ function LoginIdentityOptions({
   onContinue: () => void
 }) {
   return step === 'credentials' ? (
-    <OIDCLoginOption
-      mode={mode}
-      settings={settings}
-      isLoading={isLoading}
-      isFetching={isFetching}
-      error={error}
-      onRetry={onRetry}
-      onContinue={onContinue}
-    />
+    <>
+      {mode === 'login' && passkeysEnabled && supportsPasskeys() && (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={signInWithPasskey}
+          className="mt-4 min-h-11 w-full rounded border border-cyan/40 px-3 py-2 font-semibold disabled:opacity-60"
+        >
+          Sign in with a passkey
+        </button>
+      )}
+      <OIDCLoginOption
+        pending={pending}
+        mode={mode}
+        settings={settings}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        error={error}
+        onRetry={onRetry}
+        onContinue={onContinue}
+      />
+    </>
   ) : null
 }
 
@@ -669,6 +705,7 @@ function LoginNotices({
 }
 
 function OIDCLoginOption({
+  pending,
   mode,
   settings,
   isLoading,
@@ -677,6 +714,7 @@ function OIDCLoginOption({
   onRetry,
   onContinue,
 }: {
+  pending: boolean
   mode: AuthMode
   settings: OIDCPublicSettings | undefined
   isLoading: boolean
@@ -734,6 +772,7 @@ function OIDCLoginOption({
       <button
         type="button"
         className="mt-5 w-full rounded border border-cyan/40 bg-cyan/10 px-3 py-2 font-semibold text-cyan-900 hover:bg-cyan/15 dark:border-cyan/40 dark:text-cyan-100"
+        disabled={pending}
         onClick={onContinue}
       >
         Continue with {settings.provider_name || 'SSO'}

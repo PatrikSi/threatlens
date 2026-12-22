@@ -44,7 +44,7 @@ export function PasswordManagementSection({
             className="mt-2.5 rounded border border-amber-300/60 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
           >
             Changing your password revokes every browser session and API token,
-            including this browser session. You will need to sign in again.
+            including this browser session. You will need to sign in again. Any passkeys will be removed.
           </p>
           <form
             className="mt-2.5 space-y-2.5"

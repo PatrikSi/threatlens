@@ -54,6 +54,7 @@ describe('buildUserSettingsConfirmation', () => {
       'Account enabled: No. Sign-in will be blocked until the account is re-enabled.',
       'Access approved: No. The account will return to pending approval.',
       'All existing browser sessions and API tokens will be revoked so the updated access policy takes effect.',
+      'This also removes all registered passkeys.',
     ])
   })
 
@@ -158,7 +159,7 @@ describe('buildPasswordResetConfirmation', () => {
       'The current password will stop working as soon as you confirm.',
       'The new password meets the minimum length requirement with 19 characters.',
       'All existing browser sessions and API tokens will be revoked. The user must sign in again.',
-      'Share the new password through a secure channel.',
+      'Any passkeys will be removed. Share the new password through a secure channel.',
     ])
   })
 
