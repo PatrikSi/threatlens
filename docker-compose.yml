@@ -409,7 +409,7 @@ services:
     memswap_limit: "${REDIS_MEMORY:-512m}"
     pids_limit: 128
     cpu_shares: 1024
-    image: docker.io/library/redis:7.4.12-bookworm@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669
+    image: docker.io/library/redis:8.4.0-bookworm@sha256:c22af04bb576503bf16b3e34a1fd2fd82de0f765afd866d2e380145e0af30d78
     restart: unless-stopped
     environment:
       <<: *redis-environment
