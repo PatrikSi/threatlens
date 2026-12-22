@@ -61,3 +61,49 @@ def test_long_url_fallback_preserves_deduplication(db_session):
     assert created
     same, changed, created = upsert_item_from_parsed(db_session, feed, entry)
     assert same.id == original.id and not changed and not created
+
+
+@pytest.mark.parametrize("with_link", [True, False])
+@pytest.mark.parametrize("restricted_first", [False, True])
+def test_fallback_identity_isolated_per_feed_and_label(
+    client, db_session, seed_users, auth_headers, monkeypatch, with_link, restricted_first,
+):
+    from app.models.data_policy import UNRESTRICTED_HANDLING_LABEL_ID
+    from tests.integration.test_data_policy_read_coverage import _enable_enforcement
+    from tests.unit.test_migration_0107 import _migration
+
+    restricted = _enable_enforcement(db_session, seed_users, monkeypatch)
+    feeds = [
+        Feed(name="Public", url="https://public.example/feed", handling_label_id=UNRESTRICTED_HANDLING_LABEL_ID),
+        Feed(name="Restricted", url="https://private.example/feed", handling_label_id=restricted.id),
+    ]
+    db_session.add_all(feeds)
+    db_session.flush()
+
+    def ingest(index, description):
+        link = "<link>https://publisher.example/same</link>" if with_link else ""
+        body = f"""<rss version="2.0"><channel><title>Channel</title><item>
+            <title>Same headline</title>{link}<description>{description}</description>
+            </item></channel></rss>""".encode()
+        parsed = RSSConnector().poll({"body": body}, None)[0][0]
+        assert not parsed.guid
+        return upsert_item_from_parsed(db_session, feeds[index], parsed)
+
+    ids = {}
+    for index in ([1, 0] if restricted_first else [0, 1]):
+        item, changed, created = ingest(index, ["Visible", "Private canary"][index])
+        assert changed and created and item.feed_id == feeds[index].id
+        ids[index] = item.id
+    assert ids[0] != ids[1]
+    item, changed, created = ingest(1, "Private canary updated")
+    assert item.id == ids[1] and changed and not created
+    assert ingest(0, "Visible")[1:] == (False, False)
+    db_session.commit()
+    response = client.get("/items", headers=auth_headers["analyst"])
+    assert response.status_code == 200 and str(ids[0]) in response.text
+    assert str(ids[1]) not in response.text and "Private canary" not in response.text
+    assert "Private canary updated" in client.get("/items", headers=auth_headers["admin"]).text
+    migration = _migration(db_session, monkeypatch, "0129_feed_identity")
+    with pytest.raises(RuntimeError, match="independent cross-feed"):
+        migration.downgrade()
+    assert db_session.scalar(select(func.count()).select_from(Item).where(Item.id.in_(ids.values()))) == 2

@@ -135,3 +135,19 @@ Import result displays:
 
 - `admin` and `analyst` can mutate feeds
 - `viewer` is read-only
+
+## Feed identity and upgrades
+
+Each feed owns its observations. Without a publisher identifier, a normalized
+URL or title/date fallback still deduplicates within that feed. Another feed
+can report the same link under a different handling label, with its own item,
+alerts, notes and history. Repeated links do not establish independent reporting.
+
+Before migration `0129_feed_identity`, back up the database, stop all writers
+and allow space and time for a replacement unique index. Upgrade all workers
+together. Old workers can still perform global lookups. Existing IDs and feed
+ownership stay intact. The migration cannot reconstruct historical overwritten
+summaries. Review previously shared links from differently labelled sources and
+reconcile retained copies against trusted originals before redistribution.
+Rollback refuses to combine independent observations. Use the verified
+pre-upgrade backup if a return to the old identity scheme is required.

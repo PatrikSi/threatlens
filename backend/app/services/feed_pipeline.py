@@ -83,7 +83,11 @@ def upsert_item_from_parsed(db: Session, feed: Feed, parsed) -> tuple[Item, bool
     key_digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
     hash_value = content_hash(parsed.title, parsed.summary, item_url)
 
-    lookup = select(Item).where(Item.dedupe_digest == key_digest, Item.dedupe_key == key)
+    # URL and title fallback keys can legitimately coincide across feeds.
+    # Both the initial lookup and the conflict retry must keep the same owner.
+    lookup = select(Item).where(
+        Item.feed_id == feed.id, Item.dedupe_digest == key_digest, Item.dedupe_key == key
+    )
     item = db.scalar(lookup)
     if item is None:
         candidate = Item(

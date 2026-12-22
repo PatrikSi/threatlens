@@ -11,7 +11,7 @@ class Item(Base):
     __tablename__ = "items"
 
     __table_args__ = (
-        UniqueConstraint("dedupe_digest", name="uq_items_dedupe_digest"),
+        UniqueConstraint("feed_id", "dedupe_digest", name="uq_items_feed_dedupe_digest"),
         Index("ix_items_feed_id", "feed_id"),
         Index("ix_items_source_guid", "source_guid", postgresql_using="hash"),
         Index("ix_items_canonical_url", "canonical_url", postgresql_using="hash"),

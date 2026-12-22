@@ -20,9 +20,12 @@ def test_identity_upgrade_preserves_legacy_rows(db_session, monkeypatch):
     db_session.flush()
     identifier, key = item.id, item.dedupe_key
     migration = _migration(db_session, monkeypatch, "0123_item_identity_indexes")
+    scope = _migration(db_session, monkeypatch, "0129_feed_identity")
+    scope.downgrade()
     migration.downgrade()
     assert db_session.scalar(text("SELECT source_guid FROM items WHERE id=:id"), {"id": identifier}) == "Legacy identity"
     migration.upgrade()
+    scope.upgrade()
     db_session.expire(item)
     assert item.id == identifier and item.dedupe_key == key
     assert item.dedupe_digest == hashlib.sha256(key.encode()).hexdigest()
