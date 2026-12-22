@@ -46,6 +46,8 @@ MIX = (
     "radar",
 )
 BATCH_INTERVAL = 20
+SETTLEMENT_SECONDS = 120
+FEED_EXPECTED = {"ingested": 4, "articles": 4, "processed": 4, "errors": 0}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -57,7 +59,7 @@ class RequestFailure(Exception):
     pass
 
 
-def api(url, token, path, *, post=False, body=None, expected=200):
+def api(url, token, path, *, post=False, body=None, expected=200, timeout=15):
     headers = {"Authorization": "Bearer " + token}
     if post:
         headers.update({"Idempotency-Key": str(uuid.uuid4()), "Content-Type": "application/json"})
@@ -69,7 +71,7 @@ def api(url, token, path, *, post=False, body=None, expected=200):
     )
     try:
         # Never pass credentials to proxy environment variables or redirects.
-        with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=15) as response:
+        with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=timeout) as response:
             if response.status != expected:
                 raise RequestFailure(f"HTTP {response.status}")
             data = response.read(4_000_001)
@@ -84,6 +86,38 @@ def api(url, token, path, *, post=False, body=None, expected=200):
         raise RequestFailure(f"HTTP {exc.code}") from None
 
 
+def verify_graph(seed, payload):
+    root = seed["item_id"]
+    indicator = "ioc:" + seed["ioc_id"]
+    nodes = {node["id"]: node for node in payload["nodes"]}
+    require(
+        payload["root_item_id"] == root
+        and payload["focus_node_id"] == "item:" + root
+        and root in seed["graph"]
+        and len(seed["graph"]) == 17
+        and len(payload["nodes"]) == 18
+        and set(nodes) == {"item:" + key for key in seed["graph"]} | {indicator},
+        "Unexpected graph root or set of visible articles",
+    )
+    expected_edges = set()
+    for key, name in seed["graph"].items():
+        node_id = "item:" + key
+        metadata = nodes[node_id]["metadata"]
+        require(
+            nodes[node_id]["type"] == "item"
+            and metadata["item_id"] == key
+            and metadata["feed_name"] == name
+            and metadata["is_root"] is (key == root),
+            "Incorrect graph source attribution",
+        )
+        if key == root:
+            expected_edges.add((node_id, indicator, "mentions"))
+        else:
+            expected_edges.add((indicator, node_id, "observed_in"))
+    edges = {(edge["source"], edge["target"], edge["relation"]) for edge in payload["edges"]}
+    require(len(payload["edges"]) == 17 and edges == expected_edges, "Unexpected graph links")
+
+
 def read(stack, seed, token, role):
     path = PATHS[role].format(item_id=seed["item_id"])
     payload = api(stack.url, token, path)
@@ -93,8 +127,7 @@ def read(stack, seed, token, role):
     elif role == "detail":
         require(payload["id"] == seed["item_id"], "Wrong article detail")
     elif role == "graph":
-        items = [n for n in payload["nodes"] if n["id"].startswith("item:")]
-        require(len(items) == 17, "Expected root and sixteen related articles")
+        verify_graph(seed, payload)
     elif role == "overview":
         require(
             seed["visible"]
@@ -155,37 +188,45 @@ def pulse(stack, seed, batch):
     return token, uuid.UUID(run["id"])
 
 
-def settled(stack, seed, runs, report):
-    expected = len(runs) * 4
+def remaining(deadline, limit):
+    seconds = deadline - time.monotonic()
+    require(seconds > 0, "Workers did not settle within the deadline")
+    return min(limit, seconds)
+
+
+def settled(stack, seed, runs, report, scheduled_end):
+    expected = {key: FEED_EXPECTED for key in seed["live_ids"]}
+    require(len(expected) == len(runs) == len({key for _, key in runs}), "Missing or duplicate worker batch")
     terminal = set()
-    started = time.monotonic()
-    while time.monotonic() - started < 120:
+    deadline = scheduled_end + SETTLEMENT_SECONDS
+    while True:
         for token, identifier in runs:
             if identifier in terminal:
                 continue
-            status = api(stack.url, token, f"/research/runs/{identifier}/status")["status"]
+            status = api(
+                stack.url, token, f"/research/runs/{identifier}/status", timeout=remaining(deadline, 15)
+            )["status"]
             require(status not in {"error", "blocked", "canceled"}, "Research failed")
             if status == "ready":
                 terminal.add(identifier)
-        observation = stack.python("api", OBSERVE)
-        report["workers"] = dict(
-            **observation, research_ready=len(terminal), settle_seconds=round(time.monotonic() - started, 2)
-        )
-        if observation == {
-            "ingested": expected,
-            "articles": expected,
-            "processed": expected,
-            "errors": 0,
-        } and len(terminal) == len(runs):
+        samples = stack.python("api", OBSERVE, timeout=remaining(deadline, 45))
+        require(samples.keys() == expected.keys(), "Unexpected live feeds")
+        observed = time.monotonic()
+        report["workers"] = {
+            **{key: sum(row[key] for row in samples.values()) for key in FEED_EXPECTED},
+            "by_batch": [samples[key] for key in seed["live_ids"]],
+            "research_ready": len(terminal),
+            "settle_seconds": round(observed - scheduled_end, 2),
+        }
+        require(observed <= deadline, "Workers did not settle within the deadline")
+        if samples == expected and len(terminal) == len(runs):
             break
-        time.sleep(2)
-    else:
-        raise QualificationFailure("Workers did not settle")
+        time.sleep(remaining(deadline, 2))
     calls = stack.python("provider", PROVIDER_OBSERVATION)
     require(calls == {f"capacity-{i}": 2 for i in range(len(runs))}, "Unexpected provider calls")
     report["workers"]["provider_calls"] = sum(calls.values())
     total = read(stack, seed, seed["tokens"][1], "overview")["totals"]["items_total"]
-    require(total == seed["visible"] + expected, "Incorrect final statistics")
+    require(total == seed["visible"] + len(runs) * FEED_EXPECTED["ingested"], "Incorrect final statistics")
     report["visible_after"] = total
 
 
@@ -200,8 +241,10 @@ def summarize(samples):
     }
 
 
-def timed_read(stack, seed, token, role, due):
+def timed_read(stack, seed, token, role, due, interval):
     start = time.monotonic()
+    if start - due >= interval:
+        return (start - due) * 1000, 0, "Late dispatch"
     try:
         read(stack, seed, token, role)
         error = None
@@ -212,11 +255,14 @@ def timed_read(stack, seed, token, role, due):
     return (start - due) * 1000, (time.monotonic() - start) * 1000, error
 
 
-def produce(stack, seed, batch, due):
+def produce(stack, seed, batch, due, interval):
     start = time.monotonic()
+    lag_ms = round((start - due) * 1000, 2)
+    if start - due >= interval:
+        return None, {"lag_ms": lag_ms, "error": "Late dispatch"}
     run = pulse(stack, seed, batch)
     return run, {
-        "lag_ms": round((start - due) * 1000, 2),
+        "lag_ms": lag_ms,
         "acceptance_ms": round((time.monotonic() - start) * 1000, 2),
         "queue_depth": stack.python("api", QUEUE_DEPTH),
     }
@@ -231,20 +277,21 @@ def exercise(stack, seed, options, report):
     active = set()
     tokens = seed["tokens"][1:]
     planned = options.seconds * options.rate
+    interval = 1 / options.rate
     start = time.monotonic()
     with ThreadPoolExecutor(max_workers=options.readers) as pool, ThreadPoolExecutor(max_workers=1) as writer:
         for i in range(planned):
             due = start + i / options.rate
             time.sleep(max(0, due - time.monotonic()))
             if i % (BATCH_INTERVAL * options.rate) == 0:
-                producers.append(writer.submit(produce, stack, seed, len(producers), due))
+                producers.append(writer.submit(produce, stack, seed, len(producers), due, interval))
             role = MIX[i % len(MIX)]
             active = {f for f in active if not f.done()}
-            if len(active) >= options.readers or time.monotonic() - due >= 1 / options.rate:
+            if len(active) >= options.readers or time.monotonic() - due >= interval:
                 dropped[role] += 1
                 continue
             future = pool.submit(
-                timed_read, stack, seed, tokens[(i + i // len(MIX)) % len(tokens)], role, due
+                timed_read, stack, seed, tokens[(i + i // len(MIX)) % len(tokens)], role, due, interval
             )
             active.add(future)
             readers.append((role, future))
@@ -276,9 +323,10 @@ def exercise(stack, seed, options, report):
     for producer in producers:
         run, details = producer.result()
         report["batches"].append(details)
-        runs.append(run)
-    require(len(runs) == len(seed["live_ids"]), "Missing worker batch")
-    settled(stack, seed, runs, report)
+        if run is not None:
+            runs.append(run)
+    require(len(runs) == len(seed["live_ids"]), "Missing or late worker batch")
+    settled(stack, seed, runs, report, start + options.seconds)
     require(succeeded == planned and all(latencies.values()), "Missing or unsuccessful reads")
 
 

@@ -133,8 +133,17 @@ with SessionLocal() as db:
     hidden_count = db.scalar(text("SELECT count(*) FROM items WHERE feed_id=:feed"),{'feed':hidden})
     if not item or not hidden_count or db.scalar(text('SELECT count(*) FROM articles'))!=count:
         raise RuntimeError("Incomplete synthetic corpus")
+    # Equal-weight synthetic links all end in 0. Derive the expected visible
+    # set independently of the graph query and the application's policy code.
+    graph = db.execute(text('''
+        SELECT i.id, f.name
+        FROM items i JOIN feeds f ON i.feed_id = f.id
+        WHERE i.feed_id <> :hidden AND right(i.source_guid,1) = '0'
+        ORDER BY (i.id = :root) DESC, i.first_seen_at DESC, i.id LIMIT 17
+    '''),{'hidden':hidden,'root':item})
     print(json.dumps({'tokens':tokens,'live_ids':live_ids,'item_id':str(item),'visible':count-hidden_count,
-                      'hidden_feed':str(hidden)}))
+                      'hidden_feed':str(hidden),'ioc_id':str(params['ioc']),
+                      'graph':{str(key):name for key,name in graph}}))
 """
 
 OBSERVE = r"""
@@ -142,18 +151,23 @@ import json
 from sqlalchemy import text
 from app.db.session import SessionLocal
 with SessionLocal() as db:
-    sample = db.execute(text('''
-        SELECT count(i.id) AS ingested, count(a.id) AS articles,
+    samples = db.execute(text('''
+        SELECT f.id AS feed_id, count(i.id) AS ingested, count(a.id) AS articles,
                count(*) filter (where i.classification_completed_version >= i.classification_required_version
                                 and i.status='content_fetched' and c.item_id is not null
                                 and a.text like '%synthetic security bulletin%') AS processed,
                count(*) filter (where i.status='error') AS errors
-        FROM items i JOIN feeds f ON i.feed_id=f.id
+        FROM feeds f LEFT JOIN items i ON i.feed_id=f.id
         LEFT JOIN articles a ON a.item_id=i.id
         LEFT JOIN item_classifications c ON c.item_id=i.id
-        WHERE f.enabled
-    ''')).mappings().one()
-    print(json.dumps(dict(sample)))
+        WHERE f.enabled GROUP BY f.id
+    ''')).mappings()
+    result = {}
+    for row in samples:
+        counts = dict(row)
+        feed_id = counts.pop("feed_id")
+        result[str(feed_id)] = counts
+    print(json.dumps(result))
 """
 
 PROVIDER_OBSERVATION = r"""

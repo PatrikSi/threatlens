@@ -9,6 +9,7 @@ import tempfile
 import unittest
 import uuid
 from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -228,12 +229,128 @@ class ObservationTests(unittest.TestCase):
 
     def test_counts_require_completed_workers_and_two_private_provider_calls(self):
         stack = Mock()
-        stack.python.side_effect = [{"ingested": 4, "articles": 4, "processed": 4, "errors": 0}, {}]
+        stack.python.side_effect = [{"feed": workload.FEED_EXPECTED}, {}]
         with (
             patch.object(workload, "api", return_value={"status": "ready"}),
             self.assertRaisesRegex(topology.QualificationFailure, "provider calls"),
         ):
-            workload.settled(stack, {}, [("token", uuid.uuid4())], {})
+            workload.settled(
+                stack, {"live_ids": ["feed"]}, [("token", uuid.uuid4())], {}, workload.time.monotonic()
+            )
+
+    def test_graph_requires_exact_visible_items_and_edges_with_correct_sources(self):
+        names = {str(uuid.uuid4()): f"Retained {i}" for i in range(17)}
+        root = next(iter(names))
+        seed = {"hidden_feed": "forbidden", "item_id": root, "ioc_id": "shared", "graph": names}
+        payload = {
+            "root_item_id": root,
+            "focus_node_id": "item:" + root,
+            "nodes": [{"id": "ioc:shared", "type": "domain"}],
+            "edges": [],
+        }
+        for key, name in names.items():
+            node_id = "item:" + key
+            payload["nodes"].append(
+                {
+                    "id": node_id,
+                    "type": "item",
+                    "metadata": {"item_id": key, "feed_name": name, "is_root": key == root},
+                }
+            )
+            payload["edges"].append(
+                {"source": node_id, "target": "ioc:shared", "relation": "mentions"}
+                if key == root
+                else {"source": "ioc:shared", "target": node_id, "relation": "observed_in"}
+            )
+        with patch.object(workload, "api", return_value=payload):
+            workload.read(Mock(), seed, "token", "graph")
+        for defect in ("duplicate", "hidden_name", "hidden_id", "wrong_root", "broken_edge"):
+            result = deepcopy(payload)
+            if defect == "duplicate":
+                result["nodes"][-1] = result["nodes"][-2]
+            elif defect == "hidden_name":
+                result["nodes"][-1]["metadata"]["feed_name"] = "Retained 18"
+            elif defect == "hidden_id":
+                result["nodes"][-1]["id"] = "item:" + str(uuid.uuid4())
+            elif defect == "wrong_root":
+                result["nodes"][1]["metadata"]["is_root"] = False
+            else:
+                result["edges"][-1] = result["edges"][-2]
+            with (
+                self.subTest(defect=defect),
+                patch.object(workload, "api", return_value=result),
+                self.assertRaises(topology.QualificationFailure),
+            ):
+                workload.read(Mock(), seed, "token", "graph")
+
+    def test_one_slow_feed_cannot_be_hidden_by_another_feed(self):
+        stack = Mock()
+        stack.python.return_value = {
+            key: {"ingested": n, "articles": n, "processed": n, "errors": 0}
+            for key, n in zip(["one", "two", "three"], [5, 3, 4], strict=True)
+        }
+        runs = [("token", uuid.uuid4()) for _ in range(3)]
+        report = {}
+        with (
+            patch.object(workload, "api", return_value={"status": "ready"}),
+            patch.object(workload.time, "monotonic", side_effect=[119] * 6 + [120]),
+            patch.object(workload.time, "sleep") as sleep,
+            self.assertRaisesRegex(topology.QualificationFailure, "deadline"),
+        ):
+            workload.settled(stack, {"live_ids": ["one", "two", "three"]}, runs, report, 0)
+        sleep.assert_called_once_with(1)
+        self.assertEqual(report["workers"]["processed"], 12)
+        self.assertEqual([row["processed"] for row in report["workers"]["by_batch"]], [5, 3, 4])
+
+    def test_three_batches_may_settle_until_the_original_deadline(self):
+        stack = Mock()
+        seed = {"live_ids": ["one", "two", "three"], "tokens": ["admin", "token"], "visible": 10}
+        runs = [("token", uuid.uuid4()) for _ in range(3)]
+        ready = dict.fromkeys(seed["live_ids"], workload.FEED_EXPECTED)
+        pending = {**ready, "three": {**workload.FEED_EXPECTED, "processed": 3}}
+        stack.python.side_effect = [pending, ready, {f"capacity-{n}": 2 for n in range(3)}]
+        report = {}
+        with (
+            patch.object(workload, "api", return_value={"status": "ready"}) as api,
+            patch.object(workload, "read", return_value={"totals": {"items_total": 22}}),
+            patch.object(workload.time, "monotonic", side_effect=[177] * 6 + [179, 179.99]),
+            patch.object(workload.time, "sleep"),
+        ):
+            workload.settled(stack, seed, runs, report, 60)
+        self.assertEqual(api.call_count, 3)
+        self.assertEqual(api.call_args.kwargs["timeout"], 3)
+        self.assertEqual(report["workers"]["settle_seconds"], 119.99)
+        self.assertEqual(report["workers"]["provider_calls"], 6)
+        self.assertEqual(report["workers"]["research_ready"], 3)
+        self.assertEqual(report["visible_after"], 22)
+
+    def test_complete_poll_after_deadline_and_late_drain_both_fail(self):
+        stack = Mock()
+        stack.python.return_value = {"feed": workload.FEED_EXPECTED}
+        with patch.object(workload, "api", return_value={"status": "ready"}):
+            for observations in ([179, 179, 181], [181]):
+                with (
+                    self.subTest(observations=observations),
+                    patch.object(workload.time, "monotonic", side_effect=observations),
+                    self.assertRaisesRegex(topology.QualificationFailure, "deadline"),
+                ):
+                    workload.settled(stack, {"live_ids": ["feed"]}, [("token", uuid.uuid4())], {}, 60)
+        stack.python.assert_called_once_with("api", workload.OBSERVE, timeout=1)
+
+    def test_late_dispatch_never_submits_catch_up_work(self):
+        with (
+            patch.object(workload.time, "monotonic", return_value=20.25),
+            patch.object(workload, "pulse") as pulse,
+            patch.object(workload, "read") as read,
+        ):
+            run, details = workload.produce(Mock(), {}, 1, 20, 0.25)
+            self.assertIsNone(run)
+            self.assertEqual(details, {"lag_ms": 250, "error": "Late dispatch"})
+            self.assertEqual(
+                workload.timed_read(Mock(), {}, "token", "detail", 20, 0.25), (250, 0, "Late dispatch")
+            )
+        pulse.assert_not_called()
+        read.assert_not_called()
 
     def test_hidden_source_and_out_of_bounds_totals_fail(self):
         seed = {"hidden_feed": "forbidden", "item_id": str(uuid.uuid4()), "visible": 10, "live_ids": ["feed"]}
