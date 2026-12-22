@@ -914,6 +914,16 @@ export function buildSavedViewPreview(
   }
 }
 
+// Discard private notes at the serialization boundary. This also covers
+// hidden/non-note panels and legacy payloads without mutating React Query data.
+export function serializeLayoutExport(views: readonly SavedView[]) {
+  return JSON.stringify({
+    version: 1,
+    exported_at: new Date().toISOString(),
+    views: views.map(({ name, query_json }) => ({ name, query_json })),
+  }, (key, value: unknown) => key === 'scratch_note' ? '' : value, 2)
+}
+
 export function parseImportedSavedViews(raw: unknown): ImportedSavedViewEntry[] {
   const source = isRecord(raw) && Array.isArray(raw.views) ? raw.views : raw
   if (!Array.isArray(source)) {

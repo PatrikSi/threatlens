@@ -16,7 +16,7 @@ All API paths on this page are relative to the published `/api/v1` base. Dashboa
 - Save current dashboard view (name + full state)
 - Load saved view
 - Manage views modal:
-  - export all saved views to JSON
+  - export saved layouts to JSON with scratch notes cleared from every panel. Review searches, names, filters and saved references before sharing. Existing personal notes remain saved. Older exports may contain private notes.
   - import saved views JSON
   - delete views
   - thumbnail previews of saved window layouts with window-type counts

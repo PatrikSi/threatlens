@@ -37,6 +37,7 @@ import { MOBILE_DASHBOARD_PAGE_SIZE } from './dashboardPanelPresentation'
 import { sanitizeHref } from './dashboardContent'
 import {
   buildSavedViewPreview,
+  serializeLayoutExport,
   canUpdateDashboardSavedView,
   buildDashboardSavedViewState,
   createDefaultAlertWindowFilters,
@@ -948,16 +949,7 @@ export function useDashboardPageController() {
     const state = queryClient.getQueryState<Awaited<ReturnType<typeof viewsAccess.read<SavedView[]>>>>(['dashboard', 'views'])
     const savedViews = viewsAccess.currentData(state?.data)
     if (state?.status !== 'success' || state.fetchStatus !== 'idle' || !savedViews) return
-    const payload = {
-      version: 1,
-      exported_at: new Date().toISOString(),
-      views: savedViews.map((view) => ({
-        name: view.name,
-        query_json: view.query_json,
-      })),
-    }
-
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    const blob = new Blob([serializeLayoutExport(savedViews)], { type: 'application/json' })
     const objectUrl = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = objectUrl

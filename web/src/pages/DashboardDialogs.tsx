@@ -83,7 +83,7 @@ export function DashboardDialogs({ controller }: { controller: DashboardPageCont
         <DialogSurface
           open
           title="Manage Saved Views"
-          description="Load, import, export, or delete saved dashboard layouts without leaving your current workspace."
+          description="JSON exports include panel titles, searches and filters. Private scratch notes are excluded."
           onClose={() => setShowManageViewsModal(false)}
           panelClassName="max-h-[92vh] max-w-3xl overflow-auto"
           bodyClassName="mt-4 space-y-4 text-sm text-slate dark:text-white/75"

@@ -6,6 +6,7 @@ import {
 } from './dashboardStorage'
 import {
   buildSavedViewPreview,
+  serializeLayoutExport,
   buildDashboardSavedViewState,
   MAX_DASHBOARD_WINDOWS,
   normalizeDashboardWindows,
@@ -853,4 +854,24 @@ describe('sanitizeHref', () => {
     expect(sanitizeHref('mailto:ops@example.com')).toBeNull()
     expect(sanitizeHref('javascript:alert(1)')).toBeNull()
   })
+})
+
+it('exports reusable panel layouts without private notes on any window', () => {
+  const view = {
+    name: 'Research',
+    query_json: { windows: [
+      { type: 'notes', title: 'Notes', scratch_note: 'private canary' },
+      { type: 'rss', title: 'Industry', scratch_note: 'hidden canary' },
+    ] },
+  } as SavedView
+  const exported = serializeLayoutExport([view])
+  expect(exported).not.toContain('canary')
+  expect(parseImportedSavedViews(JSON.parse(exported))).toEqual([{
+    name: 'Research',
+    query_json: { windows: [
+      { type: 'notes', title: 'Notes', scratch_note: '' },
+      { type: 'rss', title: 'Industry', scratch_note: '' },
+    ] },
+  }])
+  expect(view.query_json.windows[0].scratch_note).toBe('private canary')
 })
