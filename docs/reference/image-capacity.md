@@ -20,6 +20,8 @@ python3 scripts/operations/qualify_image_capacity.py \
 
 The default profile uses the Compose database limits of two CPUs and 2 GiB. The optional `large` profile doubles both limits inside the disposable stack. The runner checks the actual Docker CPU and memory limits before and after the exercise. Compare profiles at the same article count and offered rate. Changing both limits together cannot identify which resource caused a difference.
 
+By default the measurement follows bulk import with ordinary automatic database maintenance. Add `--analyze` to refresh PostgreSQL planner statistics on the six seeded relations before preflight. This uses the migration role inside the isolated database container and records elapsed time separately. Use the same setting throughout a comparison. The explicit refresh models a maintained corpus and adds work before the first read.
+
 Use `--tag` to override the local tag. Measurement mode allows 100,000 through 500,000 retained articles and 30 through 300 seconds. A small end-to-end check can run on a different local image revision with matching labels across the three images. Smoke mode records the image's actual migration and marks an unavailable operator CLI in the report.
 
 ```bash

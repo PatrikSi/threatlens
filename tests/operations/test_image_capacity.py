@@ -138,6 +138,23 @@ class IsolationTests(unittest.TestCase):
         with self.assertRaises(topology.QualificationFailure):
             stack.metrics()
 
+    def test_explicit_analyze_uses_only_the_verified_container_and_owned_relations(self):
+        args = ["--tag", "candidate", "--items", "100000", "--output", "new"]
+        self.assertFalse(workload.arguments(args).analyze)
+        self.assertTrue(workload.arguments(args + ["--analyze"]).analyze)
+        with patch.object(topology, "require_local_docker", return_value={}):
+            stack = topology.Stack(Path("/tmp"), "candidate", False)
+        stack.services = {"db": "owned-database"}
+        stack.execute = Mock(return_value="6")
+        stack.analyze_corpus()
+        command = stack.execute.call_args.args
+        self.assertEqual(command[:4], ("docker", "exec", "owned-database", "psql"))
+        self.assertIn("threatlens_migration", command)
+        self.assertIn("relowner = current_user::regrole", command[-1])
+        stack.execute.return_value = "5"
+        with self.assertRaises(topology.QualificationFailure):
+            stack.analyze_corpus()
+
     def test_failure_after_start_always_cleans_and_does_not_log_secrets(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "evidence.json"

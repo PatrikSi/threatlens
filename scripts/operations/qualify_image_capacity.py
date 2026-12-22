@@ -375,6 +375,11 @@ def run(stack, options, report):
     )
     report["seed_seconds"] = round(time.monotonic() - started, 2)
     report["visible_before"] = seed["visible"]
+    if options.analyze:
+        report["phase"] = "analyze"
+        started = time.monotonic()
+        stack.analyze_corpus()
+        report["analyze_seconds"] = round(time.monotonic() - started, 2)
     report["phase"] = "preflight"
     preflight(stack, seed)
     report["before"] = stack.snapshot()
@@ -400,6 +405,7 @@ def arguments(argv):
     )
     parser.add_argument("--items", type=int, required=True)
     parser.add_argument("--database-profile", choices=DATABASE_PROFILES, default="default")
+    parser.add_argument("--analyze", action="store_true", help="Refresh planner statistics after bulk seeding")
     parser.add_argument("--seconds", type=int, default=60)
     parser.add_argument("--readers", type=int, default=8, choices=range(1, 17))
     parser.add_argument(
@@ -437,6 +443,7 @@ def main(argv=None):
         "started": datetime.now(UTC).isoformat(),
         "items": options.items,
         "database_profile": options.database_profile,
+        "analyze": options.analyze,
         "tag": options.tag,
         "seconds": options.seconds,
         "rate": options.rate,

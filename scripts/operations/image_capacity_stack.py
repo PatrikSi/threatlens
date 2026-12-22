@@ -382,6 +382,40 @@ class Stack:
             require(observed["metrics_available"], "Missing operational metrics module")
         return observed
 
+    def analyze_corpus(self):
+        # Only the migration role in the verified, isolated database can
+        # refresh planner statistics. Never pass the owner password to the API.
+        tables = (
+            "feeds",
+            "items",
+            "articles",
+            "item_classifications",
+            "item_iocs",
+            "stats_item_buckets",
+        )
+        targets = ", ".join("public." + name for name in tables)
+        relations = ", ".join(f"'public.{name}'::regclass" for name in tables)
+        observed = self.execute(
+            "docker",
+            "exec",
+            self.services["db"],
+            "psql",
+            "-XwqAt",
+            "-U",
+            "threatlens_migration",
+            "-d",
+            "threatlens",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            f"ANALYZE {targets}",
+            "-c",
+            f"SELECT count(*) FROM pg_class WHERE oid IN ({relations}) "
+            "AND relowner = current_user::regrole AND reltuples > 0",
+            timeout=120,
+        )
+        require(observed == str(len(tables)), "Incomplete planner statistics")
+
     def metrics(self):
         raw = self.execute(
             "docker",
