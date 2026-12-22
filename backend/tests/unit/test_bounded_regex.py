@@ -52,6 +52,47 @@ def test_oversized_text_is_rejected_before_starting_a_process(monkeypatch):
     assert result.error == "input_too_large"
 
 
+def test_redaction_budgets_are_checked_before_starting_a_process(monkeypatch):
+    monkeypatch.setattr(bounded_regex, "_invoke_worker", lambda _: pytest.fail("unexpected worker"))
+    assert evaluate_regex_batch([], {"title": "unused"}) == []
+    with pytest.raises(ValueError, match="input budget"):
+        bounded_regex.redact_regex_texts(("a",), [""] * 50_001)
+    monkeypatch.setattr(bounded_regex, "MAX_REGEX_TEXT_CHARS", 8)
+    with pytest.raises(ValueError, match="input budget"):
+        bounded_regex.redact_regex_texts(("a",), ["abcde", "abcd"])
+    # A short input can still exceed the byte budget after JSON escaping.
+    monkeypatch.setattr(bounded_regex, "MAX_REGEX_INPUT_BYTES", 128)
+    with pytest.raises(ValueError, match="byte budget"):
+        bounded_regex.redact_regex_texts(("a",), ["🔒" * 8])
+    rules = [RegexRule("a", False, ["title"])]
+    assert evaluate_regex_batch(rules, {"title": "🔒" * 8})[0].error == "input_too_large"
+
+
+@pytest.mark.parametrize("reply", [
+    [],
+    [None],
+    [{"sections": ["title"], "error": "private error text"}],
+    [{"sections": ["title"], "error": {"internal": "details"}}],
+])
+def test_malformed_evaluator_payload_discards_any_matches(monkeypatch, reply):
+    monkeypatch.setattr(bounded_regex, "_invoke_worker", lambda _: reply)
+    result = evaluate_regex_batch([RegexRule("ok", False, ["title"])], {"title": "ok"})[0]
+    assert result == bounded_regex.RegexResult([], "worker_unavailable")
+
+
+def test_worker_exit_cannot_return_partial_results_or_unredacted_text(monkeypatch):
+    def failed_worker(_):
+        raise bounded_regex.subprocess.CalledProcessError(1, ["evaluator"], output=b"private")
+
+    monkeypatch.setattr(bounded_regex, "_invoke_worker", failed_worker)
+    rules = [RegexRule("ok", False, ["title"])] * 2
+    results = evaluate_regex_batch(rules, {"title": "ok"})
+    assert results == [bounded_regex.RegexResult([], "resource_limit")] * 2
+    with pytest.raises(ValueError, match="could not be completed safely") as error:
+        bounded_regex.redact_regex_texts(("private",), ["private"])
+    assert "private" not in str(error.value)
+
+
 def test_validation_rejects_invalid_and_excessively_nested_patterns():
     assert validate_regex("[", False) == "invalid_pattern"
     assert validate_regex("(" * 1500 + "a" + ")" * 1500, False) == "invalid_pattern"
