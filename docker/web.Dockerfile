@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM node:22.24.0-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26.15.1-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json .npmrc ./
