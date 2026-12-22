@@ -1,20 +1,15 @@
 """Network-free textfile tests. Docker is a private executable fixture."""
 import os
-from pathlib import Path
 import stat
 import subprocess
 import tempfile
+import time
 import unittest
-
+from pathlib import Path
 
 WRAPPER = Path(__file__).resolve().parents[2] / "scripts/operations/publish_runtime_metrics.sh"
-SAMPLE = """# TYPE threatlens_credentials gauge
-threatlens_credentials{deployment="site-a",kind="webhook_auth",state="unknown_age"} 2
-threatlens_work_pending{deployment="site-a",kind="poll"} 78
-threatlens_work_oldest_seconds{deployment="site-a",kind="ai"} 614
-threatlens_redis_queue_depth{deployment="site-a",queue="ai-reports-v2"} 0
-threatlens_runtime_observed_seconds{deployment="site-a"} 1777777777
-"""
+OBSERVED = str(int(time.time()))
+SAMPLE = Path(__file__).with_name("runtime_metrics_sample.prom").read_text().replace("1777777777", OBSERVED)
 
 
 class RuntimePublicationTests(unittest.TestCase):
@@ -35,7 +30,7 @@ exit "$RESULT"
     def publish(self, sample, status=0):
         result = subprocess.run(
             [str(WRAPPER), "demo", "site-a", str(self.root)],
-            capture_output=True, timeout=10,
+            check=False, capture_output=True, timeout=10,
             env={"PATH": str(self.root) + os.pathsep + os.defpath, "SAMPLE": sample, "RESULT": str(status)},
         )
         self.assertEqual(list(self.root.glob(".threatlens-runtime.*")), [])
@@ -48,7 +43,18 @@ exit "$RESULT"
         self.assertEqual(stat.S_IMODE(self.output.stat().st_mode), 0o640)
 
     def test_invalid_or_failed_output_preserves_previous_observation(self):
+        alert = 'threatlens_credentials{deployment="site-a",kind="webhook_auth",state="unknown_age"} 2'
+        self.assertIn(alert, SAMPLE)
         for data, status in (
+            (SAMPLE.replace(alert + "\n", ""), 0),
+            (SAMPLE.replace(alert, alert.replace("unknown_age", "current")), 0),
+            (SAMPLE.replace("ai-reports-v2", "unknown"), 0),
+            (SAMPLE.replace("unknown_age", "unknown"), 0),
+            (SAMPLE.replace('kind="poll"', 'kind="unknown"'), 0),
+            (SAMPLE.replace(OBSERVED, "9999999999"), 0),
+            (SAMPLE.replace(OBSERVED, "177777777"), 0),
+            (SAMPLE.rstrip(), 0),
+            (SAMPLE.split("\n", 1)[1], 0),
             (SAMPLE, 1),
             (SAMPLE.split("threatlens_runtime_observed_seconds")[0], 0),
             (SAMPLE.splitlines()[-1] + "\n", 0),

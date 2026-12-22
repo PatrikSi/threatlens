@@ -13,6 +13,7 @@ from pathlib import Path
 
 from image_capacity_fixture import SCHEMA, SOURCE
 from qualification_runtime import parse_memory_observation, require_local_docker
+from validate_runtime_metrics import validate_metrics
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -170,7 +171,7 @@ class Stack:
         self.ids = {}
         self.started = False
 
-    def execute(self, *args, timeout=30, stdin=None):
+    def execute(self, *args, timeout=30, stdin=None, strip_output=True):
         # Never log rendered Compose environment, command arguments, provider
         # input, generated tokens or container stderr.
         result = subprocess.run(
@@ -184,7 +185,7 @@ class Stack:
             check=False,
         )
         require(result.returncode == 0, f"{args[0]} {args[1]} exited {result.returncode}")
-        return result.stdout.strip()
+        return result.stdout.strip() if strip_output else result.stdout
 
     def compose(self, *args, **kwargs):
         return self.execute(
@@ -391,27 +392,12 @@ class Stack:
             "scripts.operational_metrics",
             "--deployment",
             "capacity",
+            strip_output=False,
         )
-        result = {}
-        for gauge in (
-            "credentials",
-            "work_pending",
-            "work_oldest_seconds",
-            "redis_queue_depth",
-            "runtime_observed_seconds",
-        ):
-            samples = [line for line in raw.splitlines() if line.startswith("threatlens_" + gauge + "{")]
-            require(
-                samples
-                and all('deployment="capacity"' in s and s.rsplit(" ", 1)[-1].isdecimal() for s in samples),
-                "Incomplete operator metrics",
-            )
-            result[gauge] = len(samples)
-        require(
-            'kind="api_token",state="expiring"} ' in raw and 'queue="ai"} ' in raw,
-            "Missing credential or broker series",
-        )
-        return result
+        try:
+            return validate_metrics(raw, "capacity")
+        except ValueError as exc:
+            raise QualificationFailure("Invalid or incomplete operator metrics") from exc
 
     def verify_database(self, sample):
         cpus, gib = DATABASE_PROFILES[self.database_profile]

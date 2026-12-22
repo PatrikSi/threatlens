@@ -49,8 +49,13 @@ in `runtime-alerts.yml`, review the local delay thresholds and load the rules in
 Prometheus. Import `runtime-dashboard.json` in Grafana, select the Prometheus
 data source and set Deployment. No application HTTP metrics endpoint is exposed.
 
-The wrapper publishes with atomic rename. Failure preserves the previous
-file so a stale timestamp alerts. Review the service journal, verify the project
+Keep the wrapper and its sibling `validate_runtime_metrics.py` together. The
+collector host needs Bash and Python 3.11 or newer. The validator expects each
+of the 69 current series exactly once, their five type declarations and a
+complete final timestamp. A timestamp over a minute ahead of the collector
+clock fails validation. Update the collector with the producer if the schema
+changes. The wrapper publishes with atomic rename. Failure preserves the
+previous file so a stale timestamp alerts. Review the service journal, verify the project
 name and check API, database and Redis health before retrying. To retire it,
 stop and disable the timer and remove the associated collector file and rules.
 A schema downgrade drops stored change times. Export reviewed records privately

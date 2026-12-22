@@ -6,6 +6,7 @@ import io
 import json
 import sys
 import tempfile
+import time
 import unittest
 import uuid
 from contextlib import redirect_stderr, redirect_stdout
@@ -128,15 +129,11 @@ class IsolationTests(unittest.TestCase):
         with patch.object(topology, "require_local_docker", return_value={}):
             stack = topology.Stack(Path("/tmp"), "candidate", False)
         stack.services = {"api": "owned"}
-        stack.execute = Mock(
-            return_value="""threatlens_credentials{deployment="capacity",kind="api_token",state="expiring"} 4
-threatlens_redis_queue_depth{deployment="capacity",queue="ai"} 1
-threatlens_work_pending{deployment="capacity",kind="ai"} 0
-threatlens_work_oldest_seconds{deployment="capacity",kind="ai"} 0
-threatlens_runtime_observed_seconds{deployment="capacity"} 1700000000
-"""
-        )
-        self.assertEqual(stack.metrics()["credentials"], 1)
+        raw = Path(__file__).with_name("runtime_metrics_sample.prom").read_text()
+        raw = raw.replace("1777777777", str(int(time.time())))
+        stack.execute = Mock(return_value=raw.replace("site-a", "capacity"))
+        self.assertEqual(stack.metrics()["credentials"], 50)
+        self.assertEqual(sum(stack.metrics().values()), 69)
         stack.execute.return_value = stack.execute.return_value.splitlines()[0]
         with self.assertRaises(topology.QualificationFailure):
             stack.metrics()
