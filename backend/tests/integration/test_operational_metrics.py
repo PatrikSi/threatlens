@@ -27,16 +27,27 @@ def test_private_credential_review_and_rotation_monitor(db_session, seed_users):
     db_session.add(row)
     db_session.flush()
     db_session.refresh(row)
-    before = row.credential_changed_at
+    before = row.auth_changed_at
     assert before
     row.name = "Renamed"
     db_session.flush()
     db_session.refresh(row)
-    assert row.credential_changed_at == before
+    assert row.auth_changed_at == before
+    row.signing_secret_encrypted = "new-signing-canary"
+    db_session.flush()
+    db_session.refresh(row)
+    assert row.auth_changed_at == before
+    signing = row.signing_changed_at
+    assert signing > before
     row.auth_secret_encrypted = "different-canary"
     db_session.flush()
     db_session.refresh(row)
-    assert row.credential_changed_at > before
+    assert row.auth_changed_at > before
+    assert row.signing_changed_at == signing
+    row.auth_secret_encrypted = None
+    db_session.flush()
+    db_session.refresh(row)
+    assert row.auth_changed_at is None and row.signing_changed_at == signing
     review = attention(db, 14, 90, 0)
     assert "canary" not in review and key not in review
     states = [r["state"] for r in json.loads(review)["credentials"] if r["kind"] == "api_token"]

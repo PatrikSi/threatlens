@@ -11,7 +11,14 @@ from app.db.base import Base
 
 class WebhookCredentialProfile(Base):
     __tablename__ = "webhook_credential_profiles"
-    credential_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    auth_changed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True).evaluates_none(), server_default=func.clock_timestamp(),
+        server_onupdate=func.clock_timestamp(),
+    )
+    signing_changed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True).evaluates_none(), server_default=func.clock_timestamp(),
+        server_onupdate=func.clock_timestamp(),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4

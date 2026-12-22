@@ -328,3 +328,34 @@ def test_team_configuration_retains_article_text_opt_in_for_older_editor(
     response = client.put(path, params={"expected_revision": revision}, headers=auth_headers["analyst"], json=body)
     assert response.status_code == 200, response.text
     assert response.json()["include_article_text"] is True
+
+
+def test_adoption_preserves_unknown_and_known_webhook_secret_age(
+    client, auth_headers, db_session, destination
+):
+    from app.models.webhook_credential import WebhookCredentialProfile
+    from scripts.operational_metrics import attention
+    import json
+
+    _, webhook, _ = destination
+    profile = WebhookCredentialProfile(
+        user_id=webhook.user_id, name="Test", auth_type="bearer",
+        auth_secret_encrypted="synthetic", auth_changed_at=None,
+        signing_secret_encrypted="another",
+    )
+    db_session.add(profile)
+    db_session.flush()
+    webhook.credential_profile_id = profile.id
+    db_session.commit()
+    assert profile.auth_changed_at is None and profile.signing_changed_at is not None
+    response = adopt(client, auth_headers, destination)
+    assert response.status_code == 200, response.text
+    db_session.refresh(webhook)
+    clone = db_session.get(WebhookCredentialProfile, webhook.credential_profile_id)
+    assert clone.id != profile.id
+    assert clone.auth_changed_at is None
+    assert clone.signing_changed_at == profile.signing_changed_at
+    pending = json.loads(attention(db_session.connection(), 14, 90, 0))["credentials"]
+    assert {r["id"] for r in pending if r["kind"] == "webhook_auth" and r["state"] == "unknown_age"} == {
+        str(clone.id), str(profile.id)
+    }

@@ -64,6 +64,7 @@ def adopt_destination(
         profile = db.scalar(
             select(WebhookCredentialProfile)
             .where(WebhookCredentialProfile.id == row.credential_profile_id)
+            .execution_options(populate_existing=True)
             .with_for_update(read=True)
         )
         if profile is None:
@@ -76,6 +77,8 @@ def adopt_destination(
             header_name=profile.header_name,
             auth_secret_encrypted=profile.auth_secret_encrypted,
             signing_secret_encrypted=profile.signing_secret_encrypted,
+            auth_changed_at=profile.auth_changed_at,
+            signing_changed_at=profile.signing_changed_at,
             revision=profile.revision,
         )
         db.add(clone)

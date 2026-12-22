@@ -23,7 +23,8 @@ _ISSUED = {
     "publication": ("publication_consumers", "credential_changed_at"),
 }
 _EXTERNAL = {
-    "webhook": ("webhook_credential_profiles", "auth_secret_encrypted IS NOT NULL OR signing_secret_encrypted IS NOT NULL"),
+    "webhook_auth": ("webhook_credential_profiles", "auth_secret_encrypted IS NOT NULL"),
+    "webhook_signing": ("webhook_credential_profiles", "signing_secret_encrypted IS NOT NULL"),
     "research": ("research_connectors", "credential_encrypted::jsonb IS DISTINCT FROM 'null'::jsonb AND credential_encrypted IS NOT NULL"),
     "integration": ("integration_instances", "secret_json IS NOT NULL AND secret_json::jsonb NOT IN ('null'::jsonb, '{}'::jsonb)"),
     "oidc": ("oidc_providers", "client_secret_encrypted IS NOT NULL"),
@@ -40,13 +41,16 @@ _WORK = {
 }
 
 
+_CHANGED = {"webhook_auth": "auth_changed_at", "webhook_signing": "signing_changed_at"}
+
+
 def inventory_query() -> str:
     pieces = [
         f"SELECT '{kind}' AS kind, id, expires_at, {issued} AS changed FROM {table} WHERE revoked_at IS NULL"
         for kind, (table, issued) in _ISSUED.items()
     ]
     pieces.extend(
-        f"SELECT '{kind}', id, NULL::timestamptz, credential_changed_at FROM {table} WHERE ({condition})"
+        f"SELECT '{kind}', id, NULL::timestamptz, {_CHANGED.get(kind, 'credential_changed_at')} FROM {table} WHERE ({condition})"
         for kind, (table, condition) in _EXTERNAL.items()
     )
     return f"""

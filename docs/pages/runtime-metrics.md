@@ -23,7 +23,9 @@ Unrevoked personal and delegated API tokens, service credentials, receivers and
 publication consumers use their expiry. Webhook profiles, integration secrets,
 research credentials, OIDC client secrets and AI provider keys are inventoried
 even when their configuration is disabled. Pre-migration mutable credentials
-have unknown age until changed. Ordinary profile edits do not reset that clock.
+have unknown age until changed. Webhook authentication and signing secrets have separate timestamps.
+Adopting a destination preserves each timestamp including unknown ages.
+Ordinary profile edits do not reset that clock.
 A ciphertext replacement counts as a change and does not prove upstream rotation.
 Independent credentials created by rotation have their own issuance time.
 A disabled principal or expired token can still have a retained record.
