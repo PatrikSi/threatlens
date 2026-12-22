@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 import re
 import secrets
 import signal
@@ -15,9 +14,9 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib.request import ProxyHandler, build_opener
 import uuid
-
+from pathlib import Path
+from urllib.request import ProxyHandler, build_opener
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -28,6 +27,38 @@ def playwright_image() -> str:
     if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError("Pin @playwright/test to an exact stable version in web/package.json")
     return f"mcr.microsoft.com/playwright:v{version}-noble"
+
+
+def create_loopback_certificate(directory: Path) -> None:
+    """Issue a one-hour test certificate inside the disposable private directory."""
+    from datetime import UTC, datetime, timedelta
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    now = datetime.now(UTC)
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "localhost")])
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(minutes=1))
+        .not_valid_after(now + timedelta(hours=1))
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), False)
+        .sign(key, hashes.SHA256())
+    )
+    (directory / "localhost.crt").write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    (directory / "localhost.key").write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
 
 
 def clean_environment() -> dict[str, str]:
@@ -62,7 +93,16 @@ def main() -> int:
         "--ai-providers", action="store_true",
         help="Enable AI settings in the disposable server for provider configuration tests; no AI worker is started.",
     )
+    parser.add_argument(
+        "--passkeys",
+        action="store_true",
+        help="Exercise virtual WebAuthn in Chromium over disposable HTTPS.",
+    )
     args = parser.parse_args()
+    if args.passkeys:
+        if args.ai_providers or args.project not in (None, "chromium"):
+            parser.error("--passkeys runs only the dedicated Chromium passkey suite")
+        args.project = "chromium"
     for name in (
         "THREATLENS_TEST_DATABASE_URL",
         "THREATLENS_TEST_REDIS_URL",
@@ -116,10 +156,14 @@ def main() -> int:
                 web_port = free_port()
             api_origin = f"http://127.0.0.1:{api_port}"
             web_origin = f"http://127.0.0.1:{web_port}"
+            if args.passkeys:
+                create_loopback_certificate(Path(temporary))
+                web_origin = f"https://localhost:{web_port}"
             control_token = secrets.token_urlsafe(32)
             browser_env = {
                 **env,
                 "THREATLENS_BROWSER_BASE_URL": web_origin,
+                "THREATLENS_BROWSER_PASSKEYS": "true" if args.passkeys else "false",
                 "THREATLENS_BROWSER_API_ORIGIN": api_origin,
                 "THREATLENS_BROWSER_CONTROL_TOKEN": control_token,
                 "THREATLENS_BROWSER_ENV_DIR": temporary,
@@ -137,7 +181,8 @@ def main() -> int:
                 "REQUIRE_EXPLICIT_DATA_ENCRYPTION_KEY": "true",
                 "PUBLIC_APP_URL": web_origin,
                 "CORS_ORIGINS": web_origin,
-                "AUTH_COOKIE_SECURE": "false",
+                "AUTH_COOKIE_SECURE": "true" if args.passkeys else "false",
+                "AUTH_PASSKEYS_ENABLED": "true" if args.passkeys else "false",
                 "AUTH_COOKIE_SAMESITE": "lax",
                 "ALLOW_PRIVATE_NETWORK_OIDC": "true",
                 "ALLOW_INSECURE_HTTP_OIDC": "true",
@@ -146,6 +191,8 @@ def main() -> int:
                 "OIDC_TOTAL_TIMEOUT_SECONDS": "3",
             }
             log_name = "browser-server-ai-providers.log" if args.ai_providers else "browser-server.log"
+            if args.passkeys:
+                log_name = "browser-server-passkeys.log"
             log_path = ROOT / "web" / log_name
             log_path.parent.mkdir(parents=True, exist_ok=True)
             with log_path.open("w") as log:

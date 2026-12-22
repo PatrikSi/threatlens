@@ -107,3 +107,17 @@ with same-origin cookies. Account changes also require the CSRF header.
 | Start sign-in | `POST /passkeys/login/options` | None |
 | Complete first factor | `POST /passkeys/login` | Browser assertion JSON |
 | Remove a key | `DELETE /security/passkeys/{key_id}` | `current_password` and required `code` |
+
+### Exercise the browser flow in isolation
+
+With the backend test dependencies, Docker and `web/node_modules` installed,
+run `python web/browser/server/run.py --passkeys --docker-browser` from the
+repository root. Omit `--docker-browser` to use an installed Playwright
+Chromium. The launcher creates disposable PostgreSQL, Redis and API instances,
+a local HTTPS frontend and a one-hour localhost certificate. Playwright
+accepts the test certificate only in this isolated suite.
+
+The test enrolls a virtual authenticator, starts a new session, checks the
+account ID and secure cookie, removes the passkey and verifies rejection of
+the saved device copy. Physical devices, synced passkeys and the deployed
+reverse proxy still need an operator check.
