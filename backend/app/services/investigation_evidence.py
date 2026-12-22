@@ -24,6 +24,7 @@ from app.services.data_access_policy import (
     DataAccessContext,
     handling_label_access_predicate,
 )
+from app.services.investigation_ioc_values import IOC_FORMAT_KEY, IOC_NORMALIZED
 
 MAX_SNAPSHOT_TITLE_CHARS = 512
 MAX_SNAPSHOT_DESCRIPTION_CHARS = 2_000
@@ -131,7 +132,11 @@ def _ioc_snapshot(
     *,
     data_access: DataAccessContext,
 ) -> EvidenceSnapshot:
-    ioc = db.scalar(select(IOC).where(IOC.id == source_id).with_for_update(read=True))
+    ioc = db.execute(
+        select(IOC.type, IOC.value_norm, IOC.first_seen_at, IOC.last_seen_at)
+        .where(IOC.id == source_id)
+        .with_for_update(read=True)
+    ).one_or_none()
     if ioc is None:
         raise EvidenceSourceError("The selected IOC no longer exists.")
     observations = db.execute(
@@ -139,7 +144,7 @@ def _ioc_snapshot(
         .join(Item, Item.id == ItemIOC.item_id)
         .join(Feed, Feed.id == Item.feed_id)
         .where(
-            ItemIOC.ioc_id == ioc.id,
+            ItemIOC.ioc_id == source_id,
             handling_label_access_predicate(Feed.handling_label_id, data_access),
         )
         .order_by(ItemIOC.item_id)
@@ -148,15 +153,16 @@ def _ioc_snapshot(
     if data_access.enforced and not observations:
         raise EvidenceSourceError("The selected IOC no longer exists.")
     observed_at = [row.first_seen_at for row in observations]
-    raw_value = _bounded_text(ioc.value_raw, 384) or "unknown"
+    value = _bounded_text(ioc.value_norm, 384) or "unknown"
     return EvidenceSnapshot(
-        title=_bounded_text(f"{ioc.type}: {raw_value}", MAX_SNAPSHOT_TITLE_CHARS)
+        title=_bounded_text(f"{ioc.type}: {value}", MAX_SNAPSHOT_TITLE_CHARS)
         or "IOC",
         description=None,
         url=None,
         metadata={
             "ioc_type": ioc.type,
-            "value": raw_value,
+            "value": value,
+            IOC_FORMAT_KEY: IOC_NORMALIZED,
             "first_seen_at": _isoformat(
                 min(observed_at) if data_access.enforced else ioc.first_seen_at
             ),

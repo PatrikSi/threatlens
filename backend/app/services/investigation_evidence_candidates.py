@@ -535,7 +535,6 @@ def _load_ioc_candidates(
         select(
             IOC.id,
             IOC.type,
-            IOC.value_raw,
             IOC.value_norm,
             first_seen.label("first_seen"),
             last_seen.label("last_seen"),
@@ -548,7 +547,7 @@ def _load_ioc_candidates(
         .join(Item, Item.id == ItemIOC.item_id)
         .join(Feed, Feed.id == Item.feed_id)
         .where(*predicates)
-        .group_by(IOC.id, IOC.type, IOC.value_raw, IOC.value_norm)
+        .group_by(IOC.id, IOC.type, IOC.value_norm)
     )
     total, total_truncated = _bounded_total(db, base)
     rows = db.execute(
@@ -561,7 +560,7 @@ def _load_ioc_candidates(
                     source_type="ioc",
                     source_id=row.id,
                     title=_bounded(
-                        f"{_ioc_type_label(row.type)}: {row.value_raw}",
+                        f"{_ioc_type_label(row.type)}: {row.value_norm}",
                         MAX_CANDIDATE_TITLE,
                     )
                     or "Indicator",
@@ -571,7 +570,7 @@ def _load_ioc_candidates(
                     source_label=_ioc_type_label(row.type),
                     metadata={
                         "ioc_type": row.type,
-                        "value": _bounded(row.value_raw, 384),
+                        "value": _bounded(row.value_norm, 384),
                         "first_seen_at": _isoformat(row.first_seen),
                         "last_seen_at": _isoformat(row.last_seen),
                         "observation_count": int(row.observation_count or 0),

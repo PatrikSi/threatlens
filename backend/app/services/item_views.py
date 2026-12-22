@@ -180,6 +180,8 @@ def build_item_graph(
 
     # Global IOC recency can include hidden feeds. Do not let those observations
     # affect which equal-weight links survive a limit under label enforcement.
+    # The first-observed raw spelling may come from an unrelated, hidden feed.
+    ioc_fields = load_only(IOC.id, IOC.type, IOC.value_norm, IOC.last_seen_at, raiseload=True)
     ioc_order = (
         (ItemIOC.occurrences.desc(), IOC.id, ItemIOC.item_id)
         if data_access.enforced
@@ -211,6 +213,7 @@ def build_item_graph(
 
         ioc_rows = db.execute(
             select(ItemIOC.occurrences, IOC)
+            .options(ioc_fields)
             .join(IOC, IOC.id == ItemIOC.ioc_id)
             .where(ItemIOC.item_id == focus_item.id)
             .order_by(*ioc_order)
@@ -293,7 +296,7 @@ def build_item_graph(
             .exists()
         )
         focus_ioc = db.scalar(
-            select(IOC).where(
+            select(IOC).options(ioc_fields).where(
                 IOC.id == focus_uuid,
                 accessible_observation,
             )
@@ -368,6 +371,7 @@ def build_item_graph(
         if primary_item_ids:
             supporting_rows = db.execute(
                 select(ItemIOC.item_id, ItemIOC.occurrences, IOC)
+                .options(ioc_fields)
                 .join(IOC, IOC.id == ItemIOC.ioc_id)
                 .where(
                     and_(
@@ -671,7 +675,7 @@ def _build_ioc_graph_node(
     return ItemGraphNodeResponse(
         id=f"ioc:{ioc.id}",
         type=ioc.type,
-        label=ioc.value_raw,
+        label=ioc.value_norm,
         metadata={
             "ioc_id": str(ioc.id),
             "ioc_type": ioc.type,

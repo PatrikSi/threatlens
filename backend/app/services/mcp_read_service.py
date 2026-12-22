@@ -66,6 +66,7 @@ from app.services.export_job_access import (
     fence_export_authorization,
 )
 from app.services.mcp_access import authorize_mcp_read_context
+from app.services.investigation_ioc_values import evidence_title_expression
 from app.services.investigation_read_access import (
     load_composed_investigation_read_access,
 )
@@ -802,7 +803,7 @@ def _investigation(db, context, args, base):
             InvestigationEvidence.id,
             InvestigationEvidence.source_type,
             InvestigationEvidence.source_id,
-            _project(InvestigationEvidence.title_snapshot, "title", 512),
+            _project(evidence_title_expression(), "title", 512),
             _project(InvestigationEvidence.description_snapshot, "description", 2000),
             _project(InvestigationEvidence.url_snapshot, "source_url", 2000),
             _project(InvestigationEvidence.note, "note", 2000),

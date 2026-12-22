@@ -23,6 +23,7 @@ from app.schemas.investigation import (
     InvestigationNoteResponse,
     InvestigationSummaryResponse,
 )
+from app.services.investigation_ioc_values import activity_fields, evidence_fields
 
 INVESTIGATION_DETAIL_COLLECTION_LIMIT = 200
 
@@ -99,7 +100,7 @@ def list_activity_page(
                 action=row.InvestigationActivity.action,
                 entity_type=row.InvestigationActivity.entity_type,
                 entity_id=row.InvestigationActivity.entity_id,
-                details=dict(row.InvestigationActivity.details_json or {}),
+                details=activity_fields(row.InvestigationActivity.details_json),
                 created_at=row.InvestigationActivity.created_at,
             )
             for row in rows
@@ -187,14 +188,15 @@ def summary_response(
 def evidence_response(
     evidence: InvestigationEvidence,
 ) -> InvestigationEvidenceResponse:
+    title, metadata = evidence_fields(evidence)
     return InvestigationEvidenceResponse(
         id=evidence.id,
         source_type=evidence.source_type,
         source_id=evidence.source_id,
-        title_snapshot=evidence.title_snapshot,
+        title_snapshot=title,
         description_snapshot=evidence.description_snapshot,
         url_snapshot=evidence.url_snapshot,
-        metadata_snapshot=dict(evidence.metadata_snapshot_json or {}),
+        metadata_snapshot=metadata,
         note=evidence.note,
         added_by_user_id=evidence.added_by_user_id,
         created_at=evidence.created_at,

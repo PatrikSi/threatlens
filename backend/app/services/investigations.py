@@ -795,6 +795,7 @@ def add_evidence(
             source_type=source_type,
             source_id=source_id,
             source_title=snapshot.title,
+            snapshot_metadata=snapshot.metadata,
         ),
     )
     db.flush()
@@ -856,6 +857,7 @@ def remove_evidence(
             source_type=source_type,
             source_id=source_id,
             source_title=source_title,
+            snapshot_metadata=evidence.metadata_snapshot_json,
         ),
     )
     db.flush()

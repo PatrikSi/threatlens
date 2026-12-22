@@ -5,6 +5,11 @@ import uuid
 from sqlalchemy.orm import Session
 
 from app.models.investigation import InvestigationActivity
+from app.services.investigation_ioc_values import (
+    IOC_FORMAT_KEY,
+    IOC_NORMALIZED,
+    LEGACY_IOC_TITLE,
+)
 
 
 MAX_ACTIVITY_MEMBER_EMAIL_CHARS = 320
@@ -39,11 +44,17 @@ def evidence_activity_details(
     source_type: str,
     source_id: uuid.UUID,
     source_title: str,
+    snapshot_metadata: dict[str, object] | None = None,
 ) -> dict[str, object]:
     details: dict[str, object] = {
         "source_type": source_type,
         "source_id": str(source_id),
     }
+    if source_type == "ioc":
+        if (snapshot_metadata or {}).get(IOC_FORMAT_KEY) == IOC_NORMALIZED:
+            details[IOC_FORMAT_KEY] = IOC_NORMALIZED
+        else:
+            source_title = LEGACY_IOC_TITLE
     bounded_title = _bounded_activity_text(
         source_title,
         MAX_ACTIVITY_SOURCE_TITLE_CHARS,
