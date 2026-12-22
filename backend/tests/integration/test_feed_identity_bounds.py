@@ -107,3 +107,38 @@ def test_fallback_identity_isolated_per_feed_and_label(
     with pytest.raises(RuntimeError, match="independent cross-feed"):
         migration.downgrade()
     assert db_session.scalar(select(func.count()).select_from(Item).where(Item.id.in_(ids.values()))) == 2
+
+
+def test_corrected_publication_moves_retention_and_stats_without_reprocessing(db_session):
+    from dataclasses import replace
+    from datetime import datetime, timezone
+
+    from app.models.article import Article
+    from app.models.stats import StatsItemBucket
+    from app.services.lifecycle_targets import _article_base_predicate
+
+    db = db_session
+    feed = Feed(name="Correction", url="https://correction.example/rss")
+    db.add(feed)
+    db.flush()
+    old = datetime(2024, 1, 1, tzinfo=timezone.utc)
+    corrected = datetime(2026, 9, 1, tzinfo=timezone.utc)
+    entry = replace(_entries("s1", "https://correction.example/1")[1], published_at=old)
+    item, _, _ = upsert_item_from_parsed(db, feed, entry)
+    item.status = "content_fetched"
+    db.add(Article(item_id=item.id, final_url=item.url, http_status=200, text="Retain"))
+    db.flush()
+    version = item.classification_required_version
+    _, expired = _article_base_predicate(datetime(2025, 1, 1, tzinfo=timezone.utc))
+    query = select(Article.id).join(Item).where(Item.id == item.id, expired)
+    assert db.scalar(query) is not None
+    for date in (corrected, None):
+        same, changed, created = upsert_item_from_parsed(db, feed, replace(entry, published_at=date))
+        assert not changed and not created and same.id == item.id
+        db.refresh(same)
+        assert same.published_at == corrected and same.status == "content_fetched"
+        assert same.classification_required_version == version
+        assert db.scalar(query) is None
+        assert db.scalars(select(StatsItemBucket.day).where(StatsItemBucket.feed_id == feed.id)).all() == [
+            corrected.date()
+        ]

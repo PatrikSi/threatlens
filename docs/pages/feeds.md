@@ -151,3 +151,15 @@ summaries. Review previously shared links from differently labelled sources and
 reconcile retained copies against trusted originals before redistribution.
 Rollback refuses to combine independent observations. Use the verified
 pre-upgrade backup if a return to the old identity scheme is required.
+
+A corrected publication timestamp for the same identity moves the observation
+to the appropriate statistics day and changes retention eligibility. A missing
+timestamp preserves an existing known date. A date correction alone does not
+reset the fetch status or trigger reclassification. When both URL and GUID are
+absent the date can form part of the fallback identity.
+
+Shared indicator nodes and new investigation evidence use the normalized value.
+The application withholds legacy indicator spellings when their source cannot
+be established. Historical database rows, previously downloaded reports and
+manually copied notes can still contain the original spelling. Review those
+separately before sharing.

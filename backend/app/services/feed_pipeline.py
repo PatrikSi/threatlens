@@ -117,7 +117,8 @@ def upsert_item_from_parsed(db: Session, feed: Feed, parsed) -> tuple[Item, bool
         item.url_domain = item_domain or item.url_domain
         item.title = parsed.title
         item.summary = parsed.summary
-        item.published_at = parsed.published_at
+        if parsed.published_at is not None:
+            item.published_at = parsed.published_at
         item.content_hash = hash_value
         item.status = "new"
         item.last_error = None
@@ -125,6 +126,11 @@ def upsert_item_from_parsed(db: Session, feed: Feed, parsed) -> tuple[Item, bool
         db.flush()
         return item, True, False
 
+    # A corrected timestamp changes the retention and dashboard timelines,
+    # but does not invalidate the content or require another fetch.
+    if parsed.published_at is not None and item.published_at != parsed.published_at:
+        item.published_at = parsed.published_at
+        db.flush()
     return item, False, False
 
 
