@@ -57,10 +57,35 @@ def upgrade():
                 -- Preserve identity and event details. Account removal can null
                 -- the live actor FK. Retention and egress receipt transitions
                 -- are recorded with their complete before and after digests.
-                IF (to_jsonb(OLD) - ARRAY['actor_user_id','metadata_json','retention_pruning_started_at'])
+                IF (to_jsonb(OLD) - ARRAY['actor_user_id','metadata_json','retention_pruning_started_at','data_access_governed'])
                    IS DISTINCT FROM
-                   (to_jsonb(NEW) - ARRAY['actor_user_id','metadata_json','retention_pruning_started_at'])
+                   (to_jsonb(NEW) - ARRAY['actor_user_id','metadata_json','retention_pruning_started_at','data_access_governed'])
+                   -- Migration 0078 attaches AI lineage after insert. Only
+                   -- that nested tightening of access is permitted.
+                   OR (NEW.data_access_governed IS DISTINCT FROM OLD.data_access_governed AND
+                       (pg_trigger_depth() < 2 OR NOT NEW.data_access_governed))
                    OR (NEW.actor_user_id IS NOT NULL AND NEW.actor_user_id IS DISTINCT FROM OLD.actor_user_id)
+                   OR (NEW.metadata_json IS DISTINCT FROM OLD.metadata_json AND (
+                       OLD.action <> 'data_policy.egress.would_deny'
+                       OR OLD.metadata_json->>'surface' IS DISTINCT FROM 'ai_provider.external_io'
+                       OR NOT (OLD.metadata_json ? 'provider_io_state')
+                       OR coalesce(NEW.metadata_json->>'provider_io_state', '')
+                          NOT IN ('reserved', 'not_sent', 'sent', 'ambiguous')
+                       OR (OLD.metadata_json->>'provider_io_state' = 'sent'
+                           AND NEW.metadata_json->>'provider_io_state' <> 'sent')
+                       OR (OLD.metadata_json->>'provider_io_state' = 'ambiguous'
+                           AND NEW.metadata_json->>'provider_io_state' NOT IN ('ambiguous', 'sent'))
+                       OR jsonb_typeof(NEW.metadata_json->'provider_attempt_count_reserved')
+                          IS DISTINCT FROM 'number'
+                       OR (NEW.metadata_json->>'provider_attempt_count_reserved') !~ '^[1-9][0-9]{0,9}$'
+                       OR (NEW.metadata_json->'provider_attempt_count_reserved')
+                          < (OLD.metadata_json->'provider_attempt_count_reserved')
+                       OR (NEW.metadata_json->'request_served') IS DISTINCT FROM
+                          CASE NEW.metadata_json->>'provider_io_state'
+                              WHEN 'sent' THEN 'true'::jsonb
+                              WHEN 'not_sent' THEN 'false'::jsonb
+                          END
+                   ))
                    OR (OLD.metadata_json - ARRAY['provider_io_state','provider_attempt_count_reserved','request_served'])
                       IS DISTINCT FROM
                       (NEW.metadata_json - ARRAY['provider_io_state','provider_attempt_count_reserved','request_served'])

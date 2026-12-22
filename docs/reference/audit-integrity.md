@@ -10,7 +10,8 @@ Keep the application and migration roles separate.
 
 The trigger rejects changes to event identity, outcome, attribution snapshots,
 time, resource and ordinary metadata. Live account references can become null.
-Provider I/O receipt fields and retention progress can evolve. Their changes and
+Only AI egress warning events allow provider I/O receipt updates. A sent
+receipt cannot return to pending. Retention progress can evolve. Changes and
 deletions remain visible as digest transitions. Verify deletion counts against
 the maintenance schedule and audit retention runs. The ledger records deletion
 but cannot recover deleted data or decide whether a deletion was authorized.
