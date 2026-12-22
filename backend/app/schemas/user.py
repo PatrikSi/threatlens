@@ -9,9 +9,13 @@ from app.schemas.password import NewPassword
 
 RoleValue = Literal["admin", "analyst", "viewer"]
 ProvisioningSource = Literal["local", "oidc"]
-AuthenticationMethod = Literal["password", "oidc"]
+AuthenticationMethod = Literal["password", "oidc", "passkey"]
 ManagementSource = Literal["local", "oidc"]
 OIDCIdentityStatus = Literal["not_linked", "linked_available", "linked_unavailable"]
+
+
+def _password_only() -> list[AuthenticationMethod]:
+    return ["password"]
 
 
 class UserCreateRequest(BaseModel):
@@ -66,7 +70,8 @@ class UserAdminResponse(BaseModel):
     password_login_enabled: bool = True
     provisioning_source: ProvisioningSource = "local"
     authentication_methods: list[AuthenticationMethod] = Field(
-        default_factory=lambda: ["password"]
+        default_factory=_password_only,
+        description="Configured sign-in methods. A passkey entry indicates registration, even when passkey sign-in is disabled.",
     )
     oidc_provider_name: str | None = None
     oidc_linked_at: datetime | None = None

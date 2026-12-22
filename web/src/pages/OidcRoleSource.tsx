@@ -18,13 +18,18 @@ export function OidcRoleSource({
   const releasing = user.oidc_role_override === true
   if (user.provisioning_source !== 'oidc' || !user.identity_linked) return null
   const allowed = canManage && !!actingUser && actingUser.id !== user.id && user.security_version !== undefined
+  const synchronized = user.role_managed_by === 'oidc'
   return (
     <div className="mt-3 space-y-2 rounded border border-slate/20 p-3 text-sm dark:border-cyan-900/40">
-      <p className="font-semibold">{releasing ? 'Local base role override' : 'Provider base role policy'}</p>
+      <p className="font-semibold">
+        {releasing ? 'Local base role override' : synchronized ? 'Provider base role policy' : 'Locally managed base role'}
+      </p>
       <p className="text-xs">
         {releasing
           ? 'The base role above is kept at each SSO sign-in. Release the override to restore provider policy.'
-          : 'Override the base role for this account to keep your choice across SSO sign-ins.'}
+          : synchronized
+            ? 'Override the base role for this account to keep your choice across SSO sign-ins.'
+            : 'Your edits already persist while synchronization is off. Set an override to keep your choice if synchronization starts later.'}
         {' '}SSO credentials, mapped custom roles and group memberships stay under provider control.
       </p>
       {allowed && (

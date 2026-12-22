@@ -50,6 +50,9 @@ export function formatAuthenticationMethods(user: AdminUser): string {
   ) {
     methods.push('Password')
   }
+  if (user.authentication_methods.includes('passkey')) {
+    methods.push('Passkey registered')
+  }
   const identityStatus = user.oidc_identity_status
   if (
     identityStatus === 'linked_available' ||

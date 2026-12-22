@@ -10,7 +10,7 @@
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
     "version": "2.3.1",
-    "x-threatlens-contract-sha256": "fd05042a2ff9e42102376e8197ccf992a94237b500b8a705906ab4115c6b6ac0"
+    "x-threatlens-contract-sha256": "c65a03c05508313f2270f873a9d1a9f9274651aa8532f14644460a57dca90b66"
   },
   "servers": [
     {
@@ -73013,11 +73013,13 @@
               "type": "string",
               "enum": [
                 "password",
-                "oidc"
+                "oidc",
+                "passkey"
               ]
             },
             "type": "array",
-            "title": "Authentication Methods"
+            "title": "Authentication Methods",
+            "description": "Configured sign-in methods. A passkey entry indicates registration, even when passkey sign-in is disabled."
           },
           "oidc_provider_name": {
             "anyOf": [

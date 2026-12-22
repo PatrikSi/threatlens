@@ -712,6 +712,30 @@ describe('UsersPage DOM workflows', () => {
     expect(view.querySelector('#user-reset-password-user-1')).toBeNull()
   })
 
+  it('shows passkey registration independently of TOTP and password management', () => {
+    usersPageDomMocks.usersData[0] = {
+      ...usersPageDomMocks.usersData[0],
+      authentication_methods: ['password', 'passkey'],
+      mfa_enabled: false,
+    }
+    const view = renderPage()
+    expect(view.textContent).toContain('Sign-in: Password + Passkey registered')
+  })
+
+  it('distinguishes inactive role synchronization from an explicit override', () => {
+    usersPageDomMocks.usersData[0] = {
+      ...usersPageDomMocks.usersData[0],
+      identity_linked: true, provisioning_source: 'oidc', password_login_enabled: false,
+      authentication_methods: ['oidc'], password_managed_by: 'oidc',
+      role_managed_by: 'local', oidc_role_override: false, security_version: 12,
+    }
+    renderPage()
+    act(() => Array.from(document.querySelectorAll('button')).find((b) => b.textContent === 'Manage')!.click())
+    expect(pageText()).toContain('Locally managed base role')
+    expect(pageText()).toContain('Your edits already persist while synchronization is off.')
+    expect(pageText()).toContain('Override SSO base role')
+  })
+
   it.each([true, false])('confirms versioned per-account SSO base role control from override=%s', (releasing) => {
     usersPageDomMocks.usersData[0] = {
       ...usersPageDomMocks.usersData[0],

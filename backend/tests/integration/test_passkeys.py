@@ -364,3 +364,36 @@ def test_missing_or_expired_challenge_and_bound_issuance(browser, registered):
     for key in client.scan_iter(match="threatlens:passkey:rate:start:*"):
         client.set(key, 1_000_000, ex=60)
     assert browser.post(LOGIN + "/options").status_code == 429
+
+
+def test_directory_reports_registration_without_device_details(browser, registered, auth_headers, monkeypatch):
+    device, key_id = registered
+    headers = auth_headers["admin"]
+    _login(browser)
+    second = Authenticator(device.owner)
+    response = browser.post(ENROLL, json=second.enroll(_challenge(browser, ENROLL)))
+    assert response.status_code == 200
+    browser.cookies.clear()
+
+    # Turning the feature off hides the sign-in flow but retains registrations.
+    monkeypatch.setenv("AUTH_PASSKEYS_ENABLED", "false")
+    get_settings.cache_clear()
+    assert browser.post(LOGIN + "/options").status_code == 404
+    listed = browser.get("/users/directory", params={"q": "passkey"}, headers=headers)
+    assert listed.status_code == 200, listed.text
+    assert listed.json()["total"] == 1
+    [owner] = listed.json()["users"]
+    assert owner["id"] == str(device.owner)
+    assert owner["authentication_methods"] == ["password", "passkey"]
+    assert owner["mfa_enabled"] is False
+    for private_value in (key_id, "Personal phone", encode(device.credential_id), encode(second.credential_id)):
+        assert private_value not in listed.text
+    assert browser.get(f"/users/{device.owner}", headers=headers).json()["authentication_methods"] == [
+        "password", "passkey",
+    ]
+
+    result = browser.patch(
+        f"/users/{device.owner}", json={"password": "Replacement12!"}, headers=headers,
+    )
+    assert result.status_code == 200
+    assert result.json()["authentication_methods"] == ["password"]

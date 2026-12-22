@@ -79,6 +79,12 @@ provider. The account page shows registration and last-use times. Audit logs
 identify key additions and removals and record the first factor on local
 sign-in or the MFA challenge.
 
+Directory readers can search for `passkey` and see **Passkey registered** under
+sign-in methods. The directory's `authentication_methods` includes `passkey`
+when any registration is stored, even if the feature is disabled or the hostname
+changed. The directory omits device labels and credential identifiers. The
+authenticator app status remains separate.
+
 For a lost device, sign in with your password or another passkey, then choose
 **Remove** on the account page. Confirm with your password and any required
 authenticator code. Removal revokes existing browser sessions and API tokens

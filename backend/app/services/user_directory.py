@@ -11,7 +11,9 @@ from sqlalchemy.orm import Session
 from app.models.auth_session import AuthSession
 from app.models.mfa import UserTOTPCredential
 from app.models.oidc import ExternalIdentity, OIDCProvider
+from app.models.passkey import UserPasskey
 from app.models.user import PROVISIONING_SOURCE_LOCAL, PROVISIONING_SOURCE_OIDC, User
+from app.schemas.user import AuthenticationMethod
 
 
 @dataclass(frozen=True)
@@ -20,14 +22,17 @@ class UserManagementContext:
     provider: OIDCProvider | None = None
     mfa_confirmed_at: datetime | None = None
     mfa_enabled: bool = False
+    has_passkey: bool = False
     active_session_count: int = 0
 
-    def authentication_methods(self, user: User) -> list[str]:
-        methods: list[str] = []
+    def authentication_methods(self, user: User) -> list[AuthenticationMethod]:
+        methods: list[AuthenticationMethod] = []
         if user.password_login_enabled:
             methods.append("password")
         if self.identity is not None:
             methods.append("oidc")
+        if self.has_passkey:
+            methods.append("passkey")
         return methods
 
     @property
@@ -94,6 +99,8 @@ def user_directory_search_filter(query: str) -> ColumnElement[bool]:
         conditions.append(
             or_(User.provisioning_source == PROVISIONING_SOURCE_OIDC, identity_exists)
         )
+    if normalized in {"passkey", "passkeys", "webauthn"}:
+        conditions.append(exists().where(UserPasskey.user_id == User.id))
     if normalized in {"hybrid", "local + sso", "local and sso"}:
         conditions.append(
             and_(User.provisioning_source == PROVISIONING_SOURCE_LOCAL, identity_exists)
@@ -119,14 +126,21 @@ def load_user_management_contexts(
     for identity, provider in rows:
         identities.setdefault(identity.user_id, (identity, provider))
 
-    mfa_rows = dict(
-        db.execute(
-            select(UserTOTPCredential.user_id, UserTOTPCredential.confirmed_at).where(
-                UserTOTPCredential.user_id.in_(user_ids),
-                UserTOTPCredential.status == "active",
-            )
-        ).all()
-    )
+    # Load presence only for the selected page, in the existing MFA query.
+    # A user can have multiple passkeys but at most one TOTP credential.
+    security_rows = db.execute(
+        select(
+            User.id,
+            UserTOTPCredential.confirmed_at,
+            UserTOTPCredential.user_id.is_not(None),
+            exists().where(UserPasskey.user_id == User.id),
+        )
+        .outerjoin(
+            UserTOTPCredential,
+            and_(UserTOTPCredential.user_id == User.id, UserTOTPCredential.status == "active"),
+        )
+        .where(User.id.in_(user_ids))
+    ).all()
     now = datetime.now(timezone.utc)
     session_rows = dict(
         db.execute(
@@ -146,11 +160,12 @@ def load_user_management_contexts(
         user_id: UserManagementContext(
             identity=identities.get(user_id, (None, None))[0],
             provider=identities.get(user_id, (None, None))[1],
-            mfa_confirmed_at=mfa_rows.get(user_id),
-            mfa_enabled=user_id in mfa_rows,
+            mfa_confirmed_at=confirmed_at,
+            mfa_enabled=mfa_enabled,
+            has_passkey=has_passkey,
             active_session_count=int(session_rows.get(user_id, 0)),
         )
-        for user_id in user_ids
+        for user_id, confirmed_at, mfa_enabled, has_passkey in security_rows
     }
 
 
