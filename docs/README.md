@@ -22,6 +22,8 @@ This documentation covers:
 
 ## Index
 
+- [Published 2.3.1 and post-release follow-up](./reviews/2026-12-22-maintenance.md)
+- [Version 2.3 upgrade instructions](./releases/2.3.0.md#upgrade-and-rollback)
 - [Version 2.2.0 — Research assistant and MCP expansion](./releases/2.2.0.md)
 
 - [Configuration and Deployment](./reference/configuration.md)

@@ -1,0 +1,116 @@
+{
+  "database": {
+    "Version": 2,
+    "NextUpdate": "2026-12-23T13:16:59.982224823Z",
+    "UpdatedAt": "2026-12-22T13:16:59.982225113Z",
+    "DownloadedAt": "2026-12-22T20:00:39.246822567Z"
+  },
+  "subjects": [
+    {
+      "subject": "ghcr.io/patriksi/threatlens-backend@sha256:5075f5001e772273a4da7abcf22933c2dc986d609b6b8cf3a6facef0c652e8db",
+      "platform": "linux/amd64",
+      "matches": 269,
+      "blocking": 0,
+      "severity": {
+        "HIGH": 61,
+        "LOW": 87,
+        "MEDIUM": 102,
+        "UNKNOWN": 19
+      },
+      "unfixed": 269,
+      "inventory_sha256": "e6df4923d0706d0500ff551a23861bb1ba41eabe570ebd068cc687b298cbe136"
+    },
+    {
+      "subject": "ghcr.io/patriksi/threatlens-backend@sha256:e46761e90704fbcaa6c7c12ac11c539c2ae267273d9dc5f9208fb03a25134371",
+      "platform": "linux/arm64",
+      "matches": 269,
+      "blocking": 0,
+      "severity": {
+        "HIGH": 61,
+        "LOW": 87,
+        "MEDIUM": 102,
+        "UNKNOWN": 19
+      },
+      "unfixed": 269,
+      "inventory_sha256": "49d72d72c8fc0651bb2115141ce1f81a19720f1c122b71a423ef26782f5af9f6"
+    },
+    {
+      "subject": "ghcr.io/patriksi/threatlens-postgres@sha256:429081cf9ef2f9893b7c11c191605253f1fef84f8c7d4f1b14d5ba97bb538bfe",
+      "platform": "linux/amd64",
+      "matches": 416,
+      "blocking": 0,
+      "severity": {
+        "CRITICAL": 1,
+        "HIGH": 81,
+        "LOW": 152,
+        "MEDIUM": 159,
+        "UNKNOWN": 23
+      },
+      "unfixed": 415,
+      "inventory_sha256": "c5fb931a60f2ae5bbfaa18d0d2f603c640c5f8dd035099a5898f6b156b5a450d"
+    },
+    {
+      "subject": "ghcr.io/patriksi/threatlens-postgres@sha256:3b81a7ecc00468ed60adbe46419c87988d0a40392ecc54b40352216dd3cf638b",
+      "platform": "linux/arm64",
+      "matches": 416,
+      "blocking": 0,
+      "severity": {
+        "CRITICAL": 1,
+        "HIGH": 81,
+        "LOW": 152,
+        "MEDIUM": 159,
+        "UNKNOWN": 23
+      },
+      "unfixed": 415,
+      "inventory_sha256": "caf5e77a15a723af692dd4777c7ed045d4850dd7327e3029f385e56b1af0903d"
+    },
+    {
+      "subject": "docker.io/library/redis@sha256:f8dada23a30c9fb17a076b41caffd5e0fa2f9cb8e8d4fbd6a433fff301b7a102",
+      "platform": "linux/amd64",
+      "matches": 220,
+      "blocking": 0,
+      "severity": {
+        "CRITICAL": 1,
+        "HIGH": 11,
+        "LOW": 93,
+        "MEDIUM": 105,
+        "UNKNOWN": 10
+      },
+      "unfixed": 220,
+      "inventory_sha256": "e2500a5cd074d10edb950732b5241c44ea5809253fb0355429fa1355dc6f6852"
+    },
+    {
+      "subject": "docker.io/library/redis@sha256:4e3fa216a8e0cfd0d336f3057ad3c90e2bf513acd67933da17fd3f7f4e412b15",
+      "platform": "linux/arm64",
+      "matches": 220,
+      "blocking": 0,
+      "severity": {
+        "CRITICAL": 1,
+        "HIGH": 11,
+        "LOW": 93,
+        "MEDIUM": 105,
+        "UNKNOWN": 10
+      },
+      "unfixed": 220,
+      "inventory_sha256": "e19f7b35c42593941aee5a93b1f6c4afd32e9b298a6f7fc59d14c719ebda2c59"
+    },
+    {
+      "subject": "ghcr.io/patriksi/threatlens-web@sha256:d0ce5002f4340b1f0e396525b8af4239d8d4c68c9e5e3f3ed7aa4a06f030f57d",
+      "platform": "linux/amd64",
+      "matches": 0,
+      "blocking": 0,
+      "severity": {},
+      "unfixed": 0,
+      "inventory_sha256": "b237f392df5dd24525d32490aee50805045eb1b52ef590d581c6273473b78ba8"
+    },
+    {
+      "subject": "ghcr.io/patriksi/threatlens-web@sha256:4a782ca20eaaf25576ec8f0601094337e8b467d37a8aafedc2e873c10cfd0382",
+      "platform": "linux/arm64",
+      "matches": 0,
+      "blocking": 0,
+      "severity": {},
+      "unfixed": 0,
+      "inventory_sha256": "50a9458d813a743b2e1b352596d8881de1eb1ea6199b88735c7e6ab4703f43a1"
+    }
+  ]
+}

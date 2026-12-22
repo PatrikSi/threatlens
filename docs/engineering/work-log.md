@@ -1749,3 +1749,14 @@ SHA7c9867f5ca4bfccf967872f068548148302c58dce88a85108237811e00a36a3f. This
 local functional check uses the existing binary-driver environment; it does not
 qualify final C-driver/baked images. Next: push this tested fix on2.3.1 main and
 require the entire hosted publication before creating its version tag.
+
+## 2026-12-22 — Isolation, dashboard privacy and maintenance
+
+Reviewed published 5bc2820c. 3d972f0f changes the feed upsert and item constraint
+with migration 0129. The 18 focused PostgreSQL feed identity and migration tests
+pass including two handling labels in both orders. b799c2c5 clears notes only
+during layout serialization. Both DashboardPage suites (65 tests) and tsc pass.
+[Maintenance evidence](../reviews/2026-12-22-maintenance.md) covers the GitHub
+settings readback, open proposal review, resolver conflicts, fresh scans and
+weekly summary. Pip check, root lock resolution and all 222 security operations
+tests passed. The scan covers published images. Qualify new images separately.

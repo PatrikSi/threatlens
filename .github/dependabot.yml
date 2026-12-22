@@ -4,6 +4,15 @@ updates:
     directory: /backend
     schedule:
       interval: weekly
+    # Exact versions from PR 60 fail upstream constraints. Revisit when
+    # readability-lxml, psycopg-c or kombu[redis] change. Keep future releases eligible.
+    ignore:
+      - dependency-name: cssselect
+        versions: ["1.6.0"]
+      - dependency-name: setuptools
+        versions: ["84.2.1"]
+      - dependency-name: packaging
+        versions: ["26.4"]
     groups:
       backend-runtime:
         patterns:

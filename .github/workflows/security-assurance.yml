@@ -223,6 +223,9 @@ jobs:
             --scan security-results/scan.json --sbom security-results/sbom.spdx.json \
             --policy config/security/vulnerability-exceptions.json \
             --output security-results/inventory.json "${args[@]}"
+      - name: Summarize open and actionable findings
+        if: always()
+        run: python3 scripts/security/advisory_summary.py security-results/inventory.json >> "$GITHUB_STEP_SUMMARY"
       - name: Retain complete immutable-subject evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -259,6 +262,9 @@ jobs:
           if [[ "$REQUIRE_TRIAGE" == true ]]; then args+=(--require-triage); fi
           python3 scripts/security/capture_upstream_redis.py \
             --platform "linux/$IMAGE_ARCH" --output upstream-redis "${args[@]}"
+      - name: Summarize open and actionable findings
+        if: always()
+        run: python3 scripts/security/advisory_summary.py upstream-redis/inventory.json >> "$GITHUB_STEP_SUMMARY"
       - name: Retain every upstream scan, SPDX and manifest receipt
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
