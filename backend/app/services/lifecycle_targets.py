@@ -781,13 +781,15 @@ def _preview_article_content(
     cutoff: datetime,
     options: dict[str, bool],
 ) -> TargetPreview:
+    # Match ix_items_lifecycle_age for time ties in preview and both lock
+    # passes. Each item has at most one article.
     statement, protections, base = _article_candidate_statement(
         cutoff=cutoff,
         options=options,
     )
     rows = db.execute(
         statement.order_by(
-            func.coalesce(Item.published_at, Item.first_seen_at), Article.id
+            func.coalesce(Item.published_at, Item.first_seen_at), Item.id
         ).limit(PREVIEW_COUNT_LIMIT + 1)
     ).all()
     lower_bound = len(rows) > PREVIEW_COUNT_LIMIT
@@ -851,7 +853,7 @@ def _purge_article_content(
     item_ids = list(
         db.scalars(
             statement.with_only_columns(Item.id)
-            .order_by(func.coalesce(Item.published_at, Item.first_seen_at), Article.id)
+            .order_by(func.coalesce(Item.published_at, Item.first_seen_at), Item.id)
             .limit(bounded_batch)
             .with_for_update(of=Item, skip_locked=True)
         ).all()
@@ -869,7 +871,7 @@ def _purge_article_content(
                 _article_payload_size_expression().label("payload_bytes"),
             )
             .where(Item.id.in_(item_ids))
-            .order_by(func.coalesce(Item.published_at, Item.first_seen_at), Article.id)
+            .order_by(func.coalesce(Item.published_at, Item.first_seen_at), Item.id)
             .with_for_update(of=Article)
         ).all()
     )
@@ -881,7 +883,8 @@ def _purge_article_content(
             break
         eligible_ids.append(article_id)
         selected_bytes += size
-    affected_bytes = _article_payload_bytes(db, eligible_ids)
+    # The second pass measured these exact articles under FOR UPDATE.
+    # No concurrent payload update can change those bytes before this purge.
     result = db.execute(
         update(Article)
         .where(Article.id.in_(eligible_ids))
@@ -902,7 +905,7 @@ def _purge_article_content(
         affected_count=affected,
         skipped_count=max(0, len(eligible_ids) - affected),
         details={"records_preserved": affected},
-        affected_bytes=affected_bytes if affected else 0,
+        affected_bytes=selected_bytes if affected else 0,
     )
 
 
