@@ -1,0 +1,29 @@
+[Unit]
+Description=Back up ThreatLens and verify an isolated PostgreSQL restore
+After=docker.service
+RequiresMountsFor=/srv/threatlens-backups /opt/threatlens/backups/recovery-journal
+
+[Service]
+Type=oneshot
+User=threatlens-recovery
+Group=threatlens-recovery
+SupplementaryGroups=docker
+WorkingDirectory=/opt/threatlens
+Environment=PATH=/usr/bin:/bin
+ExecStart=/usr/bin/python3 -I -B /opt/threatlens/scripts/recovery/scheduled_drill.py \
+    --project-name threatlens \
+    --env-file /opt/threatlens/.env \
+    --compose-file /opt/threatlens/docker-compose.yml \
+    --journal-dir /opt/threatlens/backups/recovery-journal \
+    --output-dir /srv/threatlens-backups \
+    --timeout-seconds 7200
+TimeoutStartSec=2h5min
+TimeoutStopSec=90s
+KillMode=mixed
+Restart=no
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/threatlens/backups/recovery-journal /srv/threatlens-backups
