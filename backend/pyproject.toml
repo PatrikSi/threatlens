@@ -16,6 +16,7 @@ strict = true
 follow_imports = "skip"
 files = [
     "scripts/verify_audit_history.py",
+    "scripts/operational_metrics.py",
     "app/core/worker_queues.py",
     "app/core/redis_client.py",
     "app/services/ai_request_identity.py",

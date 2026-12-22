@@ -1,0 +1,24 @@
+groups:
+  - name: threatlens-application
+    rules:
+      - alert: ThreatLensRuntimeEvidenceMissing
+        expr: absent(threatlens_runtime_observed_seconds{deployment="threatlens-production"}) or time() - threatlens_runtime_observed_seconds{deployment="threatlens-production"} > 240
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Check the application metric timer and database and broker connectivity.
+      - alert: ThreatLensCredentialReview
+        expr: threatlens_credentials{state=~"expiring|rotation_due|unknown_age"} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Review the affected credential family with the private attention command.
+      - alert: ThreatLensWorkerDelay
+        expr: threatlens_work_oldest_seconds{kind=~"ai|processing|poll"} > 600
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Inspect queue depth, service availability and oldest work in System Health.

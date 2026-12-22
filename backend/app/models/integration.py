@@ -23,6 +23,7 @@ from app.db.base import Base
 
 class IntegrationInstance(Base):
     __tablename__ = "integration_instances"
+    credential_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     owner_user_id: Mapped[uuid.UUID | None] = mapped_column(

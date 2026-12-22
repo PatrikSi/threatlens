@@ -24,6 +24,7 @@ from app.models.ai_provider_admission import AIProviderAdmissionLimits
 
 class AIProviderConfiguration(AIProviderAdmissionLimits, AIProviderCapabilities, Base):
     __tablename__ = "ai_provider_configurations"
+    credential_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     __table_args__ = (CheckConstraint("version >= 1", name="ck_ai_provider_version"),)
 
     id: Mapped[uuid.UUID] = mapped_column(

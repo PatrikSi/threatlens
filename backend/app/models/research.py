@@ -146,6 +146,7 @@ class ResearchStep(Base):
 
 class ResearchConnector(Base):
     __tablename__ = "research_connectors"
+    credential_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     __table_args__ = (Index("ix_research_connectors_created", "created_at", "id"),)
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)

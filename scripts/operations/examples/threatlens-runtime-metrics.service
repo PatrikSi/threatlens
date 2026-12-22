@@ -1,0 +1,18 @@
+[Unit]
+Description=Publish ThreatLens application metrics to the local textfile collector
+After=docker.service
+
+[Service]
+Type=oneshot
+User=threatlens-monitor
+Group=threatlens-monitor
+SupplementaryGroups=docker
+WorkingDirectory=/opt/threatlens
+ExecStart=/opt/threatlens/scripts/operations/publish_runtime_metrics.sh threatlens threatlens-production /var/lib/node_exporter/textfile_collector
+TimeoutStartSec=55
+NoNewPrivileges=true
+UMask=0077
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/node_exporter/textfile_collector

@@ -21,6 +21,7 @@ from app.db.base import Base
 
 class PublicationConsumer(Base):
     __tablename__ = "publication_consumers"
+    credential_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     __table_args__ = (
         UniqueConstraint(
             "team_id", "idempotency_key", name="uq_publication_consumer_request"
