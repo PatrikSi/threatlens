@@ -90,6 +90,7 @@ from app.models.investigation import (
     InvestigationNote,
 )
 from app.models.item import Item
+from app.models.stats import StatsItemBucket
 from app.models.item_ai_enrichment import ItemAIEnrichment
 from app.models.item_classification import ItemClassification
 from app.models.item_state import ItemState
@@ -251,6 +252,7 @@ __all__ = [
     "InvestigationMember",
     "InvestigationNote",
     "Item",
+    "StatsItemBucket",
     "ItemAIEnrichment",
     "ItemIOC",
     "ItemClassification",

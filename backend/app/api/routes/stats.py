@@ -37,6 +37,7 @@ from app.schemas.stats import (
     StatusPoint,
 )
 
+from app.services.stats_daily_counts import daily_counts, visible_buckets, visible_feeds
 from app.services.stats_overview_counts import load_overview_counts
 
 router = APIRouter(prefix="/stats", tags=["stats"])
@@ -104,9 +105,6 @@ def get_stats_overview(
     window = _build_stats_window(days)
     timeline_at = func.coalesce(Item.published_at, Item.first_seen_at)
 
-    feed_access_filter = handling_label_access_predicate(
-        Feed.handling_label_id, data_access
-    )
     item_filters = [Item.feed_id.in_(selected_feed_ids)] if selected_feed_ids else []
 
     counts = load_overview_counts(
@@ -118,28 +116,22 @@ def get_stats_overview(
     items_content_fetched = counts.totals.items_content_fetched
     items_error = counts.totals.items_error
 
-    status_query = (
-        select(Item.status, func.count())
-        .join(Feed, Feed.id == Item.feed_id)
-        .where(feed_access_filter, *item_filters)
-    )
+    buckets = visible_buckets(visible_feeds(data_access, selected_feed_ids)).subquery()
+    total = func.sum(buckets.c.item_count)
     status_rows = db.execute(
-        status_query.group_by(Item.status).order_by(func.count().desc())
-    ).all()
+        select(buckets.c.status, total)
+        .group_by(buckets.c.status)
+        .having(total > 0)
+        .order_by(total.desc(), buckets.c.status)
+    )
     status_breakdown = [
         StatusPoint(status=status, count=int(count)) for status, count in status_rows
     ]
 
-    volume_query = (
-        select(
-            func.date(timeline_at).label("date_key"), func.count(Item.id).label("count")
-        )
-        .join(Feed, Feed.id == Item.feed_id)
-        .where(timeline_at.between(window.start_at, window.generated_at), feed_access_filter, *item_filters)
-        .group_by(func.date(timeline_at))
-        .order_by(func.date(timeline_at).asc())
+    daily = daily_counts(data_access, selected_feed_ids, window.start_at, window.generated_at)
+    volume_rows = db.execute(
+        select(daily.c.day, func.sum(daily.c.n)).group_by(daily.c.day).order_by(daily.c.day)
     )
-    volume_rows = db.execute(volume_query).all()
     daily_volume = [
         DailyVolumePoint(date=str(date_key), count=int(count or 0))
         for date_key, count in volume_rows
@@ -197,7 +189,6 @@ def get_feed_timeseries(
 ):
     selected_feed_ids = _parse_feed_ids(feed_ids)
     window = _build_stats_window(days)
-    timeline_at = func.coalesce(Item.published_at, Item.first_seen_at)
     feed_access_filter = handling_label_access_predicate(
         Feed.handling_label_id, data_access
     )
@@ -206,17 +197,16 @@ def get_feed_timeseries(
     total_feeds = 0
     feed_limit = MAX_STATS_FEED_SELECTION if selected_feed_ids else top_feeds
     if not target_feed_ids:
-        target_feed_rows_query = (
-            select(Item.feed_id, func.count(Item.id).label("count"))
-            .join(Feed, Feed.id == Item.feed_id)
-            .where(timeline_at.between(window.start_at, window.generated_at), feed_access_filter)
-            .group_by(Item.feed_id)
-        )
-        total_feeds = int(db.scalar(select(func.count()).select_from(target_feed_rows_query.subquery())) or 0)
-        target_feed_rows = db.execute(
-            target_feed_rows_query.order_by(func.count(Item.id).desc(), Item.feed_id.asc()).limit(feed_limit)
+        daily = daily_counts(data_access, [], window.start_at, window.generated_at)
+        total = func.sum(daily.c.n)
+        ranked = db.execute(
+            select(daily.c.feed_id, func.count().over())
+            .group_by(daily.c.feed_id)
+            .order_by(total.desc(), daily.c.feed_id)
+            .limit(feed_limit)
         ).all()
-        target_feed_ids = [feed_id for feed_id, _count in target_feed_rows]
+        total_feeds = int(ranked[0][1]) if ranked else 0
+        target_feed_ids = [feed_id for feed_id, _ in ranked]
 
     if not target_feed_ids:
         return FeedTimeSeriesResponse(
@@ -250,21 +240,8 @@ def get_feed_timeseries(
             feed_limit=feed_limit,
         )
 
-    time_rows = db.execute(
-        select(
-            Item.feed_id,
-            func.date(timeline_at).label("date_key"),
-            func.count(Item.id).label("count"),
-        )
-        .join(Feed, Feed.id == Item.feed_id)
-        .where(
-            Item.feed_id.in_(target_feed_ids),
-            timeline_at.between(window.start_at, window.generated_at),
-            feed_access_filter,
-        )
-        .group_by(Item.feed_id, func.date(timeline_at))
-        .order_by(func.date(timeline_at).asc())
-    ).all()
+    daily = daily_counts(data_access, target_feed_ids, window.start_at, window.generated_at)
+    time_rows = db.execute(select(daily.c.feed_id, daily.c.day, daily.c.n))
 
     counts_by_feed_and_date: dict[uuid.UUID, dict[str, int]] = {
         feed_id: {} for feed_id in target_feed_ids
@@ -332,17 +309,20 @@ def get_activity_heatmap(
     counts_by_day = {day_key: [0] * bucket_size for day_key in day_axis}
 
     if bucket_unit == "hour":
+        # Hour buckets need exact event timestamps, under the same UTC
+        # calendar as the daily rollups, even for a non-UTC DB session.
+        utc_timeline = func.timezone("UTC", timeline_at)
+        day = func.date(utc_timeline)
+        hour = cast(func.extract("hour", utc_timeline), Integer)
         heatmap_query = (
             select(
-                func.date(timeline_at).label("day_key"),
-                cast(func.extract("hour", timeline_at), Integer).label("hour_key"),
+                day.label("day_key"),
+                hour.label("hour_key"),
                 func.count(Item.id).label("count"),
             )
             .join(Feed, Feed.id == Item.feed_id)
             .where(timeline_at.between(window.start_at, window.generated_at), feed_access_filter)
-            .group_by(
-                func.date(timeline_at), cast(func.extract("hour", timeline_at), Integer)
-            )
+            .group_by(day, hour)
         )
         if selected_feed_ids:
             heatmap_query = heatmap_query.where(Item.feed_id.in_(selected_feed_ids))
@@ -355,17 +335,8 @@ def get_activity_heatmap(
             if day_key_str in counts_by_day and 0 <= hour_index < 24:
                 counts_by_day[day_key_str][hour_index] = int(count or 0)
     else:
-        heatmap_query = (
-            select(
-                func.date(timeline_at).label("day_key"),
-                func.count(Item.id).label("count"),
-            )
-            .join(Feed, Feed.id == Item.feed_id)
-            .where(timeline_at.between(window.start_at, window.generated_at), feed_access_filter)
-            .group_by(func.date(timeline_at))
-        )
-        if selected_feed_ids:
-            heatmap_query = heatmap_query.where(Item.feed_id.in_(selected_feed_ids))
+        daily = daily_counts(data_access, selected_feed_ids, window.start_at, window.generated_at)
+        heatmap_query = select(daily.c.day, func.sum(daily.c.n)).group_by(daily.c.day)
 
         for day_key, count in db.execute(heatmap_query):
             if day_key is None:

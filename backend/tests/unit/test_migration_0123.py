@@ -54,6 +54,9 @@ def test_generated_item_digests_work_with_limited_runtime_privileges(db_session)
     db_session.execute(text(f'CREATE ROLE "{role}" NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS'))
     db_session.execute(text(f'GRANT USAGE ON SCHEMA public TO "{role}"'))
     db_session.execute(text(f'GRANT SELECT, INSERT, UPDATE, DELETE ON items TO "{role}"'))
+    # The item statement triggers also update the daily count cache.
+    db_session.execute(text(f'GRANT SELECT ON feeds TO "{role}"'))
+    db_session.execute(text(f'GRANT SELECT, INSERT, UPDATE, DELETE ON stats_item_buckets TO "{role}"'))
     # Match provision-roles.sh: no EXECUTE grant or elevated membership is
     # needed for the migration-created function and its pg_catalog primitives.
     db_session.execute(text(f'SET LOCAL ROLE "{role}"'))

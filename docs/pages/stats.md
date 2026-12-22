@@ -166,3 +166,66 @@ application. Both limits are at most 60, so even a common indicator returns at
 most 3,600 related edges. Ranking still examines matching links in PostgreSQL.
 Under label enforcement, equal-frequency indicators use stable IDs to avoid
 letting a hidden feed's activity influence the selection.
+
+## Ingestion count cache and upgrades
+
+PostgreSQL maintains daily counts for each feed and processing status in
+`stats_item_buckets`. The table stores feed IDs, UTC dates, status values,
+counter fragments and signed counts. No actor, grant, label, title, URL,
+article text or rendered response is cached there. Each read checks the
+current principal and policy revision, joins the authorized feeds and applies
+the requested filters before computing totals and ranks. Changing a feed label
+or withdrawing access affects the next authorized read without a TTL delay.
+HTTP responses remain `no-store`. Redis availability does not determine the
+freshness of these counts.
+
+Overview inventory, status counts, daily volumes, daily heatmap and feed
+time series use these preaggregated counts. A current-day correction excludes
+future publication times from windowed results. Rolling first-seen activity,
+article counts, latest dates, top domains, hourly heatmaps and category
+signals still use live records. A multi-query dashboard can span concurrent
+commits. Refresh to see the latest complete state.
+
+### Update cost and recovery
+
+Back up PostgreSQL and stop writers before running migrations. The rollup
+migration locks `items` against writes while scanning it to build the cache.
+Reserve I/O and disk headroom for the scan, aggregation and new table. The
+normal runtime role needs feed read access and ordinary DML on the new table,
+covered by the [database role setup](database-privileges.md). Do not grant
+schema ownership to the runtime role.
+
+Statement triggers combine changes by feed, UTC day and status. An unrelated
+edit that leaves all bucket counts unchanged causes no counter writes. Each
+net change folds up to eight unlocked fragments into the new signed count.
+Concurrent writers can leave multiple fragments, including negative values
+or pairs that cancel. Sum all fragments before interpreting a count. Writers
+skip locked fragments and can consolidate them on later updates. Rollback
+reverts the cache change in the same transaction. Deleting a feed cascades
+to all its counters. Monitor dead tuples, autovacuum, transaction age, lock
+timeouts and storage growth on high-churn installations.
+
+After a restore or suspected trigger bypass, the migration owner can check
+for drift with this read-only query. It scans all retained items. Run it in
+a maintenance window and expect zero mismatches.
+
+```sql
+WITH actual AS (
+  SELECT feed_id, (coalesce(published_at, first_seen_at) AT TIME ZONE 'UTC')::date AS day,
+         status, count(*) AS n
+  FROM items GROUP BY feed_id, day, status
+), cached AS (
+  SELECT feed_id, day, status, sum(item_count) AS n
+  FROM stats_item_buckets GROUP BY feed_id, day, status
+)
+SELECT count(*) AS mismatched_buckets
+FROM actual FULL JOIN cached USING (feed_id, day, status)
+WHERE coalesce(actual.n, 0) <> coalesce(cached.n, 0);
+```
+
+If counts diverge, stop affected reads and writers, preserve a backup and
+investigate the restore and triggers. Restore a verified database with the
+matching schema or rebuild through a reviewed migration. Do not edit fragments
+or disable triggers in service. The rollup downgrade removes its triggers and
+derived table only. Roll back to code that reads the source tables before
+downgrading, and review any later migrations separately.

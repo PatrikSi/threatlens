@@ -13,10 +13,10 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.models.article import Article
-from app.models.feed import Feed
 from app.models.item import Item
 from app.schemas.stats import ActivitySummary, FeedStats, TotalsSummary
-from app.services.data_access_policy import DataAccessContext, handling_label_access_predicate
+from app.services.data_access_policy import DataAccessContext
+from app.services.stats_daily_counts import future_tail, visible_buckets, visible_feeds
 
 
 @dataclass(frozen=True)
@@ -31,34 +31,60 @@ def load_overview_counts(
     db: Session, *, data_access: DataAccessContext, selected_feed_ids: list[uuid.UUID],
     window_start: datetime, window_end: datetime, feed_limit: int | None,
 ) -> OverviewCounts:
-    timeline_at = func.coalesce(Item.published_at, Item.first_seen_at)
+    feeds = visible_feeds(data_access, selected_feed_ids)
+    buckets = visible_buckets(feeds).subquery()
+    tail = future_tail(feeds, window_end).subquery()
+    count = func.sum(buckets.c.item_count)
+    totals = (
+        select(
+            buckets.c.feed_id,
+            count.label("total_items"),
+            count.filter(buckets.c.status == "new").label("new_items"),
+            count.filter(buckets.c.status == "error").label("error_items"),
+            count.filter(buckets.c.status == "content_fetched").label("content_fetched_items"),
+            count.filter(buckets.c.day.between(window_start.date(), window_end.date())).label("in_window"),
+        )
+        .group_by(buckets.c.feed_id)
+        .subquery()
+    )
+
+    # Rolling first-seen windows, exact maxima and article existence are live.
+    # Do not infer the article count from mutable processing status.
     columns = [
-        Feed.id.label("feed_id"), Feed.name.label("feed_name"), Feed.enabled,
-        func.count(Item.id).label("total_items"),
-        func.count(Item.id).filter(Item.status == "new").label("new_items"),
-        func.count(Item.id).filter(Item.status == "error").label("error_items"),
-        func.count(Item.id).filter(Item.status == "content_fetched").label("content_fetched_items"),
-        func.count(Article.id).label("articles_total"),
-        func.count(Item.id).filter(timeline_at.between(window_start, window_end)).label("items_in_window"),
+        Item.feed_id,
+        func.count(Article.item_id).label("articles_total"),
         func.max(Item.published_at).label("last_published_at"),
         func.max(Item.first_seen_at).label("last_seen_at"),
     ]
     for label, interval in (("items_last_24h", timedelta(hours=24)),
                             ("items_last_7d", timedelta(days=7)),
                             ("items_last_30d", timedelta(days=30))):
-        columns.append(func.count(Item.id).filter(
+        columns.append(func.count().filter(
             Item.first_seen_at.between(window_end - interval, window_end)
         ).label(label))
-    aggregate = (
-        select(*columns).outerjoin(Item, Item.feed_id == Feed.id)
-        # Article.item_id is unique: this join cannot multiply item counts.
+    live = (
+        select(*columns)
+        .join(feeds, feeds.c.id == Item.feed_id)
         .outerjoin(Article, Article.item_id == Item.id)
-        .where(handling_label_access_predicate(Feed.handling_label_id, data_access))
-        .group_by(Feed.id, Feed.name, Feed.enabled)
+        .group_by(Item.feed_id)
+        .subquery()
     )
-    if selected_feed_ids:
-        aggregate = aggregate.where(Feed.id.in_(selected_feed_ids))
-    per_feed = aggregate.cte("visible_feed_counts")
+    per_feed = (
+        select(
+            feeds.c.id.label("feed_id"), feeds.c.name.label("feed_name"), feeds.c.enabled,
+            *(func.coalesce(totals.c[name], 0).label(name) for name in (
+                "total_items", "new_items", "error_items", "content_fetched_items",
+            )),
+            (func.coalesce(totals.c.in_window, 0) + func.coalesce(tail.c.n, 0)).label("items_in_window"),
+            live.c.articles_total, live.c.last_published_at, live.c.last_seen_at,
+            live.c.items_last_24h, live.c.items_last_7d, live.c.items_last_30d,
+        )
+        .select_from(feeds)
+        .outerjoin(totals, totals.c.feed_id == feeds.c.id)
+        .outerjoin(tail, tail.c.feed_id == feeds.c.id)
+        .outerjoin(live, live.c.feed_id == feeds.c.id)
+        .cte("visible_feed_counts")
+    )
     summed = ("total_items", "new_items", "error_items", "content_fetched_items",
               "articles_total", "items_last_24h", "items_last_7d", "items_last_30d")
     query = select(
