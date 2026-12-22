@@ -22,7 +22,7 @@ from app.db.base import Base
 
 class OIDCProvider(Base):
     __tablename__ = "oidc_providers"
-    credential_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    credential_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), deferred=True)
     __table_args__ = (
         CheckConstraint(
             "config_revision >= 1", name="ck_oidc_providers_config_revision"

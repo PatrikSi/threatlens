@@ -405,6 +405,21 @@ def test_access_review_service_captures_edges_and_only_mutates_during_apply(
                     },
                 )
                 now = datetime.now(timezone.utc)
+                # The provider table at 0068 predates the optional credential
+                # age column. Insert only the original fields at this revision.
+                db.execute(
+                    OIDCProvider.__table__.insert().values(
+                        id=provider_id,
+                        system_key="review-provider",
+                        name="Review provider",
+                        enabled=True,
+                        issuer_url="https://idp.example.test/application/o/review/",
+                        client_id="review-client",
+                        public_base_url="https://threatlens.example.test",
+                        scopes=["openid", "email"],
+                        role_mappings_json=[],
+                    )
+                )
                 db.add_all(
                     [
                         IAMGroup(
@@ -445,17 +460,6 @@ def test_access_review_service_captures_edges_and_only_mutates_during_apply(
                             service_account_id=service_account_id,
                             role_id=role_id,
                             assigned_by_user_id=creator_id,
-                        ),
-                        OIDCProvider(
-                            id=provider_id,
-                            system_key="review-provider",
-                            name="Review provider",
-                            enabled=True,
-                            issuer_url="https://idp.example.test/application/o/review/",
-                            client_id="review-client",
-                            public_base_url="https://threatlens.example.test",
-                            scopes=["openid", "email"],
-                            role_mappings_json=[],
                         ),
                         OIDCAccessPolicy(
                             id=policy_id,
