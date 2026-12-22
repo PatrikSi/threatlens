@@ -1863,3 +1863,16 @@ The strict lock and installed SDK environment scans both reported only that
 finding. The wrapper and workflow tests check that other failures still block
 publication. Next verify all protected checks, main publication, anonymous
 access to both image architectures, then the matching version tag workflow.
+
+## 2026-12-22 — Bind Alpine bootstrap packages to reviewed sources
+
+Both web builds in PR 61 run 51169993223 rejected apk-tools and libapk
+3.0.14-r0 after Alpine replaced 3.0.13-r0. The local cached layer hid this
+difference. docker/web.Dockerfile now pins the nginx base and uses a read-only
+build mount under web/build/alpine. The signed 3.0.13-r0 APKs and matching
+source ZIP retain the [existing GPL-2.0-only disposition and original
+sources](../../web/build/alpine/README.md). No source check or scanner was
+disabled. Architecture-specific signature checks passed for all four APKs.
+The fresh amd64 build passed its exact database check and the image inventory
+comparison. All 28 application source tests passed. Repeat both native CI builds
+and the remaining release gates on the corrected commit.

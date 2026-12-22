@@ -41,8 +41,17 @@ RUN mkdir -p /tmp/frontend-docs \
       --legal-output-dir /tmp/frontend-docs/frontend-runtime-package-legal
 RUN npm run build
 
-FROM nginx:1.31.11-alpine
-RUN apk upgrade --no-cache \
+FROM nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+# Keep apk's bootstrap upgrade on the version in the published source archive.
+RUN --mount=type=bind,source=build/alpine,target=/tmp/alpine,readonly \
+    cd /tmp/alpine \
+    && sha256sum -c SHA256SUMS \
+    && arch="$(apk --print-arch)" \
+    && apk verify "$arch"/*.apk \
+    && cp /etc/apk/world /tmp/base-world \
+    && apk add --no-cache --no-network "$arch"/*.apk \
+    && apk upgrade --no-cache --no-self-upgrade \
+    && mv /tmp/base-world /etc/apk/world \
     && apk add --no-cache 'tiff>=4.7.2-r0'
 ARG BUILD_DATE=unknown
 ARG APP_VERSION=2.4.0

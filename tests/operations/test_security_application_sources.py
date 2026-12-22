@@ -22,6 +22,39 @@ metadata = importlib.import_module("application_metadata")
 sources = importlib.import_module("application_sources")
 
 
+class AlpineBootstrapTests(unittest.TestCase):
+    def test_build_inputs_match_both_platforms_and_corresponding_source_lock(self):
+        root = Path(__file__).resolve().parents[2]
+        inputs = root / "web/build/alpine"
+        lock = json.loads((root / "config/releases/application-web-source-lock.json").read_text())
+        recipe, = (row for row in lock["recipes"] if row["origin"] == "apk-tools")
+        expected = set()
+        for rows in lock["packages"].values():
+            for package in rows:
+                if package["origin"] == "apk-tools":
+                    self.assertEqual(package["commit"], recipe["commit"])
+                    expected.add("{architecture}/{package}-{version}.apk".format(**package))
+        self.assertEqual(len(expected), 4)
+        archive, = inputs.glob("*-source.zip")
+        expected.add(archive.name)
+        self.assertEqual({str(p.relative_to(inputs)) for p in inputs.glob("*/*.apk")}, expected - {archive.name})
+        sums = {f"{metadata.sha256(inputs / name)}  {name}" for name in expected}
+        self.assertEqual(set((inputs / "SHA256SUMS").read_text().splitlines()), sums)
+        origin = "apk-tools-" + recipe["commit"]
+        with zipfile.ZipFile(archive) as source:
+            members = set()
+            for entry in recipe["files"]:
+                path = f"recipes/{origin}/{entry['path']}"
+                members.add(path)
+                self.assertEqual(hashlib.sha256(source.read(path)).hexdigest(), entry["sha256"])
+            for entry in recipe["sources"]:
+                folder = "recipes" if entry["kind"] == "recipe" else "sources"
+                path = f"{folder}/{origin}/{entry['name']}"
+                members.add(path)
+                self.assertEqual(hashlib.sha512(source.read(path)).hexdigest(), entry["sha512"])
+            self.assertCountEqual(source.namelist(), members)
+
+
 class ApplicationSourceTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
