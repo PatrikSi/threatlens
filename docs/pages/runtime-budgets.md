@@ -220,3 +220,19 @@ checks export-worker/Beat restart recovery. It removes only its own containers
 and volumes. Local images and private diagnostic logs remain for inspection.
 The JSON records the measured commit; this bounded smoke does not establish
 production capacity or sustained throughput.
+
+## Interactive work during backlog
+
+New background AI publications use 90 of the 100 outstanding slots before
+admission defers them for 30 seconds. Research and jobs waiting at least five
+minutes may use all 100. The sweeper considers those requests first. Once eight
+queued or reserved delivery IDs are observed, newly published background jobs
+use Redis priority 3 behind ordinary priority 0. Existing running work is never
+interrupted. Unknown broker state still prevents uncertain republication.
+Age is evaluated on publication. Sustained priority traffic can delay work
+already delivered. Watch queue depth and oldest pending age.
+
+When at least one configured dispatch batch of feeds is due, metadata backfill
+uses one tenth of its configured queue limit (minimum one when enabled).
+Regular polling retains its own budget. Backfill returns to its normal rate
+when subsequent dispatches see fewer due feeds.

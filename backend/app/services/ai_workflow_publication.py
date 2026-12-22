@@ -88,7 +88,12 @@ def claim_publication(db, *, run_id, now, broker_ids):
             AITaskRun, AITaskRun.id == AIWorkflowDispatch.run_id
         ).where(AITaskRun.status == "queued", AIWorkflowDispatch.attempt_count > 0,
                 AIWorkflowDispatch.state != "complete"))
-        if outstanding >= WORKFLOW_MAX_OUTSTANDING_PUBLICATIONS:
+        # Keep a tenth of the bounded window for short-lived interactive
+        # research. Age waiting jobs into the same class to prevent starvation.
+        cap = WORKFLOW_MAX_OUTSTANDING_PUBLICATIONS
+        if run.task_type != "research" and as_utc(run.created_at) > now - timedelta(minutes=5):
+            cap -= cap // 10
+        if outstanding >= cap:
             job.next_attempt_at = now + timedelta(seconds=30)
             job.error = "queue_admission_wait"
             db.add(job)
@@ -102,7 +107,13 @@ def claim_publication(db, *, run_id, now, broker_ids):
     job.attempt_count = min(2_147_483_647, job.attempt_count + 1)
     db.add(run)
     db.add(job)
-    return job.task_name, dict(job.payload_json), job.delivery_id, job.claim_token
+    # Redis visits priority 0 before 3. Use the existing four Kombu lanes and
+    # their existing recovery probe. Avoid preempting work already in progress.
+    background = (
+        run.task_type != "research" and broker_ids is not None
+        and len(broker_ids) >= 8 and as_utc(run.created_at) > now - timedelta(minutes=5)
+    )
+    return job.task_name, dict(job.payload_json), job.delivery_id, job.claim_token, background
 
 
 def settle_publication(db, *, run_id, claim_token, now, error):
@@ -134,10 +145,11 @@ def publish_ai_workflow(run_id, *, session_factory=None, publisher=None, broker_
         if claim is None:
             job = db.get(AIWorkflowDispatch, run_id)
             return SimpleNamespace(id=job.delivery_id if job else None)
-    task_name, payload, delivery_id, claim_token = claim
+    task_name, payload, delivery_id, claim_token, background = claim
     error = None
     try:
-        (publisher or celery_app.send_task)(task_name, kwargs=payload, task_id=delivery_id, queue=QUEUE_AI)
+        options = {"priority": 3} if background else {}
+        (publisher or celery_app.send_task)(task_name, kwargs=payload, task_id=delivery_id, queue=QUEUE_AI, **options)
     except Exception:
         error = "broker_publication_unavailable"
     with session_factory() as db:
@@ -159,7 +171,11 @@ def dispatch_due_ai_workflows(*, session_factory=None, publisher=None, broker_id
             AITaskRun.status == "queued", AITaskRun.finished_at.is_(None),
             AIWorkflowDispatch.state.in_(["pending", "publishing", "published"]),
             AIWorkflowDispatch.next_attempt_at <= datetime.now(timezone.utc),
-        ).order_by(AIWorkflowDispatch.next_attempt_at, AIWorkflowDispatch.run_id).limit(WORKFLOW_BATCH_SIZE)))
+        ).order_by(
+            ((AITaskRun.task_type == "research") |
+             (AITaskRun.created_at <= datetime.now(timezone.utc) - timedelta(minutes=5))).desc(),
+            AIWorkflowDispatch.next_attempt_at, AIWorkflowDispatch.run_id,
+        ).limit(WORKFLOW_BATCH_SIZE)))
         db.commit()
     broker_ids = queued_ai_delivery_ids() if broker_ids is BROKER_UNCHECKED else broker_ids
     for run_id in ids:

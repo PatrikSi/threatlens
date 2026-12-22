@@ -70,3 +70,29 @@ def test_api_handoff_is_once_and_cannot_take_inline_provider_work(db_session):
     ai_ops.start_ai_task_run(db_session, run_id=inline.id, worker_name='api')
     db_session.commit()
     assert ai_ops.start_ai_task_run(db_session, run_id=inline.id, worker_name='worker', celery_task_id='other') is None
+
+
+def test_research_reservation_and_backlog_priority_expire_for_aged_jobs(db_session, monkeypatch):
+    monkeypatch.setattr(publication, 'WORKFLOW_MAX_OUTSTANDING_PUBLICATIONS', 10)
+    row = item(db_session, 'pressure')
+    normal = [ai_ops.queue_ai_task_run(
+        db_session, task_type='item_enrichment', trigger_source='manual', item_id=row.id
+    ) for _ in range(10)]
+    research = ai_ops.queue_ai_task_run(db_session, task_type='research', trigger_source='manual')
+    db_session.commit()
+    now = datetime.now(timezone.utc)
+    depth = {str(n) for n in range(8)}
+
+    def claim(run, instant=now):
+        return publication.claim_publication(db_session, run_id=run.id, now=instant, broker_ids=depth)
+
+    for run in normal[:9]:
+        assert claim(run)[4] is True
+        db_session.flush()
+    assert claim(normal[9]) is None
+    assert claim(research)[4] is False
+    db_session.flush()
+    assert claim(normal[9], now + timedelta(minutes=6)) is None
+    research.status = 'ready'
+    db_session.flush()
+    assert claim(normal[9], now + timedelta(minutes=7))[4] is False

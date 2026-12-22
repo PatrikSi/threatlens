@@ -256,6 +256,18 @@ def dispatch_feed_metadata_backfill(
     now = datetime.now(timezone.utc)
     queued = 0
     with db_session_factory() as db:
+        # Avoid a full count. When one dispatch batch is already due,
+        # reserve ingest worker time for polling, but continue making progress.
+        threshold = max(1, settings.dispatch_due_feeds_batch_size)
+        due = select(Feed.id).where(
+            Feed.enabled.is_(True),
+            or_(Feed.next_fetch_at.is_(None), Feed.next_fetch_at <= now),
+            or_(Feed.dispatch_backoff_until.is_(None), Feed.dispatch_backoff_until <= now),
+        ).limit(threshold)
+        pressure = db.scalar(select(func.count()).select_from(due.subquery())) >= threshold
+        queue_limit = settings.dispatch_feed_metadata_queue_limit
+        if pressure and queue_limit > 0:
+            queue_limit = max(1, queue_limit // 10)
         feeds = db.scalars(
             select(Feed)
             .where(
@@ -276,7 +288,7 @@ def dispatch_feed_metadata_backfill(
         ).all()
 
     for feed in feeds:
-        if queued >= settings.dispatch_feed_metadata_queue_limit:
+        if queued >= queue_limit:
             break
         if not needs_feed_metadata_backfill(feed):
             continue

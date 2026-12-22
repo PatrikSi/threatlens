@@ -5929,3 +5929,24 @@ def _bounded_repair_candidates(db, stage):
     for identity, _token in claims:
         callback(str(db.get(ProcessingWork, identity).item_id))
     return {"queued": len(claims)}
+
+
+def test_metadata_backfill_yields_to_due_ingestion_then_recovers(db_session, monkeypatch):
+    feeds = [Feed(name="", url=f"https://metadata.example/{index}") for index in range(4)]
+    db_session.add_all(feeds)
+    db_session.commit()
+
+    @contextmanager
+    def session():
+        yield db_session
+
+    queued = []
+    monkeypatch.setattr("app.tasks.feed_tasks.db_session", session)
+    monkeypatch.setattr("app.tasks.feed_tasks.settings.dispatch_due_feeds_batch_size", 3)
+    monkeypatch.setattr("app.tasks.feed_tasks.settings.dispatch_feed_metadata_queue_limit", 10)
+    monkeypatch.setattr("app.tasks.feed_tasks.backfill_feed_metadata.delay", queued.append)
+    assert dispatch_feed_metadata_backfill.run() == {"queued": 1}
+    for feed in feeds:
+        feed.next_fetch_at = datetime.now(timezone.utc) + timedelta(hours=1)
+    db_session.commit()
+    assert dispatch_feed_metadata_backfill.run() == {"queued": 4}
