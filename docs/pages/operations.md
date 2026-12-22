@@ -443,6 +443,100 @@ pass the resulting immutable image ID to the disposable Compose project:
 This test creates and deletes only the `threatlens-recovery-e2e` project and its
 named volumes. Never repoint its Compose file or project name at a real deployment.
 
+## Schedule isolated restore verification
+
+The optional systemd units in `scripts/operations/examples/` run
+`scripts/recovery/scheduled_drill.py` against a local Docker Compose deployment.
+The timer runs each Sunday at 03:00 UTC with up to 15 minutes of jitter. A
+missed run can start when the timer becomes active again. Installation is
+manual. Select a maintenance window clear of backup, retention, upgrade and
+recovery jobs.
+
+Each run creates a fresh online backup and passes that exact directory to
+`threatlens-recovery.sh drill`. The wrapper checks the snapshot time against
+the run window with five minutes of clock tolerance and matches the final
+drill receipt to the archive digest in the fresh manifest. A failed backup
+stops the run. There is no search for an older archive, destructive restore
+command, custom hook or key mismatch override. Every completed backup is
+retained, including after a failed drill. Include these copies in storage
+monitoring, off-host transfer and retention plans.
+
+### Prepare and enable the timer
+
+1. Copy `threatlens-recovery-drill.service` and
+   `threatlens-recovery-drill.timer` into a trusted staging directory.
+   Review the schedule and set the service's project name, checkout, Compose
+   files, environment file, mount requirements and writable paths. Repeat
+   `--compose-file` for overrides in deployment order. Use absolute paths free
+   of symlinks, line breaks and colons. The example uses Python 3.10 or later,
+   the local Docker socket at `/var/run/docker.sock` and the system-wide
+   Compose plugin. Check that the database and application images are local.
+2. Run as the existing recovery operator. The example uses
+   `threatlens-recovery`. Treat Docker access as host administrator access.
+   Grant read access to the trusted deployment files without exposing them
+   to other accounts. Pre-create the backup and journal directories with
+   mode 0700 owned by this operator. Use the same private journal root and
+   project as manual recovery commands. Ensure capacity for a new dump, a
+   staged copy in private temporary storage and an isolated database volume.
+   The staged quarantine hook must be executable on the temporary filesystem.
+3. From the staging directory verify the edited units, install them on the
+   approved host and run a single check in the selected window.
+
+```bash
+systemd-analyze verify threatlens-recovery-drill.service threatlens-recovery-drill.timer
+sudo install -m 0644 threatlens-recovery-drill.service threatlens-recovery-drill.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start threatlens-recovery-drill.service
+sudo journalctl -u threatlens-recovery-drill.service --no-pager -n 20
+```
+
+Confirm exit zero, a matching archive digest and a final `passed` record in
+`scheduled-drill.json` in the journal directory. Then enable and check the timer.
+
+```bash
+sudo systemctl enable --now threatlens-recovery-drill.timer
+systemctl list-timers threatlens-recovery-drill.timer
+```
+
+### Diagnose a missed or failed check
+
+The wrapper atomically publishes a private mode-0600 result for the latest
+run and emits the same bounded JSON to the service journal. Keep the journal
+for historical evidence. Alert on service failures, missing or stale results,
+runs still marked `running` after the deadline and overdue successes. The
+example allows two hours across both commands. Adjust `--timeout-seconds`
+within 60–86,400 seconds and keep `TimeoutStartSec` above the deadline with
+room for shutdown. Cancellation first allows 45 seconds for the recovery
+utility to clean up its own resources.
+
+| Observation | Operator action |
+|---|---|
+| Exit 7 or a busy journal | Check for another recovery job or an active destructive recovery journal. Follow the reconciliation procedure before resuming automation. |
+| Failed backup or stale snapshot | Check PostgreSQL availability, clock synchronization, backup locks, path permissions and storage. |
+| Failed drill | Match the archive digest and inspect the operation ledger. Check images, key fingerprint, migrations, quarantine preflight and cleanup. Reproduce with the manual isolated drill if necessary. |
+| Timeout (124), interruption (130) or a leftover running record | Stop scheduling. Confirm no related process remains. Inspect only the affected run's partial files, locks and isolated Docker resources. After resolving the interruption, move a leftover running result to private incident storage before starting a new check. |
+
+The service performs no immediate retry. A later invocation starts with a
+new backup. An unfinished scheduled record blocks further automated runs
+until reviewed. The wrapper suppresses raw subprocess output. Use the phase,
+exit code, run ID and operation history for diagnosis. To pause or roll back,
+run `sudo systemctl disable --now threatlens-recovery-drill.timer`. Check the
+oneshot service separately and let active cleanup finish. Preserve the journal
+and backups. This local drill covers restoration of the packaged application
+and database. Continue independent [off-host copy, key and host-loss
+qualification](../reference/operational-qualification.md) separately.
+
+Maintainers can run just the scheduled workflow against an empty, randomly
+named internal Compose project. First make the test Compose database and Redis
+images and the candidate backend image available locally. The test removes
+its own project and synthetic volumes.
+
+```bash
+recovery_image="$(docker image inspect --format '{{.Id}}' "threatlens-backend:${THREATLENS_DEV_IMAGE_TAG:-dev}")"
+THREATLENS_RUN_SCHEDULED_DRILL_E2E=1 RECOVERY_E2E_BACKEND_IMAGE="$recovery_image" \
+  python3 -m unittest tests.recovery.test_scheduled_drill_docker -v
+```
+
 ## Destructive restore safety gate
 
 The repository includes the production default hook at
