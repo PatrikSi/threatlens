@@ -23,7 +23,7 @@ from app.models.team import Team
 from app.models.team_hunt_claim import TeamHuntClaim
 from app.models.team_item_assessment import TeamItemAssessment
 from app.models.user import User
-from tests.unit.test_migration_0107 import _migration
+from tests.unit.test_migration_0107 import _migration, later_revisions
 
 REVISIONS = (
     "0111_extraction_sections",
@@ -32,18 +32,7 @@ REVISIONS = (
     "0114_hunt_worklist",
     "0115_reviewed_publications",
 )
-LATER_REVISIONS = (
-    "0116_team_integrations",
-    "0117_article_continuations",
-    "0118_ai_qualification",
-    "0119_team_ai_governance",
-    "0120_hunt_review_workflow",
-    "0121_publication_distribution",
-    "0122_mcp_delegation",
-    "0123_item_identity_indexes",
-    "0124_reconciliation_progress",
-    "0125_webhook_article_text",
-)
+LATER_REVISIONS = later_revisions(REVISIONS[-1])
 
 
 def _round_trip_legacy(db, monkeypatch, revision):
@@ -112,18 +101,20 @@ def test_expansion_populated_round_trip_preserves_legacy_rows_and_matches_metada
         VALUES (:item, 'ready', 'legacy-hash', 'Retained legacy summary', '[]')"""),
         {"item": item.id},
     )
-    provider = AIProviderConfiguration(
-        name="Legacy compatible provider",
-        normalized_name="legacy compatible provider",
-        base_url="https://provider.example/v1",
-        model="legacy-model",
+    provider_id = uuid.uuid4()
+    db_session.execute(
+        AIProviderConfiguration.__table__.insert().values(
+            id=provider_id,
+            name="Legacy compatible provider",
+            normalized_name="legacy compatible provider",
+            base_url="https://provider.example/v1",
+            model="legacy-model",
+        )
     )
-    db_session.add(provider)
-    db_session.flush()
     db_session.execute(
         text("""INSERT INTO ai_provider_routing (singleton_key, default_provider_id)
         VALUES (1, :provider) ON CONFLICT (singleton_key) DO UPDATE SET default_provider_id = :provider"""),
-        {"provider": provider.id},
+        {"provider": provider_id},
     )
     for migration in migrations:
         migration.upgrade()
@@ -135,7 +126,7 @@ def test_expansion_populated_round_trip_preserves_legacy_rows_and_matches_metada
     assert enrichment.extraction_progress_json is None
     routing = db_session.get(AIProviderRouting, 1)
     assert (
-        routing.default_provider_id == provider.id
+        routing.default_provider_id == provider_id
         and routing.team_assessment_provider_id is None
     )
     assert (

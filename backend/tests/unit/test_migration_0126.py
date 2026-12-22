@@ -11,7 +11,7 @@ from app.db.base import Base
 from app.models.ai_task_run import AITaskRun
 from app.models.ai_usage_event import AIUsageEvent
 from app.models.research import ResearchSession
-from tests.unit.test_migration_0107 import _migration
+from tests.unit.test_migration_0107 import _migration, later_revisions
 
 
 TABLES = {
@@ -27,10 +27,14 @@ def test_research_migration_round_trip_matches_registered_models(
     db_session, monkeypatch
 ):
     migration = _migration(db_session, monkeypatch, "0126_ai_research")
+    later = [_migration(db_session, monkeypatch, name) for name in later_revisions("0126_ai_research")]
+    for entry in reversed(later):
+        entry.downgrade()
     migration.downgrade()
     assert TABLES.isdisjoint(inspect(db_session.connection()).get_table_names())
     migration.upgrade()
-    _migration(db_session, monkeypatch, "0127_research_deadlines").upgrade()
+    for entry in later:
+        entry.upgrade()
     context = MigrationContext.configure(
         db_session.connection(),
         opts={

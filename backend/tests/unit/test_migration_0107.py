@@ -9,10 +9,17 @@ import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
+from alembic.script import ScriptDirectory
 from sqlalchemy import text
 
 from app.db.base import Base
 from app.models.ioc import IOC
+
+
+def later_revisions(revision):
+    """Traverse the actual single-head graph so tests include new dependents."""
+    directory = ScriptDirectory(str(Path(__file__).resolve().parents[2] / "alembic"))
+    return tuple(reversed([r.revision for r in directory.iterate_revisions("heads", revision)]))
 
 
 def _migration(db, monkeypatch, revision="0107_intel_assessments"):
