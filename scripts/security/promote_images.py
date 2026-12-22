@@ -8,11 +8,12 @@ import json
 import os
 import re
 import subprocess
+import time
 from pathlib import Path
 
 try:
     from .external_redis import CONFIG
-    from .image_registry import COMPONENTS, Registry, RegistryError, repository
+    from .image_registry import COMPONENTS, Registry, RegistryError, TransientRegistryError, repository
     from .promotion_journal import (
         Journal,
         JournalFailure,
@@ -23,7 +24,7 @@ try:
     from .promotion_plan import PLATFORMS, index_sources, prepare, verify_evidence
 except ImportError:
     from external_redis import CONFIG
-    from image_registry import COMPONENTS, Registry, RegistryError, repository
+    from image_registry import COMPONENTS, Registry, RegistryError, TransientRegistryError, repository
     from promotion_journal import (
         Journal,
         JournalFailure,
@@ -45,7 +46,33 @@ def _create(runner, tags: list[str], sources: list[str]) -> None:
         raise RegistryError("Registry write failed; response withheld")
 
 
-def rollback(report: dict, attempted: list[dict], registry, runner, journal: Journal) -> None:
+def _verify_alias(registry, report: dict, name: str, alias: str, *, previous: str | None, expected: str) -> None:
+    """Wait for an acknowledged write to become visible without repeating it."""
+    for delay in (0, 1, 2, 4):
+        if delay:
+            time.sleep(delay)
+        try:
+            current = registry.manifest(name, alias)
+        except TransientRegistryError:
+            observation = "transient_read_error"
+        else:
+            actual = current["digest"] if current else None
+            if actual == expected:
+                return
+            if actual == previous:
+                observation = "previous"
+            else:
+                observation = "absent" if actual is None else "unexpected"
+        # Keep diagnostics separate from the intent and verification checkpoints.
+        report.setdefault("alias_readbacks", []).append({
+            "image": name, "alias": alias, "expected": expected, "observation": observation,
+        })
+        if observation == "unexpected":
+            raise RegistryError("Unexpected alias state after write")
+    raise RegistryError("Alias write could not be verified")
+
+
+def rollback(report: dict, attempted: list[dict], registry, runner, journal: Journal, *, unverified: dict | None) -> None:
     report["rollback_complete"] = False
     for entry in reversed(attempted):
         restore = {"component": entry["component"], "alias": entry["alias"], "before": entry["before"]}
@@ -54,7 +81,10 @@ def rollback(report: dict, attempted: list[dict], registry, runner, journal: Jou
         try:
             current = registry.manifest(name, entry["alias"])
             actual = current["digest"] if current else None
-            if actual == entry["before"]:
+            if entry is unverified and actual == entry["before"] and actual != entry["desired"]:
+                # Another stale read cannot prove that the attempted write is absent.
+                restore["status"] = "previous_state_unconfirmed"
+            elif actual == entry["before"]:
                 restore["status"] = "unchanged_or_already_restored"
             elif actual != entry["desired"]:
                 restore["status"] = "not_restored_concurrent_change"
@@ -64,9 +94,8 @@ def rollback(report: dict, attempted: list[dict], registry, runner, journal: Jou
                 restore["status"] = "restore_intent"
                 journal.checkpoint(report, "rollback_write_intent", **restore)
                 _create(runner, [name + ":" + entry["alias"]], [name + "@" + entry["before"]])
-                checked = registry.manifest(name, entry["alias"])
-                restore["status"] = ("restored_verified" if checked and checked["digest"] == entry["before"]
-                                     else "restore_verification_failed")
+                _verify_alias(registry, report, name, entry["alias"], previous=entry["desired"], expected=entry["before"])
+                restore["status"] = "restored_verified"
         except PromotionInterrupted:
             restore["status"] = "rollback_interrupted_write_may_have_completed"
             journal.checkpoint(report, "rollback_interrupted", **restore)
@@ -89,6 +118,7 @@ def promote(*, digests: Path, evidence: Path, policy: Path, output: Path, commit
               "aliases_atomic": False, "components": {}, "alias_changes": [], "rollback": [],
               "recovery_artifact_id": recovery_artifact_id}
     journal, attempted, stage = Journal(output / "promotion.json", journal_writer), [], "preflight"
+    unverified = None
     try:
         if not prepare_only and (plan is None or not isinstance(recovery_artifact_id, str)
                                  or not re.fullmatch(r"[1-9][0-9]*", recovery_artifact_id)):
@@ -135,9 +165,9 @@ def promote(*, digests: Path, evidence: Path, policy: Path, output: Path, commit
             (output / f"threatlens-{component}.txt").write_text(subject["index_digest"] + "\n")
         # All desired indexes are durable before the first mutable alias write.
         journal.checkpoint(report, "all_desired_indexes_verified")
-        stage = "mutable-aliases"
         for alias in prepared["aliases"]:
             for component in ("postgres", "backend", "web"):
+                stage = "alias-precondition"
                 name = repository(component)
                 before = prepared["components"][component]["previous_aliases"][alias]
                 current = registry.manifest(name, alias)
@@ -148,10 +178,12 @@ def promote(*, digests: Path, evidence: Path, policy: Path, output: Path, commit
                 attempted.append(entry)
                 report["alias_changes"].append(entry)
                 journal.checkpoint(report, "alias_write_intent", **entry)
+                stage = "alias-write"
+                unverified = entry
                 _create(runner, [name + ":" + alias], [name + "@" + desired])
-                actual = registry.manifest(name, alias)
-                if actual is None or actual["digest"] != desired:
-                    raise RegistryError("Alias write verification failed")
+                stage = "alias-readback"
+                _verify_alias(registry, report, name, alias, previous=before, expected=desired)
+                unverified = None
                 entry["verified"] = True
                 journal.checkpoint(report, "alias_verified", **entry)
         report["passed"] = True
@@ -165,7 +197,7 @@ def promote(*, digests: Path, evidence: Path, policy: Path, output: Path, commit
                       error_detail="Release qualification/promotion failed; registry responses withheld")
         try:
             journal.checkpoint(report, "promotion_failed", stage=stage, error=type(error).__name__)
-            rollback(report, attempted, registry, runner, journal)
+            rollback(report, attempted, registry, runner, journal, unverified=unverified)
             if not report["rollback_complete"]:
                 report["manual_recovery_required"] = True
         except JournalFailure:

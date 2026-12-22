@@ -1902,3 +1902,20 @@ synthetic asset proxy now rejects redirects explicitly. An isolated Vite
 probe returning HTTP 302 for the font produced the expected fixture failure.
 All four delayed cases and all ten applicable browser checks across the
 three engines passed on the updated fixture with retries disabled.
+
+## 2026-12-22 — Verify registry alias changes after publication
+
+The 20 protected checks passed for 59b320bf on PR 72. Both native stacks
+passed in main run 51188533857. Three promotion attempts failed while updating
+PostgreSQL aliases. In each case rollback observed the intended digest and
+restored the previous one. Separate public reads confirmed all six channel
+tags and the three immutable indexes after each attempt. The original journal
+could not distinguish a lost write acknowledgement from a delayed read.
+
+The registry client and promotion script under scripts/security now distinguish
+write and readback failures and bound verification reads after a successful
+write or restore. Repeated stale reads cannot certify recovery of an
+unverified change. The two registry and promotion test modules under
+tests/operations exercise these cases with simulated responses. Ruff passed
+and unittest discovery for `test_security_*.py` passed all 232 tests. Retry
+through protected branch checks and native image publication before tagging.

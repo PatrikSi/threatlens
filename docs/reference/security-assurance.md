@@ -182,6 +182,17 @@ manual recovery using the already uploaded snapshot. TERM/INT triggers ordinary
 failed-promotion rollback. A second interruption during rollback retains its last
 durable intent/status and stops rather than claiming completion.
 
+After a successful alias write or restore, promotion reads the digest
+immediately. A previous digest, a missing tag or a transient read failure
+allows up to three more reads after delays of one, two and four seconds.
+The verifier never repeats the write. It requires the exact target digest
+and stops immediately on a third digest, rejected credentials or malformed
+content. The journal separates precondition, write and readback failures.
+`alias_readbacks` contains only the intended target and observation category.
+If rollback still sees the previous value after an attempted write that
+could not be verified, `previous_state_unconfirmed` requires manual recovery
+using the procedure below.
+
 On partial alias failure, every known previous alias is restored and checked.
 Detected concurrent third-party changes are not clobbered. A newly created alias has no
 previous digest and cannot safely be removed by deleting a shared manifest;

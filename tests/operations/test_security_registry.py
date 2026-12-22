@@ -5,11 +5,12 @@ import io
 import json
 import sys
 import unittest
+from http.client import BadStatusLine, IncompleteRead
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from security.image_registry import Registry, RegistryError
+from security.image_registry import Registry, RegistryError, TransientRegistryError
 
 
 class Response(io.BytesIO):
@@ -130,10 +131,23 @@ class RegistryTests(unittest.TestCase):
         url = self.root + "manifests/main"
         self.urls[url] = HTTPError(url, 404, "not found", {}, None)
         self.assertIsNone(self.registry().manifest("ghcr.io/patriksi/threatlens-postgres", "main"))
-        for status in (403, 429, 500):
+        for status in (403, 408, 429, 500, 501, 502, 503, 504):
             self.urls[url] = HTTPError(url, status, "synthetic-private-response", {}, None)
             with self.assertRaises(RegistryError) as caught:
                 self.registry().manifest("ghcr.io/patriksi/threatlens-postgres", "main")
+            self.assertEqual(isinstance(caught.exception, TransientRegistryError), status not in {403, 501})
+            self.assertNotIn("synthetic-private-response", str(caught.exception))
+
+    def test_only_connection_interruptions_and_timeouts_are_transient_transport_errors(self):
+        url = self.root + "manifests/main"
+        for error, transient in ((ConnectionResetError(), True), (URLError(TimeoutError()), True),
+                                 (IncompleteRead(b"synthetic-private-response"), True),
+                                 (BadStatusLine("synthetic-private-response"), False),
+                                 (URLError("synthetic-private-response"), False), (PermissionError(), False)):
+            self.urls[url] = error
+            with self.assertRaises(RegistryError) as caught:
+                self.registry().manifest("ghcr.io/patriksi/threatlens-postgres", "main")
+            self.assertEqual(isinstance(caught.exception, TransientRegistryError), transient)
             self.assertNotIn("synthetic-private-response", str(caught.exception))
 
     def test_credentials_cannot_follow_untrusted_authentication_authority(self):

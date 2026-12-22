@@ -6,7 +6,8 @@ import hashlib
 import json
 import os
 import re
-from urllib.error import HTTPError
+from http.client import HTTPException, IncompleteRead
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -22,6 +23,10 @@ ACCEPT = ("application/vnd.oci.image.index.v1+json, "
 
 class RegistryError(RuntimeError):
     """Registry identity or transport failure; response bodies are never exposed."""
+
+
+class TransientRegistryError(RegistryError):
+    """A read failed before a definitive response was available."""
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -43,11 +48,16 @@ class Registry:
         self.tokens: dict[str, str] = {}
 
     def _read(self, request: Request, limit: int) -> tuple[bytes, object]:
-        with self.opener.open(request, timeout=30) as response:
-            raw = response.read(limit + 1)
-            if len(raw) > limit:
-                raise RegistryError("Registry response exceeds its byte budget")
-            return raw, response.headers
+        try:
+            with self.opener.open(request, timeout=30) as response:
+                raw = response.read(limit + 1)
+                if len(raw) > limit:
+                    raise RegistryError("Registry response exceeds its byte budget")
+                return raw, response.headers
+        except (IncompleteRead, ConnectionError) as error:
+            raise TransientRegistryError("Registry connection interrupted; response withheld") from error
+        except HTTPException as error:
+            raise RegistryError("Invalid registry HTTP response; response withheld") from error
 
     def _authenticate(self, name: str, challenge: str) -> None:
         fields = dict(re.findall(r'(\w+)="([^"]*)"', challenge))
@@ -104,8 +114,13 @@ class Registry:
                 if error.code == 401 and attempt == 0:
                     self._authenticate(name, error.headers.get("WWW-Authenticate", ""))
                     continue
+                if error.code in {408, 429, 500, 502, 503, 504}:
+                    raise TransientRegistryError(f"Registry returned HTTP {error.code}; response withheld") from error
                 raise RegistryError(f"Registry returned HTTP {error.code}; response withheld") from error
             except OSError as error:
+                reason = error.reason if isinstance(error, URLError) else error
+                if isinstance(reason, (TimeoutError, ConnectionError)):
+                    raise TransientRegistryError("Registry connection interrupted; response withheld") from error
                 raise RegistryError("Registry transport failed; response withheld") from error
         raise RegistryError("Registry authentication did not converge")
 

@@ -11,11 +11,11 @@ from contextlib import redirect_stderr
 from copy import deepcopy
 from io import StringIO
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from security import promote_images as release
-from security.image_registry import COMPONENTS, RegistryError, repository
+from security.image_registry import COMPONENTS, RegistryError, TransientRegistryError, repository
 from security_image_fixtures import COMMIT, VERSION, digest, write_set
 
 
@@ -161,11 +161,118 @@ class PromotionTests(unittest.TestCase):
         self.assertFalse(self.promote()["passed"])
         self.assertEqual(self.registry.writes, [])
 
+    def promote_with_readbacks(self, responses, *, write_number=1):
+        key = (repository("postgres"), "main")
+        tag = ":".join(key)
+        manifest = self.registry.manifest
+
+        def observe(name, reference):
+            if (name, reference) == key and responses and sum(tag in cmd for cmd in self.registry.writes) == write_number:
+                value = responses.pop(0)
+                if isinstance(value, RegistryError):
+                    raise value
+                return value
+            return manifest(name, reference)
+
+        with patch.object(self.registry, "manifest", observe), patch.object(release.time, "sleep") as sleep:
+            result = self.promote()
+        self.assertEqual(responses, [])
+        return result, sleep.call_args_list, [cmd for cmd in self.registry.writes if tag in cmd]
+
+    def test_stale_and_transient_reads_retry_only_verification(self):
+        for existing in (True, False):
+            with self.subTest(existing=existing):
+                self.registry = RegistryModel(self.sources, existing=existing)
+                old = self.registry.manifest(repository("postgres"), "main")
+                result, delays, writes = self.promote_with_readbacks([old, TransientRegistryError("private"), old])
+                self.assertTrue(result["passed"])
+                self.assertEqual(delays, [call(1), call(2), call(4)])
+                self.assertEqual(len(writes), 1)
+                self.assertEqual([row["observation"] for row in result["alias_readbacks"]],
+                                 ["previous", "transient_read_error", "previous"])
+                self.assertNotIn("private", json.dumps(result))
+
+    def test_exhausted_stale_reads_abort_and_restore_the_written_alias(self):
+        old = self.original[(repository("postgres"), "main")]
+        result, delays, writes = self.promote_with_readbacks([old] * 4)
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["failed_stage"], "alias-readback")
+        self.assertTrue(result["rollback_complete"])
+        self.assertEqual(delays, [call(1), call(2), call(4)])
+        self.assertEqual(len(writes), 2)
+        self.assertEqual(result["rollback"][0]["status"], "restored_verified")
+        self.assertEqual(self.registry.manifest(repository("postgres"), "main"), old)
+
+    def test_missing_alias_after_write_requires_a_verified_digest(self):
+        result, delays, writes = self.promote_with_readbacks([None])
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["alias_readbacks"][0]["observation"], "absent")
+        self.assertEqual(delays, [call(1)])
+        self.assertEqual(len(writes), 1)
+
+    def test_still_stale_at_rollback_requires_manual_verification(self):
+        old = self.original[(repository("postgres"), "main")]
+        result, _, writes = self.promote_with_readbacks([old] * 5)
+        self.assertFalse(result["passed"])
+        self.assertFalse(result["rollback_complete"])
+        self.assertTrue(result["manual_recovery_required"])
+        self.assertEqual(result["rollback"][0]["status"], "previous_state_unconfirmed")
+        self.assertEqual(len(writes), 1)
+
+    def test_uncertain_write_and_stale_rollback_read_cannot_certify_recovery(self):
+        self.registry.fail_tag = repository("postgres") + ":main"
+        self.registry.fail_after_write = True
+        old = self.original[(repository("postgres"), "main")]
+        result, delays, writes = self.promote_with_readbacks([old])
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["failed_stage"], "alias-write")
+        self.assertFalse(result["rollback_complete"])
+        self.assertTrue(result["manual_recovery_required"])
+        self.assertEqual(delays, [])
+        self.assertEqual(len(writes), 1)
+
+    def test_permanent_read_failure_aborts_immediately(self):
+        result, delays, writes = self.promote_with_readbacks([RegistryError("private")])
+        self.assertFalse(result["passed"])
+        self.assertTrue(result["rollback_complete"])
+        self.assertEqual(delays, [])
+        self.assertEqual(len(writes), 2)
+        self.assertNotIn("private", json.dumps(result))
+
+    def test_concurrent_digest_aborts_without_retry_or_restore(self):
+        key = (repository("postgres"), "main")
+        changed = index({platform: digest("external" + platform) for platform in release.PLATFORMS})
+
+        def competing_writer(command, **kwargs):
+            outcome = self.registry.run(command, **kwargs)
+            if ":".join(key) in command:
+                self.registry.manifests[key] = changed
+            return outcome
+
+        with patch.object(release.time, "sleep") as sleep:
+            result = self.promote(runner=competing_writer)
+        self.assertFalse(result["passed"])
+        self.assertFalse(result["rollback_complete"])
+        self.assertEqual(result["alias_readbacks"][0]["observation"], "unexpected")
+        self.assertEqual(result["rollback"][0]["status"], "not_restored_concurrent_change")
+        sleep.assert_not_called()
+        self.assertEqual(sum(":".join(key) in cmd for cmd in self.registry.writes), 1)
+
+    def test_restore_verification_retries_a_stale_read_without_repeating_the_restore(self):
+        self.registry.fail_tag = repository("backend") + ":main"
+        self.registry.fail_after_write = True
+        result, delays, writes = self.promote_with_readbacks([index(self.sources["postgres"])], write_number=2)
+        self.assertFalse(result["passed"])
+        self.assertTrue(result["rollback_complete"])
+        self.assertEqual(delays, [call(1)])
+        self.assertEqual(len(writes), 2)
+
     def test_every_known_alias_restores_after_uncertain_partial_second_group_failure(self):
         self.registry.fail_tag = repository("backend") + ":latest"
         self.registry.fail_after_write = True
         result = self.promote()
         self.assertFalse(result["passed"])
+        self.assertEqual(result["failed_stage"], "alias-write")
         self.assertTrue(result["rollback_complete"])
         self.assertEqual(len(result["rollback"]), 5)
         for component in COMPONENTS:
@@ -362,6 +469,7 @@ class PromotionTests(unittest.TestCase):
 
     def test_rollback_write_also_requires_a_durable_intent_and_records_verification(self):
         self.registry.fail_tag = repository("backend") + ":main"
+        self.registry.fail_after_write = True
         def verify_before_write(command, **kwargs):
             durable = json.loads((self.root / "out/promotion.json").read_text())
             self.assertIn(durable["checkpoints"][-1]["event"],
