@@ -1876,3 +1876,22 @@ disabled. Architecture-specific signature checks passed for all four APKs.
 The fresh amd64 build passed its exact database check and the image inventory
 comparison. All 28 application source tests passed. Repeat both native CI builds
 and the remaining release gates on the corrected commit.
+
+## 2026-12-22 — Drain synthetic origin requests before browser teardown
+
+All 20 protected checks passed for 96739fd9 on PR 61. The sustained backend
+comparison 51170086159 against 5bc2820c used 1eb4d85b before the web packaging
+correction and reported no flagged regression. Main publication 51175753668
+then encountered a Chromium fixture error after the assertions passed.
+A font callback at login.example.test was still in flight at context shutdown.
+
+web/browser/fixtures.ts now unloads synthetic documents while the network
+guard remains active, waits for pending handlers and leaves redirect handling
+under browser interception. No retry or ignored error was added. In isolated
+Playwright 1.66.1 containers with networking disabled, delaying the 400-weight
+font response by 800 ms reproduced the failure four times on the old revision.
+All four delayed cases passed after the change. With unmodified assets,
+Playwright passed 24 Chromium cases across six repetitions and six Firefox
+and WebKit cases with the two Chromium-only cases skipped. Browser TypeScript
+and targeted ESLint passed. Repeat the protected checks and main publication
+on the corrected revision before tagging 2.4.0.

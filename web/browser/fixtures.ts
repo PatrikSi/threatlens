@@ -34,10 +34,11 @@ export const test = base.extend<{ api: ApiState; appOrigin: string }>({
       const url = new URL(route.request().url())
       if (url.origin === appOrigin && !url.pathname.startsWith('/api/')) {
         if (appOrigin === developmentOrigin) return route.continue()
-        // Serve the real app at a non-localhost HTTP origin without DNS or a live API.
+        // Keep redirects from synthetic origins under browser interception.
         const response = await route.fetch({
           url: `${developmentOrigin}${url.pathname}${url.search}`,
           headers: { ...route.request().headers(), host: new URL(developmentOrigin).host },
+          maxRedirects: 0,
         })
         return route.fulfill({ response })
       }
@@ -59,6 +60,12 @@ export const test = base.extend<{ api: ApiState; appOrigin: string }>({
       return route.fulfill({ status: 501, json: { detail: `Missing browser fixture: ${path}` } })
     })
     await use(state)
+    if (appOrigin !== developmentOrigin) {
+      // Stop new asset requests while the network guard is still installed.
+      // Drain in-flight route.fetch calls before Playwright closes the context.
+      await page.goto('about:blank')
+      await page.unrouteAll({ behavior: 'wait' })
+    }
     expect(unexpected, 'Browser tests must not reach a live API or external host').toEqual([])
   }, { auto: true }],
 })
