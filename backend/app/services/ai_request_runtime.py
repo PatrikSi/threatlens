@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
+from app.core.config import get_settings
 from app.services.ai_provider_selection import lock_selected_provider
 from app.services.ai_provider_budgets import call_with_provider_budget
 from app.services.ai_request_retry import _provider_attempt_limit, _provider_failure_retry_plan
@@ -121,6 +122,7 @@ def run_ai_json_request(
     validate_provider_request(active, messages, request_max_tokens)
     provider_ceiling = provider_output_ceiling(active, messages)
     max_retry_completion_tokens = min(max_retry_completion_tokens or provider_ceiling, provider_ceiling)
+    redaction_policy = get_settings().ai_redaction_patterns_json
     operation_fingerprint = _ai_request_fingerprint(active=active, feature_type=feature_type,
         messages=messages, item_id=item_id, daily_brief_id=daily_brief_id, report_id=report_id,
         requested_max_tokens=request_max_tokens)
@@ -227,6 +229,12 @@ def run_ai_json_request(
         )
         try:
             lock_selected_provider(db, active)
+            if get_settings().ai_redaction_patterns_json != redaction_policy:
+                raise AIIntegrationError(
+                    "AI redaction policy changed during execution. Queue a new request.",
+                    failure_category="redaction_failed", provider_io_outcome=AI_PROVIDER_IO_NOT_SENT,
+                    retryable=False,
+                )
             completion = call_with_provider_budget(db, active, call=call_ai_json,
                 messages=messages, requested_tokens=request_max_tokens, call_kwargs=call_kwargs, task_run_id=task_run_id)
             completion = normalize_completion_metadata(active, completion)

@@ -1,4 +1,5 @@
 import hashlib
+import json
 import math
 import re
 import secrets
@@ -181,6 +182,7 @@ class Settings(BaseSettings):
     default_api_token_expiry_days: int = 90
     ai_response_max_bytes: int = Field(default=2_000_000, ge=1024, le=16_000_000)
     ai_enabled: bool = False
+    ai_redaction_patterns_json: Annotated[tuple[str, ...], NoDecode] = Field(default=(), repr=False, exclude=True)
     ai_api_key: str | None = None
     ai_api_key_base_url: str = DEFAULT_AI_API_KEY_BASE_URL
     public_app_url: str | None = None
@@ -389,6 +391,31 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ]
+
+    @field_validator("ai_redaction_patterns_json", mode="before")
+    @classmethod
+    def _redaction_patterns(cls, value) -> tuple[str, ...]:
+        if value == "" or value == ():
+            return ()
+        if isinstance(value, str):
+            if len(value) > 65_536:
+                raise ValueError("AI_REDACTION_PATTERNS_JSON exceeds 65,536 characters")
+            try:
+                value = json.loads(value)
+            except (ValueError, RecursionError):
+                raise ValueError("AI_REDACTION_PATTERNS_JSON must be a JSON string array") from None
+        if (
+            not isinstance(value, (tuple, list)) or not 1 <= len(value) <= 64
+            or any(not isinstance(rule, str) or not rule.strip() or len(rule) > 4_000 for rule in value)
+        ):
+            raise ValueError("Provide 1 to 64 nonempty AI redaction expressions of up to 4,000 characters")
+        from app.services.bounded_regex import redact_regex_texts
+
+        # Compile and reject expressions matching empty input without ever
+        # running operator regexes in a server or Celery process.
+        patterns = tuple(value)
+        redact_regex_texts(patterns, [])
+        return patterns
 
     @field_validator("ai_api_key_base_url")
     @classmethod

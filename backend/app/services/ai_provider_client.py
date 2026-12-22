@@ -17,6 +17,7 @@ from app.services.ai_config import ActiveAISettings, is_shared_ai_base_url_allow
 from app.services.ai_normalization import coerce_optional_int, normalize_optional_text
 from app.services.ai_output_storage import diagnostic_storage_text, optional_storage_text
 from app.services.ai_provider_protocol import build_provider_request_payload
+from app.services.ai_redaction import redact_messages
 from app.services.ai_provider_exchange import sanitize_provider_exchange
 from app.services.safe_fetch import SafeFetchError
 from app.services.bounded_response import ResponseBodyTooLarge, read_bounded_response
@@ -165,13 +166,23 @@ def call_ai_json(
             retryable=False,
             provider_io_outcome=AI_PROVIDER_IO_NOT_SENT,
         )
+    runtime_settings = get_settings()
+    try:
+        messages = redact_messages(messages, runtime_settings.ai_redaction_patterns_json)
+    except (ValueError, TypeError, RecursionError):
+        # This is known not sent. Do not retain the prompt or expose evaluator
+        # details through the request error, task history or retry diagnostics.
+        raise AIIntegrationError(
+            "AI input redaction failed. Review the server redaction rules and input budgets.",
+            failure_category="redaction_failed", provider_io_outcome=AI_PROVIDER_IO_NOT_SENT,
+            retryable=False,
+        ) from None
     request_payload = build_provider_request_payload(active, messages, requested_tokens)
     headers = {"Content-Type": "application/json"}
     if active.api_key:
         headers["Authorization"] = f"Bearer {active.api_key}"
 
     started_at = time.perf_counter()
-    runtime_settings = get_settings()
     timeout = httpx.Timeout(
         connect=active.request_timeout_seconds,
         read=active.request_timeout_seconds,

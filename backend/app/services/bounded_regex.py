@@ -58,20 +58,47 @@ def evaluate_regex_batch(rules: list[RegexRule], texts: dict[str, str]) -> list[
     return results
 
 
+def _invoke_worker(payload: bytes) -> object:
+    completed = subprocess.run(
+        [sys.executable, "-I", "-S", str(_WORKER)],
+        input=payload,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        timeout=REGEX_PROCESS_TIMEOUT_SECONDS,
+        check=True,
+        close_fds=True,
+        cwd="/",
+        env={"LANG": "C.UTF-8"},
+    )
+    return json.loads(completed.stdout)
+
+
+def redact_regex_texts(patterns: tuple[str, ...], texts: list[str]) -> list[str]:
+    """Return all masked fields in order or fail the entire submission."""
+    if len(texts) > 50_000 or sum(map(len, texts)) > MAX_REGEX_TEXT_CHARS:
+        raise ValueError("Redaction exceeds input budget.")
+    payload = json.dumps({
+        "redact": True, "rules": [{"pattern": pattern} for pattern in patterns], "texts": texts,
+    }, ensure_ascii=True).encode("ascii")
+    if len(payload) > MAX_REGEX_INPUT_BYTES:
+        raise ValueError("Redaction exceeds byte budget.")
+    try:
+        raw = _invoke_worker(payload)
+    except (OSError, subprocess.SubprocessError, ValueError, RecursionError):
+        raise ValueError("Redaction could not be completed safely.") from None
+    if (
+        not isinstance(raw, dict) or raw.get("rules_applied") != len(patterns)
+        or not isinstance(raw.get("masked"), list) or len(raw["masked"]) != len(texts)
+        or any(not isinstance(value, str) or len(value) > len(text)
+               for value, text in zip(raw["masked"], texts, strict=True))
+    ):
+        raise ValueError("Redaction returned an invalid response.")
+    return list(raw["masked"])
+
+
 def _run_isolated(rules: list[RegexRule], payload: bytes) -> list[RegexResult]:
     try:
-        completed = subprocess.run(
-            [sys.executable, "-I", "-S", str(_WORKER)],
-            input=payload,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            timeout=REGEX_PROCESS_TIMEOUT_SECONDS,
-            check=True,
-            close_fds=True,
-            cwd="/",
-            env={"LANG": "C.UTF-8"},
-        )
-        raw = json.loads(completed.stdout)
+        raw = _invoke_worker(payload)
         if not isinstance(raw, list) or len(raw) != len(rules):
             raise ValueError("invalid evaluator response")
         return [_parse_result(value, rule) for value, rule in zip(raw, rules, strict=True)]
@@ -85,9 +112,11 @@ def _run_isolated(rules: list[RegexRule], payload: bytes) -> list[RegexResult]:
     return [RegexResult([], code) for _ in rules]
 
 
-def _parse_result(value, rule: RegexRule) -> RegexResult:
+def _parse_result(value: object, rule: RegexRule) -> RegexResult:
+    if not isinstance(value, dict):
+        raise ValueError("invalid evaluator response")
     sections, error = value["sections"], value["error"]
-    if error is not None and error not in ERROR_MESSAGES:
+    if error is not None and (not isinstance(error, str) or error not in ERROR_MESSAGES):
         raise ValueError("unknown evaluator error")
     if not isinstance(sections, list) or any(field not in rule.fields for field in sections):
         raise ValueError("invalid matched section")
