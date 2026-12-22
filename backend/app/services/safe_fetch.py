@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, ExitStack
+from http.cookiejar import CookieJar, DefaultCookiePolicy
 from ipaddress import IPv6Address, ip_address
 from typing import Any
 from urllib.parse import urljoin
@@ -11,6 +12,8 @@ import httpx
 import socket
 from httpx._config import DEFAULT_LIMITS, Limits, create_ssl_context
 
+from app.core.config import get_settings
+from app.core.connector_origins import HTTPConnector, connector_address_allowed, http_connector_allowed
 from app.services.url_utils import ensure_runtime_fetchable_url, resolve_runtime_allowed_ips
 from app.services.outbound_deadline import check_outbound_deadline, remaining_timeout
 
@@ -52,9 +55,11 @@ class _GuardedSyncByteStream(httpx.SyncByteStream):
 class _PinnedSyncBackend(httpcore.NetworkBackend):
     def __init__(
         self, *, allow_private_network: bool, private_network_only: bool = False,
+        connector: HTTPConnector | None = None,
     ) -> None:
         self._allow_private_network = allow_private_network
         self._private_network_only = private_network_only
+        self._connector = connector
         self._backend = httpcore.SyncBackend()
 
     def connect_tcp(
@@ -66,6 +71,8 @@ class _PinnedSyncBackend(httpcore.NetworkBackend):
         socket_options: httpcore.SOCKET_OPTION | list[httpcore.SOCKET_OPTION] | None = None,
     ) -> httpcore.NetworkStream:
         candidates = resolve_runtime_allowed_ips(host, allow_private_network=self._allow_private_network)
+        if self._connector is not None:
+            candidates = [candidate for candidate in candidates if connector_address_allowed(candidate)]
         if self._private_network_only:
             candidates = [candidate for candidate in candidates if _is_nonpublic_unicast(candidate)]
         if not candidates:
@@ -169,6 +176,10 @@ class _DeadlineSyncStream(httpcore.NetworkStream):
 
 class SafeHTTPTransport(httpx.HTTPTransport):
     def handle_request(self, request: httpx.Request) -> httpx.Response:
+        if self._connector is not None and not http_connector_allowed(
+            get_settings().outbound_connector_origins_json, self._connector, str(request.url),
+        ):
+            raise UnsafeTargetError("Connector blocked by the server destination policy")
         timeouts = request.extensions.get("timeout", {})
         request.extensions["timeout"] = {
             key: remaining_timeout(timeouts.get(key))
@@ -181,6 +192,7 @@ class SafeHTTPTransport(httpx.HTTPTransport):
         *,
         allow_private_network: bool,
         private_network_only: bool = False,
+        connector: HTTPConnector | None = None,
         verify: bool = True,
         cert=None,
         trust_env: bool = True,
@@ -191,6 +203,7 @@ class SafeHTTPTransport(httpx.HTTPTransport):
         retries: int = 0,
         socket_options=None,
     ) -> None:
+        self._connector = connector
         ssl_context = create_ssl_context(verify=verify, cert=cert, trust_env=trust_env)
         self._pool = httpcore.ConnectionPool(
             ssl_context=ssl_context,
@@ -205,6 +218,7 @@ class SafeHTTPTransport(httpx.HTTPTransport):
             network_backend=_PinnedSyncBackend(
                 allow_private_network=allow_private_network,
                 private_network_only=private_network_only,
+                connector=connector,
             ),
         )
 
@@ -215,12 +229,19 @@ def build_safe_http_client(
     headers: dict[str, str] | None = None,
     allow_private_network: bool = False,
     private_network_only: bool = False,
+    connector: HTTPConnector | None = None,
 ) -> httpx.Client:
     transport = SafeHTTPTransport(
         allow_private_network=allow_private_network,
         private_network_only=private_network_only,
+        connector=connector,
     )
+    # A connector's remote peer may not expand the configured credentials
+    # by installing cookies for later redirects or MCP transport requests.
+    cookies = CookieJar(policy=DefaultCookiePolicy(allowed_domains=())) if connector else None
     return httpx.Client(
+        trust_env=False,
+        cookies=cookies,
         timeout=timeout,
         headers={"Accept-Encoding": "gzip, deflate, identity", **(headers or {})},
         transport=transport,

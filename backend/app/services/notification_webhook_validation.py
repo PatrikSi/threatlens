@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 from app.core.config import get_settings
+from app.core.connector_origins import http_connector_allowed
 from app.core.rbac import ROLE_ADMIN, ROLE_ANALYST
 from app.models.notification_webhook_delivery import NotificationWebhookDelivery
 from app.models.user import User
@@ -32,7 +33,8 @@ def validate_notification_webhook_payload(
             # the actor's current handling-label grants.
             raise ValueError("One or more selected feeds are unavailable")
 
-    validate_notification_target_url(payload.url_template)
+    # Operators can disable an already stored target after policy revocation.
+    validate_notification_target_url(payload.url_template, require_destination=payload.enabled)
     from app.services.webhook_article_text import validate_article_text_placement
     validate_article_text_placement(payload)
 
@@ -43,7 +45,7 @@ def validate_notification_webhook_payload(
         )
 
 
-def validate_notification_target_url(url_template: str) -> None:
+def validate_notification_target_url(url_template: str, *, require_destination: bool = True) -> None:
     try:
         split = urlsplit(url_template)
     except ValueError as exc:
@@ -67,8 +69,12 @@ def validate_notification_target_url(url_template: str) -> None:
         raise ValueError(
             "url_template must use https for publicly routable hosts; plain http is only allowed for private-network webhook endpoints"
         )
-    if split.username or split.password:
+    if split.username is not None or split.password is not None:
         raise ValueError("url_template must not include embedded credentials")
+    if require_destination and not http_connector_allowed(
+        get_settings().outbound_connector_origins_json, "webhook", url_template,
+    ):
+        raise ValueError("Webhook blocked by the server connector destination policy")
     if split.fragment:
         raise ValueError("url_template must not include fragments")
     if not is_fetchable_url(

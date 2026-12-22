@@ -6,6 +6,7 @@ import uuid
 from sqlalchemy import func, select
 
 from app.core.config import get_settings
+from app.core.connector_origins import http_connector_allowed
 from app.core.api_errors import ApiHTTPException
 from app.models.data_policy import (
     DataAccessEnvelope,
@@ -85,7 +86,13 @@ def _tools(db, connector_id, *, write=False, current_revision=None):
     return rows
 
 
+def _destination_allowed(connector):
+    return http_connector_allowed(get_settings().outbound_connector_origins_json, "research_mcp", connector.endpoint)
+
+
 def _credential(connector):
+    if not _destination_allowed(connector):
+        fail("research_destination_denied", "MCP endpoint blocked by the server connector destination policy.", 403)
     if connector.credential_encrypted is None:
         return None
     try:
@@ -185,8 +192,11 @@ def connector_view(db, connector):
     credential_error = None
     try:
         _credential(connector)
-    except ResearchConnectorError:
-        credential_error = "Stored credential is unavailable. Replace or clear it."
+    except ResearchConnectorError as exc:
+        credential_error = (
+            exc.message if exc.code == "research_destination_denied"
+            else "Stored credential is unavailable. Replace or clear it."
+        )
     return ResearchConnectorView(
         id=connector.id,
         name=connector.name,
@@ -446,6 +456,7 @@ def _authorized_tool(db, tool_id, *, data_access):
     if (
         tool is None
         or not connector.enabled
+        or not _destination_allowed(connector)
         or not tool.approved
         or tool.connector_revision != connector.revision
         or approval_block_reason(tool)
@@ -766,6 +777,7 @@ def available_research_connector_tools(db, *, data_access):
     for connector, tool, result_label_name in rows[:50]:
         if (
             connector.allowed_label_ids
+            and _destination_allowed(connector)
             and str(connector.result_handling_label_id) in connector.allowed_label_ids
             and data_access.allows(connector.result_handling_label_id)
             and not approval_block_reason(tool)

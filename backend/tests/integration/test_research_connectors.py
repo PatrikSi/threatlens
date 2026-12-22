@@ -870,3 +870,33 @@ def test_http_updates_take_exclusive_policy_fence_before_shared_authority_and_se
         with Session(env.engine) as db:
             db.delete(db.get(ResearchConnector, uuid.UUID(second["id"])))
             db.commit()
+
+
+def test_deployment_policy_revokes_existing_tool_even_after_acceptance(connector_env, monkeypatch):
+    env, headers, admin, _, requests, _ = connector_env
+    monkeypatch.setenv("OUTBOUND_CONNECTOR_ORIGINS_JSON", '{"research_mcp":["https://approved.example"]}')
+    get_settings.cache_clear()
+    connector = _approve(connector_env, _discover(connector_env)).json()
+    run_id = _accepted_run(connector_env, connector)
+    tool_id = connector["tools"][0]["id"]
+    requests.clear()
+
+    monkeypatch.setenv("OUTBOUND_CONNECTOR_ORIGINS_JSON", '{"ai":["https://approved.example"]}')
+    get_settings.cache_clear()
+    capabilities = env.client.get("/v1/research/capabilities", headers=headers)
+    assert capabilities.status_code == 200
+    assert not any(tool["id"] == tool_id for tool in capabilities.json()["tools"])
+    listed = env.client.get("/v1/research/connectors", headers=admin)
+    assert listed.status_code == 200
+    view = next(item for item in listed.json()["items"] if item["id"] == connector["id"])
+    assert "destination policy" in view["credential_error"]
+    response = env.client.post(
+        f"/v1/research/connectors/{connector['id']}/discover",
+        headers=admin, json={"revision": connector["revision"]},
+    )
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "research_destination_denied"
+    with pytest.raises(service.ResearchConnectorError) as error:
+        _call(connector_env, run_id, tool_id)
+    assert error.value.code == "research_tool_unavailable"
+    assert requests == []

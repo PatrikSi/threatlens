@@ -10,6 +10,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 import httpx
 
 from app.core.config import get_settings
+from app.core.connector_origins import http_connector_allowed
 from app.core.outbound_headers import BLOCKED_REQUEST_HEADERS
 from app.schemas.notification import (
     NotificationWebhookField,
@@ -190,6 +191,7 @@ def send_rendered_notification_request(
                 headers={"User-Agent": settings.fetch_user_agent},
                 allow_private_network=settings.allow_private_network_webhooks,
                 private_network_only=urlsplit(rendered.url).scheme.lower() == "http",
+                connector="webhook",
             ) as client,
         ):
             response = send_request_with_redirects(
@@ -368,6 +370,8 @@ def send_request_with_redirects(
             client_timeout = getattr(client, "timeout", None)
             timeout = getattr(client_timeout, "read", None)
             _renew_notification_operation_lease(timeout)
+            if not http_connector_allowed(get_settings().outbound_connector_origins_json, "webhook", current_url):
+                raise ValueError("Webhook blocked by the server connector destination policy")
             ensure_runtime_fetchable_url(
                 current_url,
                 allow_private_network=settings.allow_private_network_webhooks,
@@ -389,6 +393,8 @@ def send_request_with_redirects(
                 json=current_json_body,
                 content=request_content,
             )
+            if not http_connector_allowed(get_settings().outbound_connector_origins_json, "webhook", str(request.url)):
+                raise ValueError("Webhook blocked by the server connector destination policy")
             prepare_credentials = _request_credentials.get()
             if prepare_credentials is not None:
                 prepare_credentials(request)
@@ -464,6 +470,8 @@ def _merge_request_url(url: str, params: list[tuple[str, str]]) -> str:
 
 def _origin_tuple(url: str) -> tuple[str, str, int | None]:
     split = urlsplit(url)
+    if split.username is not None or split.password is not None or "\\" in split.netloc:
+        raise RedirectError("Redirect target URL is invalid")
     try:
         port = split.port
     except ValueError as exc:

@@ -72,6 +72,7 @@ from app.services.smtp_delivery_results import (
 )
 from app.services.smtp_transport import (
     SMTPStartTLSNotSupportedError,
+    smtp_destination_allowed,
     interrupt_smtp_transport_at_deadline as _interrupt_smtp_transport_at_deadline,
     open_smtp_connection as _open_smtp_connection,
     prepare_smtp_session as _prepare_smtp_session,
@@ -986,6 +987,8 @@ def _validate_test_settings(
 ) -> str | None:
     if not active.host:
         return "SMTP host is required before testing."
+    if not smtp_destination_allowed(active):
+        return "SMTP blocked by the server connector destination policy."
     if active.username and not active.password:
         return "SMTP password is required when a username is configured."
     if recipient_email and not active.from_email:
@@ -1003,6 +1006,8 @@ def _validate_notification_settings(active: ActiveSMTPSettings) -> str | None:
         return "SMTP is disabled."
     if not active.host:
         return "SMTP host is required before sending notifications."
+    if not smtp_destination_allowed(active):
+        return "SMTP blocked by the server connector destination policy."
     if active.username and not active.password:
         return "SMTP password is required when a username is configured."
     if not active.from_email:

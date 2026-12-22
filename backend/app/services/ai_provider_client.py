@@ -12,6 +12,7 @@ import httpx
 from app.core.ai_endpoints import chat_completion_url
 from app.core.ai_limits import MAX_AI_COMPLETION_TOKENS
 from app.core.config import get_settings
+from app.core.connector_origins import http_connector_allowed
 from app.core.logging_config import redact_log_text
 from app.services.ai_config import ActiveAISettings, is_shared_ai_base_url_allowed
 from app.services.ai_normalization import coerce_optional_int, normalize_optional_text
@@ -167,6 +168,12 @@ def call_ai_json(
             provider_io_outcome=AI_PROVIDER_IO_NOT_SENT,
         )
     runtime_settings = get_settings()
+    if not http_connector_allowed(runtime_settings.outbound_connector_origins_json, "ai", request_url):
+        raise AIIntegrationError(
+            "AI endpoint blocked by the server connector destination policy.",
+            failure_category="destination_denied", provider_io_outcome=AI_PROVIDER_IO_NOT_SENT,
+            retryable=False,
+        )
     try:
         messages = redact_messages(messages, runtime_settings.ai_redaction_patterns_json)
     except (ValueError, TypeError, RecursionError):
@@ -197,6 +204,7 @@ def call_ai_json(
             timeout=timeout,
             headers={"User-Agent": runtime_settings.fetch_user_agent},
             allow_private_network=runtime_settings.allow_private_network_ai,
+            connector="ai",
             **transport_options,
         ) as client:
             with client.stream("POST", request_url, headers=headers, json=request_payload) as streamed:

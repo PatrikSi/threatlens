@@ -59,6 +59,60 @@ retained oversized diagnostics. Normal bounded provider error responses retain
 the existing status-based retry policy. Raising a byte or time limit does not make
 an ambiguous provider attempt safe to repeat.
 
+## Restrict connector destinations
+
+Set `OUTBOUND_CONNECTOR_ORIGINS_JSON` to restrict the origins each connector
+can reach. A blank variable leaves the existing destination controls in effect.
+An object enables an allowlist. An empty object `{}` blocks all four families.
+An omitted family or empty array blocks that family. Use the same setting on
+the API and every worker. For example, in the Compose environment file use
+
+```dotenv
+OUTBOUND_CONNECTOR_ORIGINS_JSON='{"ai":["https://model.example"],"research_mcp":["https://tools.example:8443"],"webhook":["https://notify.example"],"smtp":["starttls://mail.example:587","smtps://mail.example:465"]}'
+```
+
+- List exact origins without a trailing slash, path, query, fragment, wildcard,
+  username or password. Use ASCII DNS names without a trailing dot, IPv4
+  addresses or bracketed IPv6 addresses. HTTP and HTTPS default to ports 80
+  and 443. A grant covers every path at the origin. An approved hostname can
+  be resolved again, so control DNS and restrict egress at the network layer
+  too. Assign dedicated origins to sensitive endpoints.
+- Each family has a separate grant. The AI and webhook families allow HTTP only
+  with their existing explicit private network settings and a private target.
+  External MCP still requires public HTTPS, administrator approval, data access
+  checks and a run-specific grant. SMTP requires an explicit port and matching
+  transport. Use `starttls` for STARTTLS, `smtps` for implicit TLS. A plaintext
+  SMTP connection cannot be approved. A trusted private mail host is supported.
+- Invalid configuration prevents startup. Use at most 65,536 characters, 128
+  entries per family and 512 characters per origin. Unknown or duplicate keys
+  are rejected. Keep secrets in the existing credential settings.
+- The policy covers AI requests including probes and retries, outbound research
+  MCP discovery and calls, webhook tests and deliveries including redirects,
+  and SMTP tests and notifications. It leaves feed and article ingestion, OIDC,
+  inbound MCP and separately deployed receivers under their own controls.
+  [AI prompt redaction](../pages/ai-redaction.md) is configured independently.
+
+Even without the allowlist, these connectors reject link-local, multicast,
+unspecified and reserved socket targets. Existing private-network settings can
+still allow loopback. HTTP connector clients ignore peer-set cookies and do
+not use environment proxy routing. Explicitly configured credentials retain
+their existing origin checks. Webhook redirects stay on the original origin
+even if another origin is approved.
+
+Before enabling a policy, inventory every configured endpoint and SMTP mode.
+Drain in-flight operations, apply the setting and recreate all processes
+together. Old processes retain their startup settings. Verify each approved
+connector with the existing administrator tests and synthetic data before
+resuming scheduled work. Policy changes require no database migration.
+
+For a blocked AI request check `destination_denied` and `not_sent` in usage.
+Blocked external MCP tools disappear from capabilities, and discovery reports
+`research_destination_denied`. Webhook and SMTP checks identify the destination
+policy in their validation error. Check the family, scheme, host, port and
+private network settings. If necessary restore the last approved configuration
+and recreate the processes. Keep existing uncertain delivery receipts for
+reconciliation before attempting any repeat delivery.
+
 # Classification recovery after source persistence
 
 Each item retains a required and completed classification revision. Feed title or

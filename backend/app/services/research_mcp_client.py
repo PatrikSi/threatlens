@@ -5,6 +5,8 @@ import re
 
 import httpx
 
+from app.core.config import get_settings
+from app.core.connector_origins import http_connector_allowed
 from app.schemas.research_connectors import ResearchConnectorFields
 from app.services.ai_output_storage import validate_output_storage
 from app.services.mcp_protocol import parse_json
@@ -139,6 +141,8 @@ class ResearchMCPClient:
 
     def rpc(self, method, params, *, max_bytes=MAX_DISCOVERY_BYTES, notification=False):
         check_outbound_deadline()
+        if not http_connector_allowed(get_settings().outbound_connector_origins_json, "research_mcp", self.endpoint):
+            raise ResearchMCPError("MCP endpoint blocked by the server connector destination policy.")
         ensure_runtime_fetchable_url(self.endpoint, allow_private_network=False)
         self.sequence += 1
         params = dict(params)
@@ -322,6 +326,7 @@ def research_mcp_connection(
             timeout=httpx.Timeout(seconds),
             allow_private_network=False,
             headers={"Accept-Encoding": "identity"},
+            connector="research_mcp",
         ) as client:
             session = ResearchMCPClient(
                 client,

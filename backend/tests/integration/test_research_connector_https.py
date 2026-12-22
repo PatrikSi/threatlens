@@ -85,6 +85,7 @@ def tls_mcp_peer(tmp_path, monkeypatch):
                 {"jsonrpc": "2.0", "id": request["id"], "result": result}
             ).encode()
             self.send_response(200)
+            self.send_header("Set-Cookie", "unapproved=1; Path=/; Secure")
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -142,6 +143,7 @@ def test_real_tls_peer_supports_explicit_protocol_without_fallback(
         if version == "2026-07-28"
         else ["initialize", "notifications/initialized", "tools/list", "tools/call"]
     )
+    assert all("Cookie" not in headers for headers, _ in seen)
     assert all(
         headers["Authorization"] == "Bearer synthetic-remote-bearer"
         for headers, _ in seen

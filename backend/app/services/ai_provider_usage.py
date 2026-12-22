@@ -17,7 +17,7 @@ FAILURE_CATEGORIES = tuple(sorted(TIMEOUT_CATEGORIES | {
     "provider_auth", "provider_rate_limit", "provider_server", "provider_request", "transport",
     "response_too_large", "invalid_json", "provider_response_error", "invalid_output", "provider_refusal",
     "truncated_output", "budget_request_too_large", "provider_concurrency_budget", "provider_hourly_token_budget",
-    "provider_budget_unavailable", "redaction_failed", "unclassified",
+    "provider_budget_unavailable", "redaction_failed", "destination_denied", "unclassified",
 }))
 
 

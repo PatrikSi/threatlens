@@ -9,6 +9,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from threading import BoundedSemaphore, Event, Thread, Timer
 
+from app.core.config import get_settings
+from app.core.connector_origins import connector_address_allowed, smtp_connector_allowed
 from app.services.integration_storage import ActiveSMTPSettings
 from app.services.smtp_deadlines import (
     SMTP_MIN_OPERATION_SECONDS,
@@ -32,7 +34,16 @@ class _ResolvedSMTPAddress:
     socket_address: tuple
 
 
+def smtp_destination_allowed(active: ActiveSMTPSettings) -> bool:
+    return smtp_connector_allowed(
+        get_settings().outbound_connector_origins_json, host=active.host or "",
+        port=active.port, security=active.security,
+    )
+
+
 def open_smtp_connection(active: ActiveSMTPSettings) -> smtplib.SMTP:
+    if not smtp_destination_allowed(active):
+        raise OSError("SMTP blocked by the server connector destination policy.")
     timeout_seconds = max(SMTP_MIN_OPERATION_SECONDS, float(active.timeout_seconds))
     operation_deadline = time.perf_counter() + timeout_seconds
     addresses = _resolve_smtp_addresses(
@@ -163,6 +174,7 @@ def _resolve_smtp_addresses(
                     socket_address=socket_address,
                 )
                 for family, socket_type, protocol, _canonical_name, socket_address in records
+                if connector_address_allowed(socket_address[0])
             )
         except Exception as exc:
             errors.append(exc)

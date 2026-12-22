@@ -11,6 +11,7 @@ from pydantic import Field, PrivateAttr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from app.core.ai_endpoints import DEFAULT_AI_API_KEY_BASE_URL, validate_ai_key_base_url
+from app.core.connector_origins import ConnectorOrigins, parse_connector_origins
 
 _PLACEHOLDER_SECRET_PREFIXES = (
     "replace-with",
@@ -254,6 +255,7 @@ class Settings(BaseSettings):
     allow_private_network_oidc: bool = False
     allow_insecure_http_oidc: bool = False
     outbound_max_redirects: int = 5
+    outbound_connector_origins_json: Annotated[ConnectorOrigins, NoDecode] = Field(default=None, repr=False, exclude=True)
     per_domain_concurrency: int = 2
     auth_login_max_attempts: int = 8
     auth_login_ip_max_attempts: int = 50
@@ -391,6 +393,11 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ]
+
+    @field_validator("outbound_connector_origins_json", mode="before")
+    @classmethod
+    def _connector_origins(cls, value: object) -> ConnectorOrigins:
+        return parse_connector_origins(value)
 
     @field_validator("ai_redaction_patterns_json", mode="before")
     @classmethod
