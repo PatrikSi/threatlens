@@ -13,10 +13,18 @@ max-complexity = 25
 [tool.mypy]
 python_version = "3.12"
 strict = true
-follow_imports = "skip"
+follow_imports = "silent"
 files = [
     "scripts/verify_audit_history.py",
     "scripts/operational_metrics.py",
+    "app/core/rbac.py",
+    "app/schemas/user.py",
+    "app/services/user_directory.py",
+    "app/services/investigation_ioc_values.py",
+    "app/services/oidc_role_provenance.py",
+    "app/services/ai_provider_client.py",
+    "app/services/ai_egress_data_policy.py",
+    "app/services/ai_workflow_publication.py",
     "app/core/worker_queues.py",
     "app/core/redis_client.py",
     "app/core/connector_origins.py",

@@ -21,7 +21,7 @@ def ai_request_fingerprint(
     report_id: uuid.UUID | None,
     requested_max_tokens: int,
 ) -> str:
-    profile_identity = {}
+    profile_identity: dict[str, object] = {}
     if getattr(active, "provider_id", None) is not None:
         profile_identity = {
             "provider_id": str(active.provider_id),

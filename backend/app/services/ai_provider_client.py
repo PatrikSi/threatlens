@@ -127,9 +127,9 @@ def call_ai_json(
             retryable=False,
             provider_io_outcome=AI_PROVIDER_IO_NOT_SENT,
         )
-    if getattr(active, "configuration_error", None):
+    if configuration_error := getattr(active, "configuration_error", None):
         raise AIIntegrationError(
-            active.configuration_error,
+            configuration_error,
             retryable=False,
             provider_io_outcome=AI_PROVIDER_IO_NOT_SENT,
         )
@@ -309,10 +309,7 @@ def call_ai_json(
         )
 
     try:
-        choice = payload["choices"][0]
-        message = choice["message"]
-        if not isinstance(message, dict):
-            raise TypeError("The provider message must be an object")
+        payload, choice, message = _first_message(payload)
     except (KeyError, IndexError, TypeError) as exc:
         raise AIIntegrationError(
             "AI endpoint returned an unexpected response shape",
@@ -327,7 +324,7 @@ def call_ai_json(
             provider_io_outcome=AI_PROVIDER_IO_RESPONSE_RECEIVED,
         ) from exc
 
-    finish_reason = choice.get("finish_reason") if isinstance(choice, dict) else None
+    finish_reason = choice.get("finish_reason")
     refusal = message.get("refusal")
     if finish_reason == "content_filter" or (
         isinstance(refusal, str) and bool(refusal.strip())
@@ -402,6 +399,17 @@ def call_ai_json(
         status_code=response.status_code,
         finish_reason=optional_storage_text(finish_reason, limit=255),
     )
+
+
+def _first_message(
+    payload: object,
+) -> tuple[dict[str, object], dict[str, object], dict[str, object]]:
+    if not isinstance(payload, dict) or not isinstance(payload.get("choices"), list):
+        raise TypeError("The provider choices must be an array")
+    choice = payload["choices"][0]
+    if not isinstance(choice, dict) or not isinstance(choice.get("message"), dict):
+        raise TypeError("The provider message must be an object")
+    return payload, choice, choice["message"]
 
 
 def build_chat_completion_url(base_url: str) -> str:

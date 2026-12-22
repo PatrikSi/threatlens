@@ -1,13 +1,20 @@
 """Bounded AI outbox delivery with broker evidence before re-publication."""
 
+from __future__ import annotations
+
 import json
 import uuid
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from typing import Protocol, cast
 
 from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.worker_queues import QUEUE_AI
 from app.core.redis_client import redis_client_from_url
 from app.models.ai_task_run import AITaskRun
 from app.models.ai_workflow import AIWorkflowDispatch
@@ -17,17 +24,36 @@ from app.services.ai_workflow_dispatch import (
 )
 
 BROKER_SCAN_LIMIT = 2000
-BROKER_UNCHECKED = object()
+SessionFactory = Callable[[], AbstractContextManager[Session]]
+Publisher = Callable[..., object]
+Publication = tuple[str, dict[str, object], str, str, bool]
+
+
+class _Unchecked:
+    """Distinguish a missing probe from a failed probe."""
+
+
+class _SynchronousBroker(Protocol):
+    # redis-py shares command stubs between synchronous and asyncio clients.
+    def llen(self, name: str) -> int: ...
+    def hlen(self, name: str) -> int: ...
+    def lrange(self, name: str, start: int, end: int) -> list[str]: ...
+    def hvals(self, name: str) -> list[str]: ...
+    def close(self) -> None: ...
+
+
+BROKER_UNCHECKED = _Unchecked()
 
 
 def queued_ai_delivery_ids() -> set[str] | None:
     """Unknown/oversized broker state never authorizes a duplicate publication."""
-    from app.tasks.celery_app import QUEUE_AI
     settings = get_settings()
     client = None
     keys = [QUEUE_AI, *(f"{QUEUE_AI}\x06\x16{priority}" for priority in (3, 6, 9))]
     try:
-        client = redis_client_from_url(settings.redis_url, decode_responses=True, settings=settings)
+        client = cast(_SynchronousBroker, redis_client_from_url(
+            settings.redis_url, decode_responses=True, settings=settings,
+        ))
         sizes = [int(client.llen(key)) for key in keys]
         unacked_count = int(client.hlen("unacked"))
         if sum(sizes) + unacked_count > BROKER_SCAN_LIMIT:
@@ -61,7 +87,9 @@ def queued_ai_delivery_ids() -> set[str] | None:
                 pass
 
 
-def claim_publication(db, *, run_id, now, broker_ids):
+def claim_publication(
+    db: Session, *, run_id: uuid.UUID, now: datetime, broker_ids: set[str] | None,
+) -> Publication | None:
     # Serialize only the short admission transaction, never broker I/O.
     if not db.scalar(text("SELECT pg_try_advisory_xact_lock(302, 97)")):
         return None
@@ -84,10 +112,10 @@ def claim_publication(db, *, run_id, now, broker_ids):
             db.add(job)
             return None
     if job.attempt_count == 0:
-        outstanding = db.scalar(select(func.count()).select_from(AIWorkflowDispatch).join(
+        outstanding = db.execute(select(func.count()).select_from(AIWorkflowDispatch).join(
             AITaskRun, AITaskRun.id == AIWorkflowDispatch.run_id
         ).where(AITaskRun.status == "queued", AIWorkflowDispatch.attempt_count > 0,
-                AIWorkflowDispatch.state != "complete"))
+                AIWorkflowDispatch.state != "complete")).scalar_one()
         # Keep a tenth of the bounded window for short-lived interactive
         # research. Age waiting jobs into the same class to prevent starvation.
         cap = WORKFLOW_MAX_OUTSTANDING_PUBLICATIONS
@@ -116,7 +144,9 @@ def claim_publication(db, *, run_id, now, broker_ids):
     return job.task_name, dict(job.payload_json), job.delivery_id, job.claim_token, background
 
 
-def settle_publication(db, *, run_id, claim_token, now, error):
+def settle_publication(
+    db: Session, *, run_id: uuid.UUID, claim_token: str, now: datetime, error: str | None,
+) -> None:
     # Match the execution lock order, and do not overwrite a worker's start.
     db.scalar(select(AITaskRun.id).where(AITaskRun.id == run_id).with_for_update())
     job = db.scalar(select(AIWorkflowDispatch).where(AIWorkflowDispatch.run_id == run_id)
@@ -134,11 +164,14 @@ def settle_publication(db, *, run_id, claim_token, now, error):
     db.add(job)
 
 
-def publish_ai_workflow(run_id, *, session_factory=None, publisher=None, broker_ids=BROKER_UNCHECKED):
-    from app.tasks.celery_app import QUEUE_AI, celery_app
+def publish_ai_workflow(
+    run_id: uuid.UUID, *, session_factory: SessionFactory | None = None,
+    publisher: Publisher | None = None, broker_ids: set[str] | None | _Unchecked = BROKER_UNCHECKED,
+) -> SimpleNamespace:
+    from app.tasks.celery_app import celery_app
     from app.tasks.task_session import db_session
     session_factory = session_factory or db_session
-    broker_ids = queued_ai_delivery_ids() if broker_ids is BROKER_UNCHECKED else broker_ids
+    broker_ids = queued_ai_delivery_ids() if isinstance(broker_ids, _Unchecked) else broker_ids
     with session_factory() as db:
         claim = claim_publication(db, run_id=run_id, now=datetime.now(timezone.utc), broker_ids=broker_ids)
         db.commit()
@@ -159,7 +192,10 @@ def publish_ai_workflow(run_id, *, session_factory=None, publisher=None, broker_
     return SimpleNamespace(id=delivery_id)
 
 
-def dispatch_due_ai_workflows(*, session_factory=None, publisher=None, broker_ids=BROKER_UNCHECKED):
+def dispatch_due_ai_workflows(
+    *, session_factory: SessionFactory | None = None, publisher: Publisher | None = None,
+    broker_ids: set[str] | None | _Unchecked = BROKER_UNCHECKED,
+) -> dict[str, int]:
     from app.tasks.task_session import db_session
     from app.services.ai_workflow_recovery import adopt_legacy_workflows
     session_factory = session_factory or db_session
@@ -177,7 +213,7 @@ def dispatch_due_ai_workflows(*, session_factory=None, publisher=None, broker_id
             AIWorkflowDispatch.next_attempt_at, AIWorkflowDispatch.run_id,
         ).limit(WORKFLOW_BATCH_SIZE)))
         db.commit()
-    broker_ids = queued_ai_delivery_ids() if broker_ids is BROKER_UNCHECKED else broker_ids
+    broker_ids = queued_ai_delivery_ids() if isinstance(broker_ids, _Unchecked) else broker_ids
     for run_id in ids:
         publish_ai_workflow(run_id, session_factory=session_factory, publisher=publisher, broker_ids=broker_ids)
     return {"considered": len(ids)}
