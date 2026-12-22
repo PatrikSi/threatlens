@@ -717,12 +717,15 @@ def _apply_base_role(
 ) -> bool:
     if payload.role is None:
         return False
-    # An echoed role is a no-op while the provider owns it. Preserve the
-    # original local role needed on provider disable or identity unlink.
-    if management.role_managed_by == "oidc" and payload.oidc_role_override is None:
-        return False
-    user.role = payload.role
     identity = management.identity
+    # Pausing synchronization keeps the previous role for disable or unlink.
+    # An echoed role can only confirm legacy history while locally managed.
+    if payload.oidc_role_override is None:
+        if management.role_managed_by == "oidc":
+            return False
+        if identity is not None and identity.role_sync_provenance == "tracked" and payload.role == user.role:
+            return False
+    user.role = payload.role
     if identity is None:
         return False
     if payload.oidc_role_override is not None:

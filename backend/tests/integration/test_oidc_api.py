@@ -992,13 +992,15 @@ def test_disabling_oidc_provider_revokes_all_linked_credentials(
     assert identity.role_sync_provenance is None
 
 
+@pytest.mark.parametrize("role_sync", [True, False])
 def test_disabling_oidc_provider_restores_tracked_fixed_role(
     client,
     auth_headers,
     db_session,
     seed_users,
+    role_sync,
 ):
-    provider = _configured_provider(db_session)
+    provider = _configured_provider(db_session, sync_roles_on_login=role_sync)
     viewer = seed_users["viewer"]
     viewer.role = "analyst"
     identity = ExternalIdentity(
@@ -1024,7 +1026,7 @@ def test_disabling_oidc_provider_restores_tracked_fixed_role(
     )
     assert repeated.status_code == 200, repeated.text
     assert repeated.json()["credentials_rotated"] is False
-    assert repeated.json()["role_managed_by"] == "oidc"
+    assert repeated.json()["role_managed_by"] == ("oidc" if role_sync else "local")
     db_session.refresh(identity)
     assert identity.role_sync_provenance == "tracked"
     assert identity.role_sync_previous_role == "viewer"
