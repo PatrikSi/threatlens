@@ -71,12 +71,8 @@ def run_classify_item(item_id: str, *, dependencies: ItemProcessingDependencies)
         )
         queue_ai_enrichment = ai_skip_reason is None
 
-        result = classification_service.classify_item_content(
-            title=item.title,
-            summary=item.summary,
-            article_text=article.text if article else None,
-            feed_name=feed_name,
-        )
+        row = db.get(ItemClassification, parsed_item_id)
+        result = _score_if_changed(row, item, article, feed_name)
         if feed_task_runtime.article_was_refetched(
             db, item_id=parsed_item_id, expected_token=article_freshness_token
         ):
@@ -89,19 +85,10 @@ def run_classify_item(item_id: str, *, dependencies: ItemProcessingDependencies)
                 "item_id": item_id,
             }
 
-        row = db.scalar(
-            select(ItemClassification).where(
-                ItemClassification.item_id == parsed_item_id
-            )
-        )
-        up_to_date = (
-            row is not None
-            and row.source_hash == result.source_hash
-            and row.rules_version == result.rules_version
-        )
-        if row is None:
-            row = ItemClassification(item_id=parsed_item_id)
-        if not up_to_date:
+        up_to_date = result is None
+        if result is not None:
+            if row is None:
+                row = ItemClassification(item_id=parsed_item_id)
             _apply_classification_result(row, result)
             db.add(row)
 
@@ -162,6 +149,21 @@ def _ai_enrichment_skip_reason(
     if not dependencies.is_recent_ai_candidate(item):
         return feed_task_constants.AI_AUTO_ENRICH_OUTSIDE_NEW_ITEM_WINDOW_REASON
     return None
+
+
+def _score_if_changed(
+    row: ItemClassification | None, item: Item, article: Article | None, feed_name: str,
+) -> classification_service.ClassificationResult | None:
+    text = article.text if article else None
+    if row is not None and row.rules_version == classification_service.CLASSIFICATION_RULES_VERSION:
+        digest = classification_service.compute_classification_source_hash(
+            title=item.title, summary=item.summary, article_text=text, feed_name=feed_name,
+        )
+        if row.source_hash == digest:
+            return None
+    return classification_service.classify_item_content(
+        title=item.title, summary=item.summary, article_text=text, feed_name=feed_name,
+    )
 
 
 def _apply_classification_result(row: ItemClassification, result) -> None:
@@ -534,20 +536,10 @@ def _reapply_item_tags(db, item_id: uuid.UUID, *, only_pending: bool = False) ->
     # Retention deliberately preserves existing classification after raw-content
     # erasure. Other source changes must not reuse an obsolete category snapshot.
     if classification is None or article is None or article.content_purged_at is None:
-        result = classification_service.classify_item_content(
-            title=item.title,
-            summary=item.summary,
-            article_text=article.text if article else None,
-            feed_name=feed.name,
-        )
-        if classification is None:
-            classification = ItemClassification(item_id=item.id)
-        if (
-            classification.source_hash != result.source_hash
-            or classification.rules_version != result.rules_version
-            or item.classification_completed_version
-            < item.classification_required_version
-        ):
+        result = _score_if_changed(classification, item, article, feed.name)
+        if result is not None:
+            if classification is None:
+                classification = ItemClassification(item_id=item.id)
             _apply_classification_result(classification, result)
             db.add(classification)
     _sync_classification_tags(

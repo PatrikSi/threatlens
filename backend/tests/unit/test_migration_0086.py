@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import uuid
 from pathlib import Path
@@ -8,7 +9,9 @@ from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from sqlalchemy import text
 
-from app.services.classification import compute_classification_source_hash
+# Migration 0086 reconciles the historical newline-delimited v2 hash only.
+def _legacy_source_hash(*, title, summary, article_text):
+    return hashlib.sha256("\n".join((title, summary, article_text or "")).encode()).hexdigest()
 
 
 def test_classification_revision_migration_reconciles_legacy_sources_and_downgrades(database_engine, monkeypatch):
@@ -25,8 +28,8 @@ def test_classification_revision_migration_reconciles_legacy_sources_and_downgra
         connection.execute(text("CREATE TABLE item_classifications (item_id bigint PRIMARY KEY, source_hash text)"))
         connection.execute(text("INSERT INTO items (id,title,summary) SELECT n, 'Café', 'Summary' FROM generate_series(1,6) n"))
         connection.execute(text("INSERT INTO articles(item_id,text,content_purged_at) VALUES (1,'Body',null),(2,'New body',null),(4,null,now()),(5,null,null)"))
-        current_hash = compute_classification_source_hash(title="Café", summary="Summary", article_text="Body")
-        absent_hash = compute_classification_source_hash(title="Café", summary="Summary", article_text=None)
+        current_hash = _legacy_source_hash(title="Café", summary="Summary", article_text="Body")
+        absent_hash = _legacy_source_hash(title="Café", summary="Summary", article_text=None)
         connection.execute(text("INSERT INTO item_classifications VALUES (1,:current),(2,:current),(4,:current),(5,:current),(6,:absent)"), {"current": current_hash, "absent": absent_hash})
         monkeypatch.setattr(module, "op", Operations(MigrationContext.configure(connection)))
         module.upgrade()

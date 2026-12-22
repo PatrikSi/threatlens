@@ -15,6 +15,17 @@ python_version = "3.12"
 strict = true
 follow_imports = "skip"
 files = [
+    "app/core/worker_queues.py",
+    "app/core/redis_client.py",
+    "app/services/ai_request_identity.py",
+    "app/services/ai_request_retry.py",
+    "app/services/dedupe.py",
+    "app/services/classification.py",
+    "app/services/classification_recovery.py",
+    "app/services/url_utils.py",
+    "app/services/secret_storage.py",
+    "app/services/feed_storage.py",
+
     "app/services/ai_context_budget.py",
     "app/services/mcp_read_contracts.py",
 ]

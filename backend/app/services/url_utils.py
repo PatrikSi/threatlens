@@ -102,7 +102,7 @@ def _build_netloc(
     return f"{credentials}{serialized_hostname}"
 
 
-def _is_ip_allowed(ip: ipaddress._BaseAddress, allow_private_network: bool) -> bool:
+def _is_ip_allowed(ip: ipaddress.IPv4Address | ipaddress.IPv6Address, allow_private_network: bool) -> bool:
     if allow_private_network:
         return True
     # Shared address space (100.64.0.0/10), for example, is neither private
@@ -258,7 +258,7 @@ def is_fetchable_url(url: str | None, allow_private_network: bool = False) -> bo
     return _is_ip_allowed(ip, allow_private_network)
 
 
-def resolve_hostname_ips(hostname: str) -> set[ipaddress._BaseAddress]:
+def resolve_hostname_ips(hostname: str) -> set[ipaddress.IPv4Address | ipaddress.IPv6Address]:
     normalized = _normalize_hostname(hostname)
     if not normalized:
         return set()
@@ -270,7 +270,7 @@ def resolve_hostname_ips(hostname: str) -> set[ipaddress._BaseAddress]:
     except OSError:
         return set()
 
-    resolved: set[ipaddress._BaseAddress] = set()
+    resolved: set[ipaddress.IPv4Address | ipaddress.IPv6Address] = set()
     for _family, _socktype, _proto, _canonname, sockaddr in infos:
         if not sockaddr:
             continue

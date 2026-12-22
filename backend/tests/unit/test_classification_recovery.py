@@ -90,7 +90,7 @@ def test_saved_article_and_failed_broker_publish_repair_stale_classification(db_
     assert queued == [item_id]
     item_processing_tasks.run_classify_item(item_id, dependencies=feed_tasks._item_processing_dependencies())
     assert db_session.get(ItemClassification, item.id).source_hash == compute_classification_source_hash(
-        title=item.title, summary=item.summary, article_text=article.text,
+        title=item.title, summary=item.summary, article_text=article.text, feed_name=_feed.name,
     )
     assert item.classification_completed_version == item.classification_required_version
     assert _repair(session, lambda _id: pytest.fail("current item must not be repaired")) == {"queued": 0}
@@ -181,3 +181,30 @@ def test_concurrent_stale_item_snapshots_cannot_lose_source_revision(database_en
         with Session(database_engine) as cleanup:
             cleanup.execute(delete(Feed).where(Feed.id == feed_id))
             cleanup.commit()
+
+
+def test_identical_scoring_inputs_reuse_scores_but_still_refresh_tags(db_session, monkeypatch):
+    from app.services import classification
+    feed, item, article, _parsed = _source(db_session)
+    _runtime(monkeypatch, db_session)
+    deps = feed_tasks._item_processing_dependencies()
+    item_processing_tasks.run_classify_item(str(item.id), dependencies=deps)
+    row = db_session.get(ItemClassification, item.id)
+    previous = row.source_hash
+    calls = []
+    monkeypatch.setattr(item_processing_tasks, "_sync_classification_tags", lambda *args: calls.append(args[-1]))
+    with monkeypatch.context() as patch:
+        patch.setattr(classification, "classify_item_content", lambda **kw: pytest.fail("unnecessary rescore"))
+        item_processing_tasks.run_classify_item(str(item.id), dependencies=deps)
+        assert calls == [row]
+    feed.name = "Changed feed priors"
+    db_session.commit()
+    item_processing_tasks.run_classify_item(str(item.id), dependencies=deps)
+    assert db_session.get(ItemClassification, item.id).source_hash != previous
+    row.rules_version = "v2"
+    assert item_processing_tasks._score_if_changed(row, item, article, feed.name) is not None
+    assert classification.compute_classification_source_hash(
+        title="a\nb", summary="c", article_text="d", feed_name="e"
+    ) != classification.compute_classification_source_hash(
+        title="a", summary="b\nc", article_text="d", feed_name="e"
+    )

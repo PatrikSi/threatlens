@@ -350,3 +350,11 @@ Priority order:
   - `fetch_fulltext(item)`
 
 Current concrete connector: `RSSConnector` (`connectors/rss.py`).
+
+### Reusing classification scores
+
+Classification v3 compares a length-delimited fingerprint of the title,
+summary, complete text and feed name plus the current rules version before
+running scoring rules. Prior v2 scores are refreshed on the next classification.
+An identical submission still performs freshness, tagging, alert and downstream
+recovery checks. Retention-purged sources keep the existing tagging safeguard.

@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import Pattern
 
-CLASSIFICATION_RULES_VERSION = "v2"
+CLASSIFICATION_RULES_VERSION = "v3"
 
 # Derived from the current live feed corpus and constrained to 10 labels.
 CLASSIFICATION_CATEGORIES = (
@@ -53,7 +53,7 @@ def classify_item_content(
     feed_text = (feed_name or "").strip().lower()
 
     full_text = " ".join(part for part in [title_text, summary_text, article_scoring_text, feed_text] if part)
-    source_hash = compute_classification_source_hash(title=title, summary=summary, article_text=article_text)
+    source_hash = compute_classification_source_hash(title=title, summary=summary, article_text=article_text, feed_name=feed_name)
 
     scores: dict[str, float] = {category: 0.0 for category in CLASSIFICATION_CATEGORIES if category != "multi"}
     matched_terms: dict[str, list[str]] = {category: [] for category in CLASSIFICATION_CATEGORIES if category != "multi"}
@@ -109,15 +109,16 @@ def classify_item_content(
     )
 
 
-def compute_classification_source_hash(*, title: str, summary: str | None, article_text: str | None) -> str:
-    payload = "\n".join(
-        [
-            title or "",
-            summary or "",
-            article_text or "",
-        ]
-    )
-    return hashlib.sha256(payload.encode("utf-8", errors="ignore")).hexdigest()
+def compute_classification_source_hash(
+    *, title: str, summary: str | None, article_text: str | None, feed_name: str | None,
+) -> str:
+    # Field boundaries and feed priors affect scoring even with identical prose.
+    digest = hashlib.sha256()
+    for part in (title, summary, article_text, feed_name):
+        data = (part or "").encode("utf-8")
+        digest.update(len(data).to_bytes(8, "big"))
+        digest.update(data)
+    return digest.hexdigest()
 
 
 def _score_text(
@@ -144,7 +145,7 @@ def _score_text(
     return scores, matched_terms
 
 
-def _apply_feed_priors(scores: dict[str, float], matched_terms: dict[str, list[str]], feed_name: str):
+def _apply_feed_priors(scores: dict[str, float], matched_terms: dict[str, list[str]], feed_name: str) -> None:
     feed_lower = (feed_name or "").lower()
     if not feed_lower:
         return
@@ -160,7 +161,7 @@ def _merge_scores(
     matched_terms: dict[str, list[str]],
     partial_scores: dict[str, float],
     partial_terms: dict[str, list[str]],
-):
+) -> None:
     for category, value in partial_scores.items():
         scores[category] += value
 
