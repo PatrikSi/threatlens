@@ -187,6 +187,8 @@ class PostRestoreQuarantineTests(unittest.TestCase):
         self.assertIn("UPDATE service_account_credentials", sql)
         self.assertIn("UPDATE service_accounts", sql)
         self.assertIn("UPDATE auth_sessions", sql)
+        self.assertIn("DELETE FROM public.user_passkeys", sql)
+        self.assertIn("removed_passkeys", sql)
         self.assertIn("UPDATE mfa_login_challenges", sql)
         self.assertIn("UPDATE temporary_elevations", sql)
         self.assertIn("UPDATE action_approval_requests", sql)
@@ -239,6 +241,7 @@ class PostRestoreQuarantineTests(unittest.TestCase):
             "service_account_credentials",
             "service_accounts",
             "auth_sessions",
+            "passkeys remain after restore quarantine",
             "temporary_elevations",
             "mfa_login_challenges",
             "integration_instances",

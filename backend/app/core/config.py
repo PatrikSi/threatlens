@@ -201,6 +201,7 @@ class Settings(BaseSettings):
     mcp_rate_limit_per_minute: int = Field(default=60, ge=1, le=10_000)
     mcp_max_concurrent_requests: int = Field(default=4, ge=1, le=64)
 
+    auth_passkeys_enabled: bool = False
     auth_cookie_name: str = "threatlens_session"
     auth_cookie_domain: str | None = None
     auth_cookie_path: str = "/"
@@ -745,6 +746,36 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
+    def _validate_passkey_security(self):
+        if not self.auth_passkeys_enabled:
+            return self
+        parts = urlsplit(self.public_app_url or "")
+        host = parts.hostname or ""
+        if (
+            not self.auth_cookie_secure
+            or not self.auth_require_csrf
+            or parts.scheme != "https"
+            or parts.username is not None
+            or parts.password is not None
+            or parts.path
+            or not host
+            or host.endswith(".")
+            or len(host) > 253
+            or any(
+                not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                for label in host.split(".")
+            )
+            or host.split(".")[-1].isdigit()
+            or parts.port == 0
+            or parts.netloc.endswith(":")
+        ):
+            raise ValueError(
+                "Passkeys require secure cookies, CSRF and a public_app_url consisting "
+                "of an HTTPS origin with an ASCII DNS hostname."
+            )
+        return self
+
+    @model_validator(mode="after")
     def _validate_security_cookie_names(self):
         names = {
             self.auth_cookie_name,
@@ -752,6 +783,8 @@ class Settings(BaseSettings):
             self.auth_mfa_challenge_cookie_name,
             self.oidc_transaction_cookie_name,
         }
+        if self.auth_passkeys_enabled and "__Host-threatlens_passkey" in names:
+            raise ValueError("The passkey challenge cookie name is reserved.")
         if len(names) != 4:
             raise ValueError(
                 "auth, CSRF, MFA challenge, and OIDC transaction cookie names must be distinct"

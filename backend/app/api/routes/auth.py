@@ -71,6 +71,7 @@ from app.services.local_mfa import (
     invalidate_mfa_challenge,
     mfa_status,
 )
+from app.services.passkeys import remove_all_passkeys
 from app.services.password_verification import verify_current_password_or_raise
 from app.services.recent_auth import (
     auth_session_has_configured_oidc_mfa_assurance,
@@ -130,6 +131,7 @@ def registration_settings():
     settings = get_settings()
     return RegistrationSettingsResponse(
         allow_self_registration=settings.allow_self_registration,
+        passkeys_enabled=getattr(settings, "auth_passkeys_enabled", False),
         ai_enabled=settings.ai_enabled,
     )
 
@@ -311,6 +313,21 @@ def login(
     if replacement_hash is not None:
         user.password_hash = replacement_hash
         db.add(user)
+    return finish_local_sign_in(db, user, request, response, throttle.failure_version)
+
+
+def finish_local_sign_in(
+    db: Session,
+    user: User,
+    request: Request,
+    response: Response,
+    failure_version: str | None,
+    *,
+    factor: str = "password",
+) -> TokenResponse:
+    """Issue a local session only after any configured MFA challenge."""
+    email = user.email
+    client_ip = resolve_client_ip(request)
     response.headers["Cache-Control"] = "no-store"
     response.headers["Pragma"] = "no-cache"
     mfa_enabled, _confirmed_at, _recovery_codes = mfa_status(db, user_id=user.id)
@@ -332,6 +349,7 @@ def login(
             metadata={
                 "email": user.email,
                 "auth_method": "local",
+                "first_factor": factor,
                 "user_agent": normalize_audit_user_agent(
                     request.headers.get("user-agent")
                 ),
@@ -362,6 +380,7 @@ def login(
         metadata={
             "email": user.email,
             "auth_method": "local",
+            "first_factor": factor,
             "session_id": str(created_session.session.id),
             "user_agent": normalize_audit_user_agent(request.headers.get("user-agent")),
         },
@@ -370,7 +389,7 @@ def login(
     clear_login_failures(
         email,
         client_ip,
-        observed_failure_version=throttle.failure_version,
+        observed_failure_version=failure_version,
     )
     set_auth_cookies(
         response,
@@ -655,6 +674,11 @@ def _current_authentication_response(
     )
     return CurrentAuthenticationResponse(
         credential_kind="opaque_session",
+        passkeys_enabled=(
+            get_settings().auth_passkeys_enabled
+            and user.provisioning_source != PROVISIONING_SOURCE_OIDC
+            and user.password_login_enabled
+        ),
         session_id=session.id,
         session_auth_method=session.auth_method,
         mfa_method=session.mfa_method,
@@ -710,6 +734,7 @@ def change_password(
         client_ip=resolve_client_ip(request),
     )
 
+    removed_passkeys = remove_all_passkeys(db, user.id)
     user.password_hash = get_password_hash(payload.new_password)
     user.password_login_enabled = True
     revoked = revoke_user_credentials_with_counts(db, user)
@@ -720,6 +745,7 @@ def change_password(
         resource_type="user",
         resource_id=str(user.id),
         metadata={
+            "removed_passkeys": removed_passkeys,
             "revoked_api_tokens": revoked.api_tokens,
             "revoked_auth_sessions": revoked.auth_sessions,
         },

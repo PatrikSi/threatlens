@@ -246,6 +246,7 @@ BEGIN
   INTO missing_columns
   FROM (VALUES
     ('auth_sessions', 'revoked_at'),
+    ('user_passkeys', 'credential_id'),
     ('mfa_login_challenges', 'consumed_at'),
     ('integration_instances', 'enabled'),
     ('integration_instances', 'last_error_at'),
@@ -510,6 +511,7 @@ DECLARE
   revoked_service_account_credentials bigint := 0;
   disabled_service_accounts bigint := 0;
   revoked_sessions bigint := 0;
+  removed_passkeys bigint := 0;
   consumed_mfa_challenges bigint := 0;
   disabled_instances bigint := 0;
   disabled_subscriptions bigint := 0;
@@ -578,6 +580,11 @@ BEGIN
           revision = revision + 1
       WHERE is_active IS TRUE$sql$;
     GET DIAGNOSTICS disabled_service_accounts = ROW_COUNT;
+  END IF;
+
+  IF to_regclass('public.user_passkeys') IS NOT NULL THEN
+    EXECUTE 'DELETE FROM public.user_passkeys';
+    GET DIAGNOSTICS removed_passkeys = ROW_COUNT;
   END IF;
 
   IF to_regclass('public.auth_sessions') IS NOT NULL THEN
@@ -1002,6 +1009,7 @@ BEGIN
       'revoked_service_account_credentials', revoked_service_account_credentials,
       'disabled_service_accounts', disabled_service_accounts,
       'revoked_sessions', revoked_sessions,
+      'removed_passkeys', removed_passkeys,
       'consumed_mfa_challenges', consumed_mfa_challenges,
       'disabled_instances', disabled_instances,
       'disabled_subscriptions', disabled_subscriptions,
@@ -1087,6 +1095,11 @@ BEGIN
   IF to_regclass('public.service_accounts') IS NOT NULL THEN
     IF EXISTS (SELECT 1 FROM service_accounts WHERE is_active IS TRUE) THEN
       RAISE EXCEPTION 'active service accounts remain after restore quarantine';
+    END IF;
+  END IF;
+  IF to_regclass('public.user_passkeys') IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM public.user_passkeys) THEN
+      RAISE EXCEPTION 'passkeys remain after restore quarantine';
     END IF;
   END IF;
   IF to_regclass('public.auth_sessions') IS NOT NULL THEN

@@ -55,6 +55,7 @@ class TokenResponse(BaseModel):
 
 
 class RegistrationSettingsResponse(BaseModel):
+    passkeys_enabled: bool = Field(default=False, exclude_if=lambda value: not value)
     allow_self_registration: bool
     ai_enabled: bool
 
@@ -85,6 +86,7 @@ class UserResponse(BaseModel):
 
 
 class CurrentAuthenticationResponse(BaseModel):
+    passkeys_enabled: bool = Field(default=False, exclude_if=lambda value: not value)
     credential_kind: Literal["opaque_session", "legacy_session", "api_token"]
     session_id: uuid.UUID | None = None
     session_auth_method: Literal["local", "oidc"] | None = None

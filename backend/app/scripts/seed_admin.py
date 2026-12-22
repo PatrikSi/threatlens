@@ -9,6 +9,7 @@ from app.db.session import SessionLocal
 from app.models.user import User
 from app.schemas.auth import LoginRequest
 from app.services.audit import record_audit
+from app.services.passkeys import remove_all_passkeys
 from app.services.user_access import revoke_user_credentials_with_counts
 
 
@@ -67,7 +68,9 @@ def seed_admin() -> None:
         revoked_api_tokens = 0
         revoked_auth_sessions = 0
         changed_fields: list[str] = []
+        removed_passkeys = 0
         if settings.seed_admin_reset_password_on_startup:
+            removed_passkeys = remove_all_passkeys(db, existing.id)
             existing.password_hash = get_password_hash(settings.admin_password)
             revoked = revoke_user_credentials_with_counts(db, existing)
             revoked_api_tokens = revoked.api_tokens
@@ -98,6 +101,7 @@ def seed_admin() -> None:
                 metadata={
                     "email": email,
                     "changed_fields": changed_fields,
+                    "removed_passkeys": removed_passkeys,
                     "auth_token_version": int(existing.auth_token_version or 0),
                     "revoked_api_tokens": int(revoked_api_tokens),
                     "revoked_auth_sessions": int(revoked_auth_sessions),

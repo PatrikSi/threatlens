@@ -50,6 +50,7 @@ from app.services.investigation_ownership import (
     InvestigationOwnerReassignmentRequired,
     reconcile_user_investigation_access_change,
 )
+from app.services.passkeys import remove_all_passkeys
 from app.services.password_verification import verify_current_password_or_raise
 from app.services.oidc_role_provenance import clear_oidc_role_provenance
 from app.services.recent_auth import (
@@ -468,6 +469,9 @@ def update_user(
         user.password_hash = get_password_hash(payload.password)
         user.password_login_enabled = True
 
+    removed_passkeys = 0
+    if payload.password is not None or email_changed or not user.is_active or not user.is_approved:
+        removed_passkeys = remove_all_passkeys(db, user.id)
     if should_rotate_auth_tokens:
         revoked = revoke_user_credentials_with_counts(db, user)
         revoked_api_tokens = revoked.api_tokens
@@ -511,6 +515,7 @@ def update_user(
             "email_before_update": email_before_update if email_changed else None,
             "email_after_update": user.email if email_changed else None,
             "password_updated": payload.password is not None,
+            "removed_passkeys": removed_passkeys,
             "password_login_enabled": user.password_login_enabled,
             "auth_token_version": user.auth_token_version,
             "revoked_api_tokens": int(revoked_api_tokens),
@@ -681,6 +686,7 @@ def reset_user_mfa(
             ) from exc
 
     disabled = disable_totp(db, user_id=target.id)
+    removed_passkeys = remove_all_passkeys(db, target.id)
     revoked = revoke_user_credentials_with_counts(db, target)
     record_audit(
         db,
@@ -691,6 +697,7 @@ def reset_user_mfa(
         metadata={
             "reason": payload.reason.strip(),
             "disabled": disabled,
+            "removed_passkeys": removed_passkeys,
             "revoked_api_tokens": revoked.api_tokens,
             "revoked_auth_sessions": revoked.auth_sessions,
         },
