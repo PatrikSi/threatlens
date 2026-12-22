@@ -1015,6 +1015,24 @@ def test_disabling_oidc_provider_restores_tracked_fixed_role(
     db_session.add_all([viewer, identity])
     db_session.commit()
 
+    # Clients may echo an unchanged role with an unrelated directory edit.
+    # This must not confirm provider-synchronized access as a local override.
+    repeated = client.patch(
+        f"/users/{viewer.id}",
+        headers=auth_headers["admin"],
+        json={"role": "analyst", "expected_security_version": viewer.auth_token_version},
+    )
+    assert repeated.status_code == 200, repeated.text
+    assert repeated.json()["credentials_rotated"] is False
+    assert repeated.json()["role_managed_by"] == "oidc"
+    db_session.refresh(identity)
+    assert identity.role_sync_provenance == "tracked"
+    assert identity.role_sync_previous_role == "viewer"
+    edit = db_session.scalar(select(AuditLog).where(
+        AuditLog.action == "users.update", AuditLog.resource_id == str(viewer.id),
+    ).order_by(AuditLog.created_at.desc()))
+    assert edit.metadata_json["oidc_role_provenance_cleared"] is False
+
     response = client.put(
         "/auth/oidc/provider",
         headers=auth_headers["admin"],

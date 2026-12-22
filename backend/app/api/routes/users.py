@@ -717,6 +717,10 @@ def _apply_base_role(
 ) -> bool:
     if payload.role is None:
         return False
+    # An echoed role is a no-op while the provider owns it. Preserve the
+    # original local role needed on provider disable or identity unlink.
+    if management.role_managed_by == "oidc" and payload.oidc_role_override is None:
+        return False
     user.role = payload.role
     identity = management.identity
     if identity is None:

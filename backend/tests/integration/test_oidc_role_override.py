@@ -63,3 +63,21 @@ def test_manual_base_role_cannot_be_applied_to_local_or_self_or_by_nonadmin(
     ):
         result = client.patch(f"/users/{target}", headers=auth_headers[actor], json=params)
         assert result.status_code == status
+
+
+def test_explicit_same_role_override_still_transfers_control(db_session, sso_user, client, auth_headers):
+    provider, claims, user_id = sso_user
+    route = f"/users/{user_id}"
+    headers = auth_headers["admin"]
+    original = client.get(route, headers=headers).json()
+    response = client.patch(route, headers=headers, json={
+        "role": original["role"], "oidc_role_override": True,
+        "expected_security_version": original["security_version"],
+    })
+    assert response.status_code == 200, response.text
+    changed = response.json()
+    assert changed["credentials_rotated"] and changed["oidc_role_override"]
+    assert changed["role_managed_by"] == "local"
+    provider.default_role = "viewer"
+    db_session.commit()
+    assert authenticate_oidc_identity(db_session, provider, claims).user.role == "analyst"
