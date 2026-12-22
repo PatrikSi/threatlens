@@ -1895,3 +1895,10 @@ Playwright passed 24 Chromium cases across six repetitions and six Firefox
 and WebKit cases with the two Chromium-only cases skipped. Browser TypeScript
 and targeted ESLint passed. Repeat the protected checks and main publication
 on the corrected revision before tagging 2.4.0.
+
+Independent review of 389f268c identified that forwarding redirects to
+Chromium could allow follow-up requests outside the route handler. The
+synthetic asset proxy now rejects redirects explicitly. An isolated Vite
+probe returning HTTP 302 for the font produced the expected fixture failure.
+All four delayed cases and all ten applicable browser checks across the
+three engines passed on the updated fixture with retries disabled.

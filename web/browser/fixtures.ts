@@ -34,12 +34,16 @@ export const test = base.extend<{ api: ApiState; appOrigin: string }>({
       const url = new URL(route.request().url())
       if (url.origin === appOrigin && !url.pathname.startsWith('/api/')) {
         if (appOrigin === developmentOrigin) return route.continue()
-        // Keep redirects from synthetic origins under browser interception.
+        // Do not follow or forward redirects past the synthetic origin guard.
         const response = await route.fetch({
           url: `${developmentOrigin}${url.pathname}${url.search}`,
           headers: { ...route.request().headers(), host: new URL(developmentOrigin).host },
           maxRedirects: 0,
         })
+        if (response.status() >= 300 && response.status() < 400 && response.status() !== 304) {
+          unexpected.push(`Unexpected fixture redirect for ${url.pathname}`)
+          return route.abort()
+        }
         return route.fulfill({ response })
       }
       if (url.origin !== appOrigin) {
