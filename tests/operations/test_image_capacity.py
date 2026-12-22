@@ -197,10 +197,24 @@ threatlens_runtime_observed_seconds{deployment="capacity"} 1700000000
             ["--seconds", "600"],
             ["--rate", "21"],
             ["--readers", "0"],
+            ["--database-profile", "unlimited"],
         ):
             with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 workload.arguments(common + invalid)
         self.assertFalse(workload.arguments(common + ["--items", "200000"]).smoke)
+
+    def test_database_profiles_require_the_selected_docker_limits(self):
+        with patch.object(topology, "require_local_docker", side_effect=dict):
+            default = topology.Stack(Path("/tmp"), "candidate", False)
+            large = topology.Stack(Path("/tmp"), "candidate", False, "large")
+        self.assertEqual(default.env, {})
+        self.assertEqual(large.env, {"DB_CPUS": "4", "DB_MEMORY": "4g"})
+        for stack, quota in ((default, 2), (large, 4)):
+            sample = {"cpus": quota, "memory_limit": quota * 1024**3}
+            stack.verify_database(sample)
+            for key in sample:
+                with self.assertRaises(topology.QualificationFailure):
+                    stack.verify_database({**sample, key: 1})
 
 
 class ObservationTests(unittest.TestCase):

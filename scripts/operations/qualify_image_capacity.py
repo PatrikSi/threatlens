@@ -21,7 +21,13 @@ from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from image_capacity_fixture import OBSERVE, PROVIDER_OBSERVATION, QUEUE_DEPTH, SEED
-from image_capacity_stack import QualificationFailure, Stack, image_set, require
+from image_capacity_stack import (
+    DATABASE_PROFILES,
+    QualificationFailure,
+    Stack,
+    image_set,
+    require,
+)
 
 PATHS = {
     "library": "/items/library?page_size=25",
@@ -393,6 +399,7 @@ def arguments(argv):
         "--smoke", action="store_true", help="Small fixtures, permit a different matching local image set"
     )
     parser.add_argument("--items", type=int, required=True)
+    parser.add_argument("--database-profile", choices=DATABASE_PROFILES, default="default")
     parser.add_argument("--seconds", type=int, default=60)
     parser.add_argument("--readers", type=int, default=8, choices=range(1, 17))
     parser.add_argument(
@@ -429,6 +436,7 @@ def main(argv=None):
         "phase": "init",
         "started": datetime.now(UTC).isoformat(),
         "items": options.items,
+        "database_profile": options.database_profile,
         "tag": options.tag,
         "seconds": options.seconds,
         "rate": options.rate,
@@ -441,7 +449,7 @@ def main(argv=None):
         previous = {sig: signal.signal(sig, interrupted) for sig in (signal.SIGTERM, signal.SIGINT)}
         try:
             with tempfile.TemporaryDirectory(prefix="tlcapacity-") as directory:
-                stack = Stack(Path(directory), options.tag, options.smoke)
+                stack = Stack(Path(directory), options.tag, options.smoke, options.database_profile)
                 print(f"Isolated project {stack.project} owner {stack.owner}", flush=True)
                 try:
                     run(stack, options, report)

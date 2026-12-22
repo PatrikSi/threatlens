@@ -39,6 +39,7 @@ ROLES = (
 FIXTURES = ("provider", "source")
 NETWORKS = ("frontend", "backplane", "ingress")
 STORAGE = ("postgres_data", "redis_data")
+DATABASE_PROFILES = {"default": (2, 2), "large": (4, 4)}  # CPU quota, GiB
 
 
 class QualificationFailure(RuntimeError):
@@ -155,11 +156,15 @@ def image_set(tag):
 
 
 class Stack:
-    def __init__(self, path, tag, smoke):
+    def __init__(self, path, tag, smoke, database_profile="default"):
         self.path = path
         self.owner = uuid.uuid4().hex
         self.project = "tlcapacity" + self.owner[:16]
         self.env = require_local_docker()
+        self.database_profile = database_profile
+        if database_profile != "default":
+            cpus, gib = DATABASE_PROFILES[database_profile]
+            self.env.update(DB_CPUS=str(cpus), DB_MEMORY=f"{gib}g")
         self.images = image_set(tag)
         self.smoke = smoke
         self.ids = {}
@@ -408,6 +413,13 @@ class Stack:
         )
         return result
 
+    def verify_database(self, sample):
+        cpus, gib = DATABASE_PROFILES[self.database_profile]
+        require(
+            sample["cpus"] == cpus and sample["memory_limit"] == gib * 1024**3,
+            "Database limits differ from the selected profile",
+        )
+
     def snapshot(self):
         result = {}
         for c in json.loads(self.execute("docker", "inspect", *self.services.values())):
@@ -436,6 +448,7 @@ class Stack:
                     "/sys/fs/cgroup/memory.events",
                 )
                 result[role]["memory"] = parse_memory_observation(raw)
+        self.verify_database(result["db"])
         return result
 
     def close(self):

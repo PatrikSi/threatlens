@@ -14,7 +14,11 @@ python3 scripts/operations/qualify_image_capacity.py \
   --items 100000 --seconds 60 --output /tmp/threatlens-images-100k.json
 python3 scripts/operations/qualify_image_capacity.py \
   --items 200000 --seconds 60 --output /tmp/threatlens-images-200k.json
+python3 scripts/operations/qualify_image_capacity.py \
+  --items 200000 --seconds 60 --database-profile large --output /tmp/threatlens-images-200k-large.json
 ```
+
+The default profile uses the Compose database limits of two CPUs and 2 GiB. The optional `large` profile doubles both limits inside the disposable stack. The runner checks the actual Docker CPU and memory limits before and after the exercise. Compare profiles at the same article count and offered rate. Changing both limits together cannot identify which resource caused a difference.
 
 Use `--tag` to override the local tag. Measurement mode allows 100,000 through 500,000 retained articles and 30 through 300 seconds. A small end-to-end check can run on a different local image revision with matching labels across the three images. Smoke mode records the image's actual migration and marks an unavailable operator CLI in the report.
 
