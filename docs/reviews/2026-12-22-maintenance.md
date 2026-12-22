@@ -87,3 +87,10 @@ The database rollback path guards against losing independent feed observations,
 active role overrides and passkeys. Archive credential dates and audit history
 before any downgrade. A compatible backup may be necessary if earlier schemas
 cannot represent the retained records.
+
+A separate installed-environment audit also found
+[pypdf CVE-2026-150312](https://github.com/advisories/GHSA-vxwm-8m4v-3m2w)
+in the test-only PDF reader. Updated the development pin from 6.21.4 to 7.4.2.
+The joint development and SDK environment passed dependency checks and all
+110 PDF presentation, rendering, citation and authenticated MCP SDK tests.
+The repeated installed-environment audit reported only the Pillow advisory.

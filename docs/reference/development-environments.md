@@ -50,9 +50,12 @@ dependency/peer resolution; reconcile incompatible requirements before testing.
 ## Boundary typing and SDK qualification
 
 Run `python -m mypy` from `backend/` with the pinned development environment.
-The strict initial scope is `ai_context_budget.py` and `mcp_read_contracts.py`;
-imports outside that scope are skipped intentionally. This is a bounded contract
-pilot, not a claim that the entire backend or imported ORM models are typed.
+The strict file list in `pyproject.toml` covers 27 modules including identity,
+passkeys, OIDC provenance, secret storage, AI authorization, provider responses,
+retry identity, worker scheduling, connector origins, redaction, classification,
+MCP read contracts, the audit verifier and runtime diagnostics.
+Mypy follows imports for type information with `follow_imports = "silent"`.
+Errors in modules outside the explicit scope are still outside this gate.
 Runtime schema, authorization and cursor-integrity tests remain required.
 
 The SDK tests read their expected version from `requirements-mcp-test.txt`.
