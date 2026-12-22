@@ -142,3 +142,30 @@ def test_corrected_publication_moves_retention_and_stats_without_reprocessing(db
         assert db.scalars(select(StatsItemBucket.day).where(StatsItemBucket.feed_id == feed.id)).all() == [
             corrected.date()
         ]
+
+
+def test_atom_update_time_cannot_override_publication_or_move_known_fallback(db_session):
+    from datetime import datetime, timezone
+
+    feed = Feed(name="Atom", url="https://atom.example/rss")
+    db_session.add(feed)
+    db_session.flush()
+
+    def ingest(updated, published="", summary="Same"):
+        original = f"<published>{published}T00:00:00Z</published>" if published else ""
+        body = f"""<feed xmlns="http://www.w3.org/2005/Atom"><title>Updates</title>
+          <entry><id>urn:synthetic:1</id><title>News</title><link href="https://atom.example/a"/>
+            {original}<updated>{updated}T00:00:00Z</updated><summary>{summary}</summary>
+          </entry></feed>""".encode()
+        entries, _ = RSSConnector().poll({"body": body}, None)
+        return upsert_item_from_parsed(db_session, feed, entries[0])
+
+    item, _, _ = ingest("2025-01-01")
+    assert item.published_at == datetime(2025, 1, 1, tzinfo=timezone.utc)
+    assert ingest("2025-02-01") == (item, False, False)
+    assert item.published_at == datetime(2025, 1, 1, tzinfo=timezone.utc)
+    assert ingest("2025-02-01", "2024-12-01") == (item, False, False)
+    assert ingest("2026-03-01") == (item, False, False)
+    assert ingest("2026-04-01", summary="Edited") == (item, True, False)
+    db_session.refresh(item)
+    assert item.published_at == datetime(2024, 12, 1, tzinfo=timezone.utc)

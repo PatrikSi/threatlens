@@ -154,7 +154,7 @@ pre-upgrade backup if a return to the old identity scheme is required.
 
 A corrected publication timestamp for the same identity moves the observation
 to the appropriate statistics day and changes retention eligibility. A missing
-timestamp preserves an existing known date. A date correction alone does not
+timestamp preserves an existing known date. Atom update times only fill missing dates. A date correction alone does not
 reset the fetch status or trigger reclassification. When both URL and GUID are
 absent the date can form part of the fallback identity.
 

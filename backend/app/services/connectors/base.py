@@ -11,6 +11,7 @@ class NormalizedItem:
     summary: str | None
     published_at: datetime | None
     raw: dict[str, Any] | None = None
+    publication_is_fallback: bool = False
 
 
 @dataclass

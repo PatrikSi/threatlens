@@ -23,7 +23,10 @@ class RSSConnector(Connector):
             url = entry.get("link")
             title = (entry.get("title") or "(untitled)").strip()
             summary = entry.get("summary") or entry.get("description")
-            published_at = _parse_datetime(entry)
+            published_at = _parse_datetime(entry, "published")
+            fallback = published_at is None
+            if fallback:
+                published_at = _parse_datetime(entry, "updated")
             out.append(
                 NormalizedItem(
                     guid=guid,
@@ -31,6 +34,7 @@ class RSSConnector(Connector):
                     title=title,
                     summary=summary,
                     published_at=published_at,
+                    publication_is_fallback=fallback and published_at is not None,
                     raw=dict(entry) if hasattr(entry, "keys") else None,
                 )
             )
@@ -45,15 +49,15 @@ class RSSConnector(Connector):
         return None
 
 
-def _parse_datetime(entry: Any) -> datetime | None:
-    parsed = entry.get("published_parsed") or entry.get("updated_parsed")
+def _parse_datetime(entry: Any, field: str) -> datetime | None:
+    parsed = entry.get(f"{field}_parsed")
     if parsed is not None:
         try:
             return datetime(*parsed[:6], tzinfo=timezone.utc)
         except Exception:
             pass
 
-    date_value = entry.get("published") or entry.get("updated")
+    date_value = entry.get(field)
     if date_value:
         try:
             dt = parsedate_to_datetime(date_value)

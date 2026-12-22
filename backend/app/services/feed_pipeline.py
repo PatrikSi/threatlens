@@ -110,6 +110,11 @@ def upsert_item_from_parsed(db: Session, feed: Feed, parsed) -> tuple[Item, bool
         if item is None:
             raise RuntimeError(f"Item identity conflict could not be resolved for digest {key_digest}")
 
+    # An Atom update timestamp can supply a missing date, but is not
+    # evidence that a known publication date has changed.
+    corrected = parsed.published_at is not None and (
+        item.published_at is None or not getattr(parsed, "publication_is_fallback", False)
+    )
     if item.content_hash != hash_value:
         if item.title != parsed.title or item.summary != parsed.summary:
             require_item_classification(item)
@@ -117,7 +122,7 @@ def upsert_item_from_parsed(db: Session, feed: Feed, parsed) -> tuple[Item, bool
         item.url_domain = item_domain or item.url_domain
         item.title = parsed.title
         item.summary = parsed.summary
-        if parsed.published_at is not None:
+        if corrected:
             item.published_at = parsed.published_at
         item.content_hash = hash_value
         item.status = "new"
@@ -128,7 +133,7 @@ def upsert_item_from_parsed(db: Session, feed: Feed, parsed) -> tuple[Item, bool
 
     # A corrected timestamp changes the retention and dashboard timelines,
     # but does not invalidate the content or require another fetch.
-    if parsed.published_at is not None and item.published_at != parsed.published_at:
+    if corrected and item.published_at != parsed.published_at:
         item.published_at = parsed.published_at
         db.flush()
     return item, False, False
