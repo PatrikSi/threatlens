@@ -1850,3 +1850,16 @@ and app IDs matched PR 60 check runs. No source was pushed, deployed or tagged.
 The next release step is to resolve the outstanding Pillow advisory, repeat
 the strict audits, PDF checks and image verification, then obtain the required
 hosted checks and independent review of the proposed merge revision.
+
+## 2026-12-22 — Prepare 2.4.0 publication
+
+3290c155 updates VERSION, application and image metadata, build recipes and
+the generated API. Version, Compose and workflow contract tests passed.
+Public source verification passed against the checked-in disposition.
+The release owner authorized shipping with the outstanding Pillow advisory.
+The [release decision](../releases/2.4.0.md#accepted-python-dependency-risk)
+limits that exception to one unfixed finding for 2.4.0 through January 21 UTC.
+The strict lock and installed SDK environment scans both reported only that
+finding. The wrapper and workflow tests check that other failures still block
+publication. Next verify all protected checks, main publication, anonymous
+access to both image architectures, then the matching version tag workflow.

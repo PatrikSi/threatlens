@@ -169,8 +169,8 @@ jobs:
       - name: Audit Python runtime and installed test dependencies
         run: |
           timeout 5m python -m pip install -c backend/requirements-lock.txt pip-audit==2.10.1
-          timeout 5m python -m pip_audit --strict --no-deps --disable-pip -r backend/requirements-lock.txt
-          timeout 5m python -m pip_audit --strict
+          timeout 5m python scripts/security/run_python_audit.py -m pip_audit --strict --no-deps --disable-pip -r backend/requirements-lock.txt
+          timeout 5m python scripts/security/run_python_audit.py -m pip_audit --strict
 
   backend-coverage:
     name: Complete backend collection and coverage
@@ -274,7 +274,7 @@ jobs:
       - name: Audit installed SDK and test dependencies
         run: |
           timeout 5m python -m pip install -c backend/requirements-lock.txt pip-audit==2.10.1
-          timeout 5m python -m pip_audit --strict
+          timeout 5m python scripts/security/run_python_audit.py -m pip_audit --strict
 
   opensearch-contract:
     name: OpenSearch connector vendor contract

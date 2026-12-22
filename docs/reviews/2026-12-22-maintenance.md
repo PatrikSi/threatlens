@@ -49,6 +49,10 @@ a failed check. Rebuild and rescan before promoting any changed subject.
 
 ## Python dependency gate
 
+The [2.4.0 release decision](../releases/2.4.0.md#accepted-python-dependency-risk)
+supersedes the original pre-merge recommendation below for this one finding.
+Every other finding and scanner failure remains blocking.
+
 The December 22 lock regeneration matched the checked-in requirements.
 The container's Python package metadata, license files and runtime inventory
 match the repository. WebAuthn adds webauthn, cbor2, pyOpenSSL, pyasn1 and
