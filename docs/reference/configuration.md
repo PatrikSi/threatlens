@@ -59,6 +59,9 @@
 | `AI_API_KEY_BASE_URL` (`ai_api_key_base_url`) | `https://api.openai.com` | Destination binding for the legacy `AI_API_KEY`: the endpoint must match its HTTPS scheme, host, and effective port (omitted port means 443). URL paths do not restrict credential use. For Gemini, set this to `https://generativelanguage.googleapis.com` and enter the compatible API base and model separately in AI settings. |
 | `AI_RESPONSE_MAX_BYTES` (`ai_response_max_bytes`) | `2000000` | Cap on encoded and decoded provider response bytes, including errors; 1,024–16,000,000. See [outbound budgets](outbound-request-budgets.md). |
 | `PUBLIC_APP_URL` (`public_app_url`) | _(empty)_ | Optional public browser URL, without credentials/query/fragment, used to make report integration links absolute. |
+| `AUTH_PASSKEYS_ENABLED` | `false` | Enable local [passkey sign-in](../pages/authentication.md) with an HTTPS origin and secure cookies. |
+| `AI_REDACTION_PATTERNS_JSON` | _(empty)_ | [Regular expressions](../pages/ai-redaction.md) to mask content before provider submission. |
+| `OUTBOUND_CONNECTOR_ORIGINS_JSON` | _(empty)_ | [Exact allowed origins by connector](outbound-request-budgets.md) for outbound traffic. |
 | `EXPOSE_API_DOCS_IN_PRODUCTION` (`expose_api_docs_in_production`) | `false` | Keeps `/docs` and `/redoc` disabled by default in production. |
 | `EXPOSE_OPENAPI_SCHEMA_IN_PRODUCTION` (`expose_openapi_schema_in_production`) | `true` | Keeps the machine-readable OpenAPI contract available at `/openapi.json` by default. Set to `false` if the schema is distributed only as a checked-in artifact. |
 | `ADMIN_EMAIL` (`admin_email`) | `admin@example.com` | Seed admin identity. When seeding runs, the login email schema validates and normalizes it before database access; invalid or special-use domains fail with an actionable error. |

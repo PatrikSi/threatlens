@@ -27,6 +27,10 @@ This documentation covers:
 - [Version 2.2.0 — Research assistant and MCP expansion](./releases/2.2.0.md)
 
 - [Configuration and Deployment](./reference/configuration.md)
+- [Passkeys, recovery and OIDC role overrides](./pages/authentication.md)
+- [Regular expression redaction for AI requests](./pages/ai-redaction.md)
+- [Audit integrity and independent checkpoints](./reference/audit-integrity.md)
+- [Credential review, worker metrics and alerts](./pages/runtime-metrics.md)
 - [Development Image Builds](../docker/README.md)
 - [Browser Workflow Tests](./development/browser-testing.md)
 - [Concurrent Capacity Baseline](./reference/capacity-baseline.md)
