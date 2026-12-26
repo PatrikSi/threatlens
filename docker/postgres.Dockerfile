@@ -18,7 +18,7 @@ RUN test "$(go version | awk '{print $3}')" = go1.27.5 \
     && tar -czf /out/gosu-vendor.tar.gz vendor go.mod go.sum \
     && cp /tmp/gosu-source.tar.gz /out/
 
-FROM docker.io/library/postgres:16.16-trixie@sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea
+FROM docker.io/library/postgres:16.16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
 COPY --from=gosu-build --chmod=0755 /out/gosu /usr/local/bin/gosu
 COPY --from=gosu-build /out/licenses/ /usr/share/doc/threatlens-infrastructure/licenses/
 COPY --from=gosu-build /out/gosu-source.tar.gz /out/gosu-vendor.tar.gz /usr/share/doc/threatlens-infrastructure/sources/
