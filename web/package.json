@@ -53,7 +53,7 @@
     "vitest": "4.1.12"
   },
   "overrides": {
-    "minimatch": "^11.0.19"
+    "minimatch": "^11.0.31"
   },
   "packageManager": "npm@11.21.3",
   "allowScripts": {
